@@ -57,7 +57,8 @@ export default function Materialien() {
     <section>
       <h1>Materialien</h1>
       <p className="hint">
-        Prompts und Vorlagen für Bewerbung und Karrierestart, kostenlos und ohne Anmeldung. Die Materialien sind
+        Prompts und Vorlagen für Bewerbung und Karrierestart, kostenlos und ohne Anmeldung, dazu externe Angebote (dort
+        gelten eigene Bedingungen, teils mit Anmeldung oder Kosten). Die Materialien sind
         Hilfestellungen ohne Erfolgsgarantie. Bitte tragen Sie in KI-Tools keine echten persönlichen Daten ein, die Prompts
         arbeiten mit Platzhaltern.
       </p>
@@ -86,7 +87,7 @@ export default function Materialien() {
         </div>
       )}
 
-      <p className="material-license">{LICENSE_NOTICE} Materialien mit eigenem Lizenzhinweis sind ausgenommen.</p>
+      <p className="material-license">{LICENSE_NOTICE} Externe Angebote und Materialien mit eigenem Lizenzhinweis sind ausgenommen.</p>
     </section>
   );
 }
