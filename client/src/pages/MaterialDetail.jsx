@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
-import { FORMAT_LABEL, LICENSE_NOTICE, OTHER_LICENSE, fileUrl, findMaterial, hostOf } from '../lib/materials';
+import { EXTERNAL_NOTICE, FORMAT_LABEL, LICENSE_NOTICE, OTHER_LICENSE, fileUrl, findMaterial, hostOf } from '../lib/materials';
 
 // Lädt eine Textdatei beim Anzeigen der Seite. nginx liefert bei unbekannten
 // Pfaden die Startseite (HTML) mit 200 zurück, das zählt als Fehler.
@@ -232,9 +232,11 @@ export default function MaterialDetail() {
       </section>
 
       <p className="material-license">
-        {OTHER_LICENSE.includes(material.id)
-          ? 'Dieses Material steht unter eigener Lizenz, siehe Beschreibung und Lizenzdatei im Download.'
-          : LICENSE_NOTICE}
+        {material.external
+          ? EXTERNAL_NOTICE
+          : OTHER_LICENSE.includes(material.id)
+            ? 'Dieses Material steht unter eigener Lizenz, siehe Beschreibung und Lizenzdatei im Download.'
+            : LICENSE_NOTICE}
       </p>
     </article>
   );

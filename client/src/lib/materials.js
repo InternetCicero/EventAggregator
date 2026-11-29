@@ -31,3 +31,6 @@ export function hostOf(url) {
 export const LICENSE_NOTICE =
   'Eigene Materialien von Laurenz Polanski, Lizenz CC BY-NC 4.0: kostenlos nutzbar, auch im Beruf, anpassbar und nicht-kommerziell weitergebbar, mit Namensnennung. Verkauf oder kommerzielle Weitergabe ist nicht erlaubt.';
 export const OTHER_LICENSE = ['quantitative-analysis-skill'];
+// Einträge mit "external": true sind Angebote Dritter und fallen nicht unter die eigene Lizenz.
+export const EXTERNAL_NOTICE =
+  'Externes Angebot eines Drittanbieters, nicht von mir. Es gelten dessen Bedingungen, teils sind Anmeldung oder Kosten nötig.';

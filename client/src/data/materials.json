@@ -142,6 +142,71 @@
       "category": "Sonstiges",
       "type": "datei",
       "file": "quantitative-analysis-skill.zip"
+    },
+    {
+      "id": "preplounge",
+      "title": "PrepLounge",
+      "description": "Plattform zur Vorbereitung auf den Consulting-Einstieg mit Cases, Coaching und Community.",
+      "outcome": [
+        "Cases zum Üben für Case-Interviews",
+        "Community und Coaching-Angebote rund um den Consulting-Einstieg"
+      ],
+      "useWhen": [
+        "Du bereitest dich auf Case-Interviews vor",
+        "Du suchst Übungsfälle und Austausch mit anderen Bewerbern"
+      ],
+      "category": "Interview & Case",
+      "type": "link",
+      "url": "https://www.preplounge.com/de",
+      "external": true
+    },
+    {
+      "id": "carma-consulting",
+      "title": "Carma Consulting",
+      "description": "1:1-Coaching zur Interview-Vorbereitung für den Einstieg in die Unternehmensberatung.",
+      "outcome": [
+        "Persönliches Coaching zu Case- und Personal-Fit-Interviews",
+        "Feedback von Personen mit Interview- und Beratungserfahrung"
+      ],
+      "useWhen": [
+        "Du willst dich gezielt auf Beratungs-Interviews vorbereiten und suchst persönliche Betreuung"
+      ],
+      "category": "Interview & Case",
+      "type": "link",
+      "url": "https://carma-consulting.com/",
+      "external": true
+    },
+    {
+      "id": "e-fellows",
+      "title": "e-fellows.net",
+      "description": "Online-Stipendium und Karrierenetzwerk für Studium und Berufseinstieg.",
+      "outcome": [
+        "Zugang zu Stipendium und Netzwerk für Studierende",
+        "Angebote rund um Studium und Berufseinstieg"
+      ],
+      "useWhen": [
+        "Du studierst und suchst Stipendium, Netzwerk oder Einblicke in Arbeitgeber"
+      ],
+      "category": "Networking",
+      "type": "link",
+      "url": "https://www.e-fellows.net/",
+      "external": true
+    },
+    {
+      "id": "podcast-karriere-insider",
+      "title": "Podcast: Karriere Insider",
+      "description": "Podcast von David Döbele über Studium, Berufseinstieg und Karriere mit wechselnden Gästen.",
+      "outcome": [
+        "Einblicke in Einstieg bei Investmentbanken, Beratungen, Konzernen und Startups",
+        "Gespräche mit Gästen über Karriere und Erfolg"
+      ],
+      "useWhen": [
+        "Du suchst Orientierung für Studium und Berufseinstieg, zum Beispiel unterwegs"
+      ],
+      "category": "Sonstiges",
+      "type": "link",
+      "url": "https://open.spotify.com/show/4pAe949TqFwHeF117eEY9n",
+      "external": true
     }
   ]
 }
