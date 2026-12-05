@@ -1,25 +1,37 @@
 import { useEffect, useMemo, useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import EventCard from '../components/EventCard';
 import EventFilters from '../components/EventFilters';
 import SectionTabs from '../components/SectionTabs';
 import { EVENT_TABS } from '../lib/sections';
 import { emptyEventFilters } from '../lib/eventFilters';
+import { countTags, filterByTags, readTags, toggleTag, writeTags } from '../lib/tagFilter';
 
 export default function EventList() {
   const [events, setEvents] = useState([]);
   const [categories, setCategories] = useState([]);
   const [formats, setFormats] = useState([]);
-  const [allTags, setAllTags] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
   const [filters, setFilters] = useState(emptyEventFilters);
 
+  // Gewählte Tags stehen in der Adresse (teilbar, "Zurück" funktioniert) und werden im Browser
+  // gefiltert; der Server liefert die Events nach den übrigen Filtern.
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tagKey = readTags(searchParams).join('\n');
+  const selectedTags = useMemo(() => (tagKey ? tagKey.split('\n') : []), [tagKey]);
+  const setTags = (tags) => setSearchParams(writeTags(searchParams, tags));
+  const onToggleTag = (tag) => setTags(toggleTag(selectedTags, tag));
+  function resetAll() {
+    setFilters(emptyEventFilters);
+    if (selectedTags.length) setTags([]);
+  }
+
   useEffect(() => {
     api.getCategories().then(setCategories).catch(() => {});
     api.getFormats().then(setFormats).catch(() => {});
-    api.getTags().then(setAllTags).catch(() => {});
   }, []);
 
   useEffect(() => {
@@ -32,15 +44,18 @@ export default function EventList() {
       .finally(() => setLoading(false));
   }, [filters]);
 
+  const tagCounts = useMemo(() => countTags(events), [events]);
+  const visible = useMemo(() => filterByTags(events, selectedTags), [events, selectedTags]);
+
   const groupedByDate = useMemo(() => {
     const groups = {};
-    for (const e of events) {
+    for (const e of visible) {
       const day = (e.start_date || '').slice(0, 10);
       if (!groups[day]) groups[day] = [];
       groups[day].push(e);
     }
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
-  }, [events]);
+  }, [visible]);
 
   return (
     <div className="event-list-page">
@@ -50,16 +65,19 @@ export default function EventList() {
         onChange={setFilters}
         categories={categories}
         formats={formats}
-        tags={allTags}
-        resultCount={loading ? null : events.length}
+        tagCounts={tagCounts}
+        selectedTags={selectedTags}
+        onToggleTag={onToggleTag}
+        onReset={resetAll}
+        resultCount={loading ? null : visible.length}
       />
 
       {error && <p className="error">Fehler: {error}</p>}
-      {!loading && !error && events.length === 0 && (
+      {!loading && !error && visible.length === 0 && (
         <p className="hint">
           Keine Events gefunden.{' '}
-          {Object.values(filters).some(Boolean) && (
-            <button type="button" className="link-button" onClick={() => setFilters(emptyEventFilters)}>
+          {(Object.values(filters).some(Boolean) || selectedTags.length > 0) && (
+            <button type="button" className="link-button" onClick={resetAll}>
               Filter zurücksetzen
             </button>
           )}
@@ -78,7 +96,7 @@ export default function EventList() {
           </h2>
           <div className="event-grid">
             {dayEvents.map((e) => (
-              <EventCard key={e.id} event={e} />
+              <EventCard key={e.id} event={e} selectedTags={selectedTags} onToggleTag={onToggleTag} />
             ))}
           </div>
         </section>

@@ -1,18 +1,20 @@
 import { useState } from 'react';
 import { FilterSummary, FilterToggle, Segmented } from './FilterParts';
-import { emptyEventFilters, matchingRange, rangeDates, RANGE_LABELS } from '../lib/eventFilters';
+import TagBar from './TagBar';
+import { matchingRange, rangeDates, RANGE_LABELS } from '../lib/eventFilters';
 
 // Filterleiste für die Event-Übersicht, gleicher Aufbau wie bei den Jobs:
-// Suche und Kategorie immer sichtbar, Zeitraum/Format/Tags aufklappbar.
+// Suche, Kategorie und Tags immer sichtbar, Zeitraum und Format aufklappbar.
+// Die Tags liegen nicht in `filters`, sondern in der Adresse (siehe EventList).
 
-const ADVANCED_KEYS = ['from', 'to', 'format', 'tag'];
+const ADVANCED_KEYS = ['from', 'to', 'format'];
 
 function formatDay(iso) {
   const d = new Date(`${iso}T00:00:00`);
   return Number.isNaN(d.getTime()) ? iso : d.toLocaleDateString('de-DE', { day: '2-digit', month: '2-digit', year: 'numeric' });
 }
 
-function chipLabels(filters, formats) {
+function chipLabels(filters, formats, selectedTags) {
   const chips = [];
   const add = (key, text) => chips.push({ key, text });
   if (filters.search) add('search', `„${filters.search}“`);
@@ -24,20 +26,21 @@ function chipLabels(filters, formats) {
     if (filters.to) add('to', `bis ${formatDay(filters.to)}`);
   }
   if (filters.format) add('format', formats.find((f) => f.value === filters.format)?.label || filters.format);
-  if (filters.tag) add('tag', `#${filters.tag}`);
+  for (const t of selectedTags) add(`tag:${t}`, `#${t}`);
   return chips;
 }
 
-export default function EventFilters({ filters, onChange, categories, formats, tags, resultCount }) {
+export default function EventFilters({ filters, onChange, categories, formats, tagCounts, selectedTags, onToggleTag, onReset, resultCount }) {
   const [open, setOpen] = useState(false);
   const set = (key, value) => onChange({ ...filters, [key]: value });
   const advancedCount =
     ADVANCED_KEYS.filter((k) => filters[k]).length - (filters.from && filters.to && matchingRange(filters.from, filters.to) ? 1 : 0);
-  const chips = chipLabels(filters, formats);
+  const chips = chipLabels(filters, formats, selectedTags);
   const formatOptions = Object.fromEntries(formats.map((f) => [f.value, f.label]));
 
   function remove(key) {
-    if (key === 'range') onChange({ ...filters, from: '', to: '' });
+    if (key.startsWith('tag:')) onToggleTag(key.slice(4));
+    else if (key === 'range') onChange({ ...filters, from: '', to: '' });
     else set(key, '');
   }
 
@@ -66,6 +69,8 @@ export default function EventFilters({ filters, onChange, categories, formats, t
         <FilterToggle open={open} onToggle={() => setOpen((o) => !o)} activeCount={advancedCount} />
       </div>
 
+      <TagBar counts={tagCounts} selected={selectedTags} onToggle={onToggleTag} />
+
       {open && (
         <div className="filter-bar-panel is-two-col">
           <fieldset className="filter-group">
@@ -89,19 +94,8 @@ export default function EventFilters({ filters, onChange, categories, formats, t
           </fieldset>
 
           <fieldset className="filter-group">
-            <legend>Format & Tags</legend>
+            <legend>Format</legend>
             <Segmented label="Wo findet es statt?" value={filters.format} options={formatOptions} onChange={(v) => set('format', v)} />
-            <label className="filter-field">
-              <span className="filter-label">Schlagwort</span>
-              <select value={filters.tag} onChange={(e) => set('tag', e.target.value)}>
-                <option value="">Alle Tags</option>
-                {tags.map((t) => (
-                  <option key={t} value={t}>
-                    #{t}
-                  </option>
-                ))}
-              </select>
-            </label>
           </fieldset>
         </div>
       )}
@@ -110,7 +104,7 @@ export default function EventFilters({ filters, onChange, categories, formats, t
         resultText={resultCount === null ? 'Lädt…' : `${resultCount} ${resultCount === 1 ? 'Event' : 'Events'}`}
         chips={chips}
         onRemove={remove}
-        onReset={() => onChange(emptyEventFilters)}
+        onReset={onReset}
       />
     </div>
   );
