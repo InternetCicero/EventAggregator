@@ -145,3 +145,9 @@ npm test
 Bei einem Fehlschlag im CI lädt der Job Screenshots und Trace als Artefakt "ui-test-ergebnisse" hoch.
 
 **Deploy:** Der Workflow "Deploy" startet automatisch, sobald der CI-Lauf eines Pushs auf `main` erfolgreich war (er erscheint unter *Actions*, nicht am PR). Danach prüft er `https://student.laurenz-polanski.de/api/health` und die Startseite; ohne Antwort wird der Lauf rot. Manuell geht es über *Actions → Deploy → Run workflow* (ohne CI-Bedingung). Dependabot schlägt monatlich gebündelte Updates für npm und GitHub Actions vor.
+
+## Kartenansicht
+
+Unten links auf der Event-Übersicht wechselt "Karte" in eine Kartenansicht (`/?ansicht=karte`). Die Karte kommt von OpenStreetMap und wird **erst nach Klick auf "Karte laden"** geladen (Einwilligung, optional gemerkt in `localStorage`). Die Städteliste funktioniert auch ohne Karte. Die Orte werden im Browser über die Tabelle in `client/src/lib/geo/cities.js` zugeordnet. Erscheint eine Stadt unter "ohne zuordenbaren Ort", dort eine Zeile ergänzen: `['Name', Breite, Länge, 'weitere Schreibweise']`.
+
+Die Kacheln stammen vom spendenfinanzierten Server `tile.openstreetmap.org`; dessen [Nutzungsregeln](https://operations.osmfoundation.org/policies/tiles/) (Quellenangabe, Referrer, kein Vorabladen) gelten. Bei stark wachsender Nutzung braucht es einen anderen Kachelanbieter.

@@ -1,12 +1,16 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import EventCard from '../components/EventCard';
 import EventFilters from '../components/EventFilters';
+import MapToggle from '../components/map/MapToggle';
 import SectionTabs from '../components/SectionTabs';
 import { EVENT_TABS } from '../lib/sections';
 import { emptyEventFilters } from '../lib/eventFilters';
 import { countTags, filterByTags, readTags, toggleTag, writeTags } from '../lib/tagFilter';
+
+// Kartenansicht samt Städtetabelle erst beim Öffnen laden
+const MapView = lazy(() => import('../components/map/MapView'));
 
 export default function EventList() {
   const [events, setEvents] = useState([]);
@@ -24,6 +28,15 @@ export default function EventList() {
   const selectedTags = useMemo(() => (tagKey ? tagKey.split('\n') : []), [tagKey]);
   const setTags = (tags) => setSearchParams(writeTags(searchParams, tags));
   const onToggleTag = (tag) => setTags(toggleTag(selectedTags, tag));
+  // Ansicht (Liste oder Karte) steht ebenfalls in der Adresse; die Filter bleiben beim Wechsel erhalten.
+  const isMap = searchParams.get('ansicht') === 'karte';
+  function toggleView() {
+    const next = new URLSearchParams(searchParams);
+    if (isMap) next.delete('ansicht');
+    else next.set('ansicht', 'karte');
+    setSearchParams(next);
+    window.scrollTo(0, 0);
+  }
   function resetAll() {
     setFilters(emptyEventFilters);
     if (selectedTags.length) setTags([]);
@@ -84,7 +97,15 @@ export default function EventList() {
         </p>
       )}
 
-      {groupedByDate.map(([day, dayEvents]) => (
+      <MapToggle isMap={isMap} onToggle={toggleView} />
+
+      {isMap && !error && (
+        <Suspense fallback={<p className="hint">Karte wird geladen …</p>}>
+          <MapView events={visible} cardProps={{ selectedTags, onToggleTag }} />
+        </Suspense>
+      )}
+
+      {!isMap && groupedByDate.map(([day, dayEvents]) => (
         <section key={day} className="day-group">
           <h2 className="day-heading">
             {new Date(day).toLocaleDateString('de-DE', {

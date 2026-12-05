@@ -1996,3 +1996,157 @@ button:disabled {
   max-width: 22rem;
   overflow-wrap: anywhere;
 }
+
+/* Kartenansicht (Spec 2026-12-05-event-karte) */
+button.map-toggle {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 30;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border: none;
+  border-radius: 999px;
+  background: var(--navy);
+  color: var(--offwhite);
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 4px 14px rgba(16, 35, 63, 0.3);
+}
+
+/* Platz unter der Fußzeile, damit der Knopf am Seitenende nichts verdeckt */
+.app:has(.map-toggle) .app-footer {
+  padding-bottom: 84px;
+}
+
+.map-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 16rem;
+  gap: 16px;
+  margin-bottom: 14px;
+}
+
+.map-main {
+  min-width: 0;
+}
+
+.map-consent {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 10px;
+  min-height: 22rem;
+  justify-content: center;
+  padding: 24px;
+  border: 1px dashed var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+}
+
+.map-consent h3,
+.map-consent p {
+  margin: 0;
+}
+
+.map-views {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+/* eigene Stapelebene: Leaflet-Ebenen bleiben unter Kopfzeile und schwebendem Knopf */
+.map-canvas {
+  position: relative;
+  z-index: 0;
+  isolation: isolate;
+  height: 28rem;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+}
+
+.map-revoke {
+  margin-top: 8px;
+  font-size: 0.82rem;
+}
+
+.map-marker span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  border: 2px solid var(--offwhite);
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--offwhite);
+  font-weight: 700;
+  font-size: 0.82rem;
+  box-shadow: 0 1px 5px rgba(0, 0, 0, 0.35);
+}
+
+.map-marker.is-active span {
+  background: var(--accent);
+}
+
+.city-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  max-height: 31rem;
+  overflow-y: auto;
+  align-self: start;
+}
+
+button.city-button {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  margin-bottom: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--text);
+  font-weight: 400;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+
+button.city-button:hover {
+  background: var(--navy-tint);
+}
+
+button.city-button.is-active {
+  background: var(--navy);
+  border-color: var(--navy);
+  color: var(--offwhite);
+}
+
+.map-rest {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+button.tag-toggle:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+@media (max-width: 720px) {
+  .map-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .map-canvas {
+    height: 22rem;
+  }
+
+  .city-list {
+    max-height: 18rem;
+  }
+}
