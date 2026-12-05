@@ -50,6 +50,34 @@ export default function Datenschutz() {
         oder indem Sie die Website-Daten in Ihrem Browser löschen.
       </p>
 
+      <h2>Karte (OpenStreetMap)</h2>
+      <p>
+        In der Kartenansicht der Events kann eine Karte von OpenStreetMap angezeigt werden. Sie wird erst geladen, wenn
+        Sie auf „Karte laden“ klicken. Dann holt Ihr Browser die Kartenbilder direkt bei der OpenStreetMap Foundation
+        (St John’s Innovation Centre, Cowley Road, Cambridge, CB4 0WS, Vereinigtes Königreich). Diese erfährt dabei Ihre
+        IP-Adresse, Angaben zu Browser, Gerät und Betriebssystem, die Adresse dieser Website (nur die Domain), Datum und
+        Uhrzeit sowie den betrachteten Kartenausschnitt. Zur Auslieferung der Kartenbilder setzt der Anbieter ein Netz von
+        Verteilservern ein.
+      </p>
+      <ul>
+        <li>
+          Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Für das Vereinigte Königreich besteht ein
+          Angemessenheitsbeschluss der Europäischen Kommission.
+        </li>
+        <li>
+          Nur wenn Sie „Wahl merken“ ankreuzen, speichert Ihr Browser die Einwilligung. Mit „Karte wieder ausblenden“
+          widerrufen Sie sie, und der gespeicherte Eintrag wird gelöscht.
+        </li>
+        <li>
+          Informationen des Anbieters:{' '}
+          <a href="https://osmfoundation.org/wiki/Privacy_Policy" target="_blank" rel="noopener noreferrer">
+            Datenschutzhinweise der OpenStreetMap Foundation
+          </a>
+          .
+        </li>
+      </ul>
+      <p>Die Ortsangaben der Events werden zur Platzierung auf der Karte nicht an Dritte geschickt.</p>
+
       <h2>Besucherstatistik</h2>
       <p>
         Zur Reichweitenmessung zählen wir Seitenaufrufe und die Verweildauer, ganz ohne Cookies, ohne Speicherung im
