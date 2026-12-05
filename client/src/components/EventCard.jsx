@@ -1,3 +1,5 @@
+import { uniqueTags } from '../lib/tagFilter';
+
 const FORMAT_LABELS = {
   online: 'Online',
   onsite: 'Vor Ort',
@@ -19,7 +21,8 @@ function formatDate(iso) {
 }
 
 // reasons: optionale Begründungen aus "Für dich" (z. B. ["Kategorie Consulting", "in München"])
-export default function EventCard({ event, reasons }) {
+// onToggleTag: wenn gesetzt, sind die Tags anklickbar und schalten den Filter (selectedTags = gewählte)
+export default function EventCard({ event, reasons, selectedTags = [], onToggleTag }) {
   return (
     <article className="event-card">
       <div className="event-card-badges">
@@ -45,11 +48,23 @@ export default function EventCard({ event, reasons }) {
       {event.description && <p className="event-card-desc">{event.description}</p>}
       {event.tags?.length > 0 && (
         <div className="event-card-tags">
-          {event.tags.map((t) => (
-            <span key={t} className="tag-pill">
-              {t}
-            </span>
-          ))}
+          {onToggleTag
+            ? uniqueTags(event.tags).map((t) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={selectedTags.includes(t) ? 'tag-pill is-button is-active' : 'tag-pill is-button'}
+                  aria-pressed={selectedTags.includes(t)}
+                  onClick={() => onToggleTag(t)}
+                >
+                  {t}
+                </button>
+              ))
+            : event.tags.map((t) => (
+                <span key={t} className="tag-pill">
+                  {t}
+                </span>
+              ))}
         </div>
       )}
       <div className="event-card-source">Quelle: {event.source === 'manual' ? 'Manuell eingereicht' : event.source}</div>

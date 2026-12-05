@@ -4,7 +4,6 @@ export const emptyEventFilters = {
   search: '',
   category: '',
   format: '',
-  tag: '',
   from: '',
   to: '',
 };
