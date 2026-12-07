@@ -20,7 +20,7 @@ for (const [path, activeTab] of [
     await page.goto(path);
     await expect(page.locator('.app-nav a.active')).toHaveText('Events');
     const tabs = page.locator('.section-tabs a');
-    await expect(tabs).toHaveText(['Alle Events', 'Für dich', 'Event hinzufügen']);
+    await expect(tabs).toHaveText(['Alle Events', 'Für dich', 'Merkliste', 'Event hinzufügen']);
     await expect(page.locator('.section-tabs a.is-active')).toHaveText(activeTab);
   });
 }

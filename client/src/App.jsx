@@ -6,6 +6,8 @@ import AdminDashboard from './pages/AdminDashboard';
 import JobList from './pages/JobList';
 import JobDetail from './pages/JobDetail';
 import SubmitJob from './pages/SubmitJob';
+import Saved from './pages/Saved';
+import SavedToast from './components/SavedToast';
 import ForYou from './pages/ForYou';
 import Datenschutz from './pages/Datenschutz';
 import Impressum from './pages/Impressum';
@@ -34,7 +36,7 @@ function useTracking() {
 
 // Zu welchem Hauptbereich gehört eine Seite? (für die Markierung in der Navigation)
 function sectionOf(pathname) {
-  if (pathname === '/' || pathname === '/fuer-dich' || pathname === '/einreichen') return 'events';
+  if (['/', '/fuer-dich', '/merkliste', '/einreichen'].includes(pathname)) return 'events';
   if (pathname === '/jobs' || pathname.startsWith('/jobs/')) return 'jobs';
   return null;
 }
@@ -68,6 +70,7 @@ export default function App() {
         <Routes>
           <Route path="/" element={<EventList />} />
           <Route path="/fuer-dich" element={<ForYou />} />
+          <Route path="/merkliste" element={<Saved />} />
           <Route path="/einreichen" element={<SubmitEvent />} />
           <Route path="/jobs" element={<JobList />} />
           <Route path="/jobs/einreichen" element={<SubmitJob />} />
@@ -79,6 +82,8 @@ export default function App() {
           <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </main>
+
+      <SavedToast />
 
       <footer className="app-footer">
         Events und Stellen aus manuellen Einsendungen und automatisch konfigurierten Quellen, ohne KI.{' '}

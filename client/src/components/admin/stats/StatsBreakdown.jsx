@@ -5,6 +5,7 @@ const GROUP_LABELS = {
   jobs: 'Stellen',
   materialien: 'Materialien',
   einreichen: 'Einreichen',
+  persoenlich: 'Für dich & Merkliste',
   rechtliches: 'Rechtliches',
 };
 

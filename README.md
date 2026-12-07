@@ -156,3 +156,7 @@ Die Kacheln stammen vom spendenfinanzierten Server `tile.openstreetmap.org`; des
 
 Jede Eventkarte hat "In Kalender" und lädt eine `.ics`-Datei (iCalendar), die im Browser erzeugt wird, ohne Anfrage an einen Server (`client/src/lib/ics.js`). Events ohne Uhrzeit (00:00) werden Ganztagstermine, Events mit Uhrzeit bekommen Ortszeit ohne Zeitzone und ohne Enddatum 2 Stunden Dauer. Die Kennung (`UID`) ist je Event stabil, ein erneuter Import verdoppelt den Termin nicht.
 
+## Merkliste
+
+Der Stern bei einem Event merkt es; die Seite `/merkliste` (Reiter "Merkliste (n)" bei den Events) zeigt alle gemerkten Events nach Datum, mit "Alle in Kalender" und "Alle entfernen". Die Liste liegt nur im `localStorage` (`studenthub.saved`), gespeichert werden Event-Nummer und ein kleiner Auszug (`client/src/lib/saved.js`). Höchstens 200 Einträge, vergangene Events verschwinden 14 Tage nach dem Ende. Änderungen erscheinen sofort auch in anderen Tabs. Bei gesperrtem Speicher gilt die Liste nur bis zum Schließen der Seite, ein Hinweis erklärt das.
+
