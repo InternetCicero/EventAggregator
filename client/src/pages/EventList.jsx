@@ -10,7 +10,7 @@ import { emptyEventFilters } from '../lib/eventFilters';
 import { countTags, filterByTags, readTags, toggleTag, writeTags } from '../lib/tagFilter';
 
 // Kartenansicht samt Städtetabelle erst beim Öffnen laden
-const MapView = lazy(() => import('../components/map/MapView'));
+const MapShell = lazy(() => import('../components/map/MapShell'));
 
 export default function EventList() {
   const [events, setEvents] = useState([]);
@@ -70,20 +70,34 @@ export default function EventList() {
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
   }, [visible]);
 
+  const filterProps = {
+    filters,
+    onChange: setFilters,
+    categories,
+    formats,
+    tagCounts,
+    selectedTags,
+    onToggleTag,
+    onReset: resetAll,
+  };
+
+  // Kartenansicht: vollflächig unter der Kopfzeile, die Filter stecken in der Karte
+  if (isMap) {
+    return (
+      <Suspense fallback={<p className="hint">Karte wird geladen …</p>}>
+        {error ? (
+          <p className="error">Fehler: {error}</p>
+        ) : (
+          <MapShell events={visible} loading={loading} filterProps={filterProps} onToggleView={toggleView} cardProps={{ selectedTags, onToggleTag }} />
+        )}
+      </Suspense>
+    );
+  }
+
   return (
     <div className="event-list-page">
       <SectionTabs tabs={EVENT_TABS} label="Events" />
-      <EventFilters
-        filters={filters}
-        onChange={setFilters}
-        categories={categories}
-        formats={formats}
-        tagCounts={tagCounts}
-        selectedTags={selectedTags}
-        onToggleTag={onToggleTag}
-        onReset={resetAll}
-        resultCount={loading ? null : visible.length}
-      />
+      <EventFilters {...filterProps} resultCount={loading ? null : visible.length} />
 
       {error && <p className="error">Fehler: {error}</p>}
       {!loading && !error && visible.length === 0 && (
@@ -97,15 +111,9 @@ export default function EventList() {
         </p>
       )}
 
-      <MapToggle isMap={isMap} onToggle={toggleView} />
+      <MapToggle isMap={false} onToggle={toggleView} />
 
-      {isMap && !error && (
-        <Suspense fallback={<p className="hint">Karte wird geladen …</p>}>
-          <MapView events={visible} cardProps={{ selectedTags, onToggleTag }} />
-        </Suspense>
-      )}
-
-      {!isMap && groupedByDate.map(([day, dayEvents]) => (
+      {groupedByDate.map(([day, dayEvents]) => (
         <section key={day} className="day-group">
           <h2 className="day-heading">
             {new Date(day).toLocaleDateString('de-DE', {
