@@ -14,6 +14,8 @@ const VIEWS = {
     [62, 30],
   ],
 };
+// Zoomstufe, auf die ein Klick auf eine Stadt hineinzoomt (Stadtebene)
+const CITY_ZOOM = 11;
 const TILES = 'https://tile.openstreetmap.org/{z}/{x}/{y}.png';
 const ATTRIBUTION =
   '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>-Mitwirkende · ' +
@@ -64,9 +66,14 @@ export default function OsmMap({ cities, selected, onSelect }) {
     for (const { city, events } of cities) {
       const { lat, lon } = cityByName.get(city);
       const label = `${city}: ${events.length} ${events.length === 1 ? 'Event' : 'Events'}`;
+      // Klick auf die Zahl wählt die Stadt und zoomt hinein (nie weiter heraus, als der Nutzer schon ist)
+      const open = () => {
+        onSelect(city);
+        map.current.setView([lat, lon], Math.max(map.current.getZoom(), CITY_ZOOM), { animate: true });
+      };
       L.marker([lat, lon], { icon: markerIcon(events.length, city === selected), title: label, alt: label, riseOnHover: true })
-        .on('click', () => onSelect(city))
-        .on('keypress', (e) => e.originalEvent.key === 'Enter' && onSelect(city))
+        .on('click', open)
+        .on('keypress', (e) => e.originalEvent.key === 'Enter' && open())
         .addTo(layer);
     }
   }, [cities, selected, onSelect]);
