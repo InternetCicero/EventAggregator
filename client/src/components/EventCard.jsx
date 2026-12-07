@@ -2,6 +2,7 @@ import { countExportable, downloadIcs } from '../lib/ics';
 import { CalendarPlusIcon } from './Icons';
 import SaveButton from './SaveButton';
 import { uniqueTags } from '../lib/tagFilter';
+import { httpHref } from '../lib/safeUrl';
 
 const FORMAT_LABELS = {
   online: 'Online',
@@ -35,8 +36,8 @@ export default function EventCard({ event, reasons, selectedTags = [], onToggleT
         )}
       </div>
       <h3 className="event-card-title">
-        {event.url ? (
-          <a href={event.url} target="_blank" rel="noopener noreferrer">
+        {httpHref(event.url) ? (
+          <a href={httpHref(event.url)} target="_blank" rel="noopener noreferrer">
             {event.title}
           </a>
         ) : (
@@ -94,8 +95,8 @@ export default function EventCard({ event, reasons, selectedTags = [], onToggleT
           {event.also_listed.map((l, i) => (
             <span key={l.source}>
               {i > 0 && ', '}
-              {l.url ? (
-                <a href={l.url} target="_blank" rel="noopener noreferrer">
+              {httpHref(l.url) ? (
+                <a href={httpHref(l.url)} target="_blank" rel="noopener noreferrer">
                   {l.source === 'manual' ? 'Manuell eingereicht' : l.source}
                 </a>
               ) : l.source === 'manual' ? (

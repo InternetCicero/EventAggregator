@@ -7,10 +7,21 @@ const formats = require('../db/formats');
 const { extractFromUrl } = require('../scraper/extractFromUrl');
 const { extractTextFromImage } = require('../scraper/extractFromImage');
 const { inferFormat } = require('../scraper/classify');
+const { createLimiter, createConcurrencyGate } = require('../middleware/rateLimit');
+const { inspectImage, MAX_BYTES } = require('../net/imageGuard');
+const { checkEventFields } = require('../lib/fieldLimits');
+const { normalizeHttpUrl } = require('../lib/url');
+
+// Spec 2026-12-07-security-haertung (F2): Begrenzungen für anonyme Endpunkte
+const MAX_PENDING_SUBMISSIONS = 200;
+const linkLimiter = createLimiter({ windowMs: 60_000, max: 10 });
+const imageLimiter = createLimiter({ windowMs: 60_000, max: 5 });
+const submitLimiter = createLimiter({ windowMs: 60 * 60_000, max: 10, message: 'Zu viele Einreichungen. Bitte später erneut versuchen.' });
+const ocrGate = createConcurrencyGate(2);
 
 const upload = multer({
   storage: multer.memoryStorage(),
-  limits: { fileSize: 8 * 1024 * 1024 },
+  limits: { fileSize: MAX_BYTES, files: 1, fields: 5 },
   fileFilter: (req, file, cb) => {
     if (!file.mimetype.startsWith('image/')) return cb(new Error('Nur Bilddateien sind erlaubt'));
     cb(null, true);
@@ -50,7 +61,7 @@ router.get('/:id', (req, res) => {
   res.json(event);
 });
 
-router.post('/extract-link', async (req, res) => {
+router.post('/extract-link', linkLimiter, async (req, res) => {
   const { url } = req.body;
   if (!url) return res.status(400).json({ error: 'url ist erforderlich' });
   try {
@@ -61,20 +72,38 @@ router.post('/extract-link', async (req, res) => {
   }
 });
 
-router.post('/extract-image', (req, res) => {
+router.post('/extract-image', imageLimiter, (req, res) => {
   upload.single('image')(req, res, async (uploadErr) => {
-    if (uploadErr) return res.status(400).json({ error: uploadErr.message });
+    if (uploadErr) {
+      const tooBig = uploadErr.code === 'LIMIT_FILE_SIZE';
+      return res.status(tooBig ? 413 : 400).json({ error: tooBig ? 'Das Bild ist zu groß (höchstens 5 MB)' : uploadErr.message });
+    }
     if (!req.file) return res.status(400).json({ error: 'Bilddatei ist erforderlich (Feld "image")' });
+    try {
+      inspectImage(req.file.buffer); // Dateityp an den Bytes, Größe und Pixelzahl
+    } catch (err) {
+      return res.status(400).json({ error: err.message });
+    }
+    const release = ocrGate.acquire();
+    if (!release) {
+      res.set('Retry-After', '10');
+      return res.status(429).json({ error: 'Die Texterkennung ist gerade ausgelastet. Bitte gleich erneut versuchen.' });
+    }
     try {
       const text = await extractTextFromImage(req.file.buffer);
       res.json({ text });
-    } catch (err) {
-      res.status(500).json({ error: 'Texterkennung fehlgeschlagen: ' + err.message });
+    } catch {
+      res.status(500).json({ error: 'Texterkennung fehlgeschlagen' });
+    } finally {
+      release();
     }
   });
 });
 
-router.post('/', (req, res) => {
+router.post('/', submitLimiter, (req, res) => {
+  if (eventsRepo.countPendingSubmissions() >= MAX_PENDING_SUBMISSIONS) {
+    return res.status(503).json({ error: 'Gerade können keine Events eingereicht werden. Bitte später erneut versuchen.' });
+  }
   const { title, description, category, format, start_date, end_date, location, url, tags, submitter_name } =
     req.body;
 
@@ -83,6 +112,11 @@ router.post('/', (req, res) => {
   }
   if (!categories.includes(category)) {
     return res.status(400).json({ error: 'Ungültige Kategorie' });
+  }
+  const lengthErrors = checkEventFields(req.body);
+  if (lengthErrors.length) return res.status(400).json({ error: lengthErrors.join('. '), errors: lengthErrors });
+  if (url && normalizeHttpUrl(url) === null) {
+    return res.status(400).json({ error: 'Der Link muss mit http:// oder https:// beginnen' });
   }
   if (format && !formats.some((f) => f.value === format)) {
     return res.status(400).json({ error: 'Ungültiges Format' });

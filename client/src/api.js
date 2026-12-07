@@ -69,7 +69,9 @@ export const api = {
       const creds = btoa(`${user}:${pass}`);
       return fetch(`${BASE}/admin/events?status=pending`, {
         headers: { Authorization: `Basic ${creds}` },
-      }).then((res) => {
+      }).then(async (res) => {
+        // Antwort vollständig lesen: Admin-Antworten sind "no-store" und bleiben sonst als offene Anfrage hängen
+        await res.arrayBuffer();
         if (!res.ok) throw new Error('Login fehlgeschlagen');
         sessionStorage.setItem('adminCreds', creds);
         return true;

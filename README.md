@@ -16,7 +16,7 @@ cp .env.example .env
 npm install
 npm run dev
 ```
-In `.env` anschließend `ADMIN_USER`/`ADMIN_PASSWORD` anpassen.
+`ADMIN_USER` und `ADMIN_PASSWORD` in `.env` selbst setzen (Pflicht: ohne beide und mit `changeme` startet der Server nicht, Passwort ab 12 Zeichen empfohlen).
 
 **Frontend** (läuft auf http://localhost:5173, proxied `/api` zu Port 4000):
 ```bash
@@ -159,6 +159,16 @@ Jede Eventkarte hat "In Kalender" und lädt eine `.ics`-Datei (iCalendar), die i
 ## Merkliste
 
 Der Stern bei einem Event merkt es; die Seite `/merkliste` (Reiter "Merkliste (n)" bei den Events) zeigt alle gemerkten Events nach Datum, mit "Alle in Kalender" und "Alle entfernen". Die Liste liegt nur im `localStorage` (`studenthub.saved`), gespeichert werden Event-Nummer und ein kleiner Auszug (`client/src/lib/saved.js`). Höchstens 200 Einträge, vergangene Events verschwinden 14 Tage nach dem Ende. Änderungen erscheinen sofort auch in anderen Tabs. Bei gesperrtem Speicher gilt die Liste nur bis zum Schließen der Seite, ein Hinweis erklärt das.
+
+## Sicherheit
+
+Gemeinsame Bausteine (Spec `docs/specs/2026-12-07-security-haertung.md`):
+
+- **Link auslesen** (`server/src/net/safeFetch.js`): nur http(s) auf Port 80/443, ohne Zugangsdaten; die Adresse wird in derselben Namensauflösung geprüft, mit der verbunden wird (kein DNS-Rebinding); private, lokale, reservierte und in IPv6 verpackte IPv4-Adressen sind gesperrt; Weiterleitungen werden einzeln neu geprüft (höchstens 3); 10 s, 2 MB, nur HTML.
+- **Begrenzungen** (`server/src/middleware/rateLimit.js`, im Arbeitsspeicher, je IP): Link auslesen 10/Minute, Bild-Texterkennung 5/Minute (höchstens 2 gleichzeitig, 5 MB, 25 Megapixel, Typ an den Bytes erkannt), Einreichungen 10/Stunde, gesamte API 300/Minute, Admin-Anmeldung 10 Fehlversuche in 15 Minuten. Bei 200 offenen Einreichungen nehmen die Formulare nichts mehr an. Mit `RATE_LIMIT=off` sind die Begrenzer aus (nur Tests und UI-Tests).
+- **Eingaben:** Feldlängen bei Einreichungen, URLs nur als http(s) (`server/src/lib/url.js`), im Client zusätzlich `lib/safeUrl.js`. `node server/scripts/check-urls.js` listet vorhandene Einträge mit unzulässiger URL (nur lesen).
+- **Header:** API-Header in `middleware/securityHeaders.js`, kein CORS ohne `CORS_ORIGINS`. Content-Security-Policy als Meta-Tag im Build (`client/vite.config.js`), strengere Header in `deploy/nginx.conf` (Übernahme: `deploy/DEPLOY.md`, Abschnitt 9). Die UI-Tests prüfen die Richtlinie gegen den gebauten Stand.
+- **Admin:** Zugangsdaten sind Pflicht, Vergleich zeitkonstant, Antworten `no-store`.
 
 ## Arbeitsstil-Check
 

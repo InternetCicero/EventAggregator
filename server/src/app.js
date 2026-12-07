@@ -2,6 +2,8 @@
 // zufälligen Port starten können. Gestartet wird sie in index.js.
 const express = require('express');
 const cors = require('cors');
+const securityHeaders = require('./middleware/securityHeaders');
+const { createLimiter } = require('./middleware/rateLimit');
 
 require('./db/index'); // ensure schema is created
 
@@ -16,8 +18,13 @@ const app = express();
 // kurz für die Tageskennung der Statistik gebraucht und nie gespeichert.
 app.set('trust proxy', 'loopback');
 
-app.use(cors());
-app.use(express.json());
+// Die Seite spricht die API über denselben Ursprung an (nginx bzw. Vite-Proxy): CORS nur auf ausdrücklichen Wunsch
+const corsOrigins = (process.env.CORS_ORIGINS || '').split(',').map((o) => o.trim()).filter(Boolean);
+if (corsOrigins.length) app.use(cors({ origin: corsOrigins }));
+
+app.use(securityHeaders);
+app.use('/api', createLimiter({ windowMs: 60_000, max: 300 })); // Auffangnetz für alles
+app.use(express.json({ limit: '100kb' }));
 
 app.use('/api/events', eventsRouter);
 app.use('/api/jobs', jobsRouter);

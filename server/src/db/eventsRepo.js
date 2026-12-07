@@ -52,6 +52,11 @@ function attachListings(events) {
   });
 }
 
+// Offene, öffentlich eingereichte Events (Obergrenze gegen Fluten der Moderationsliste)
+function countPendingSubmissions() {
+  return db.prepare("SELECT COUNT(*) AS n FROM events WHERE status = 'pending' AND source = 'manual'").get().n;
+}
+
 function createEvent(data) {
   const stmt = db.prepare(`
     INSERT INTO events (title, description, category, format, start_date, end_date, location, url, image_url, source, status, submitter_name, duplicate_of)
@@ -255,6 +260,7 @@ function listAllTags() {
 }
 
 module.exports = {
+  countPendingSubmissions,
   createEvent,
   listEvents,
   getEvent,

@@ -139,6 +139,46 @@ echo 'SCHLUESSEL' >> ~/.ssh/authorized_keys
 
 Der private Schlüssel gehört nur in das GitHub-Secret, niemals ins Repo. Der Benutzer braucht `sudo`-Rechte ohne Passwort; das ist auf Google-Cloud-VMs für den SSH-Benutzer Standard.
 
+## 9. Sicherheits-Header und Begrenzungen von nginx übernehmen
+
+Die Seite selbst (HTML) liefert nginx aus, deshalb gehören einige Sicherheits-Header (HSTS, `frame-ancestors`, `nosniff`) und die Begrenzung der API-Aufrufe in die nginx-Konfiguration auf der VM. Das passiert **nicht automatisch** beim Deploy. Die fertigen Zeilen stehen in `deploy/nginx.conf`.
+Die Content-Security-Policy gilt zusätzlich schon über das Meta-Tag in der Seite und wirkt ohne diesen Schritt.
+
+1. Die aktuelle Konfiguration sichern und ansehen (certbot hat sie um den HTTPS-Teil ergänzt):
+
+```bash
+sudo cp /etc/nginx/sites-available/eventaggregator /etc/nginx/sites-available/eventaggregator.bak
+```
+
+2. In `/etc/nginx/sites-available/eventaggregator` aus `deploy/nginx.conf` übernehmen:
+   - die Zeile `limit_req_zone …` ganz oben, **außerhalb** von `server { }`
+   - im `server`-Block mit `listen 443` die `add_header`-Zeilen und `client_max_body_size 6m;`
+   - im Block `location /api/` die zwei Zeilen `limit_req …` und `limit_req_status 429;`
+
+3. Prüfen und neu laden (bei einem Fehler in der Prüfung nichts neu laden, sondern die Sicherung zurückkopieren):
+
+```bash
+sudo nginx -t
+```
+
+```bash
+sudo systemctl reload nginx
+```
+
+4. Kontrolle von außen:
+
+```bash
+curl -sI https://student.laurenz-polanski.de/ | grep -iE "strict-transport|content-security|x-content-type|referrer-policy"
+```
+
+**Zugangsdaten des Admin:** Der Server startet nicht mehr ohne `ADMIN_USER` und `ADMIN_PASSWORD` in `/opt/eventaggregator/server/.env` (und nicht mit `changeme`). Vor dem Deploy prüfen, ohne das Passwort anzuzeigen:
+
+```bash
+sudo grep -cE '^(ADMIN_USER|ADMIN_PASSWORD)=.+' /opt/eventaggregator/server/.env
+```
+
+Die Ausgabe muss `2` sein. Ein Passwort ab 12 Zeichen wird empfohlen (kürzere starten mit einer Warnung im Log).
+
 ## Bekannte Grenzen dieser Konfiguration
 
 - **1GB RAM**: Chromium (Playwright) läuft, aber nicht mehrere Scrape-Läufe

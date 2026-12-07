@@ -1,3 +1,4 @@
+const { normalizeHttpUrl } = require('../lib/url');
 const cheerio = require('cheerio');
 const eventsRepo = require('../db/eventsRepo');
 const sourcesRepo = require('../db/sourcesRepo');
@@ -18,13 +19,10 @@ const MONTHS = {
   dez: '12', dezember: '12', dec: '12', december: '12',
 };
 
+// Nur http(s)-Links (kein javascript:, data: o. Ä. aus fremden Seiten), siehe lib/url.js
 function resolveUrl(base, maybeRelative) {
   if (!maybeRelative) return null;
-  try {
-    return new URL(maybeRelative, base).toString();
-  } catch {
-    return null;
-  }
+  return normalizeHttpUrl(maybeRelative, base);
 }
 
 // `now` ist für Tests injizierbar (Tag/Monat-ohne-Jahr-Logik hängt vom

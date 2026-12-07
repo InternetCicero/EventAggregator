@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../../api';
+import { httpHref } from '../../lib/safeUrl';
 import { SIZE_LABELS } from '../../lib/jobLabels';
 
 const emptyCompany = { name: '', website: '', sector: '', size_bucket: '' };
@@ -123,8 +124,8 @@ export default function CompaniesAdmin() {
             {companies.map((c) => (
               <tr key={c.id}>
                 <td>
-                  {c.website ? (
-                    <a href={c.website} target="_blank" rel="noopener noreferrer">
+                  {httpHref(c.website) ? (
+                    <a href={httpHref(c.website)} target="_blank" rel="noopener noreferrer">
                       {c.name}
                     </a>
                   ) : (

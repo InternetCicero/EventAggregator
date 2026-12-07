@@ -1,5 +1,6 @@
 const db = require('./index');
 const sectors = require('./sectors');
+const { normalizeHttpUrl } = require('../lib/url');
 
 const SIZE_BUCKETS = ['1-50', '51-250', '251-1000', '1000+'];
 
@@ -11,6 +12,8 @@ function normalize(data) {
   if (!name) errors.push('Name fehlt');
   if (sector && !sectors.includes(sector)) errors.push('Ungültige Branche');
   if (size_bucket && !SIZE_BUCKETS.includes(size_bucket)) errors.push('Ungültige Größe');
+  const websiteText = String(data.website || '').trim();
+  if (websiteText && normalizeHttpUrl(websiteText) === null) errors.push('Website muss mit http:// oder https:// beginnen');
   return {
     errors,
     company: { name, website: String(data.website || '').trim() || null, sector, size_bucket },
