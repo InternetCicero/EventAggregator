@@ -473,6 +473,11 @@ button.map-toggle.is-in-map {
 }
 
 @media (min-width: 900px) {
+  /* Einwilligungskarte in der freien Fläche links vom Seitenpanel zentrieren, nicht darunter */
+  .map-placeholder {
+    padding-right: calc(22rem + 36px);
+  }
+
   button.map-toggle.is-in-map {
     bottom: 44px;
   }
