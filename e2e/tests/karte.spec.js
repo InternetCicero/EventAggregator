@@ -341,3 +341,12 @@ test('Wechsel Liste/Karte behält Filter, Adresse und "Zurück" (AC-2)', async (
   await expect(page).toHaveURL(/\?tag=consulting$/);
   await expect(page.locator('.day-group').first()).toBeVisible();
 });
+
+test('Einwilligungskarte wird vom Seitenpanel nicht überdeckt, auch bei schmalem Desktop (AC-7)', async ({ page }) => {
+  test.skip(isMobile(page), 'nur Desktop');
+  await page.setViewportSize({ width: 1000, height: 720 });
+  await page.goto('/?ansicht=karte');
+  const card = await page.locator('.map-consent').boundingBox();
+  const panel = await page.locator('.map-drawer').boundingBox();
+  expect(card.x + card.width, 'Karte endet vor dem Panel').toBeLessThanOrEqual(panel.x);
+});
