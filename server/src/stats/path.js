@@ -10,6 +10,7 @@ const STATIC_PATHS = new Set([
   '/datenschutz',
   '/impressum',
   '/fuer-dich',
+  '/fuer-dich/check',
   '/merkliste',
 ]);
 

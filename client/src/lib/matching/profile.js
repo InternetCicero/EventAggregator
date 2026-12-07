@@ -2,6 +2,7 @@
 // wird nie an den Server geschickt. storage wird übergeben, damit sich alles
 // ohne Browser testen lässt.
 import { fold } from './normalize.js';
+import { TYPE_IDS } from '../check/typeIds.js';
 
 export const STORAGE_KEY = 'studenthub.profile';
 export const PROFILE_VERSION = 1;
@@ -22,6 +23,7 @@ export function emptyProfile() {
     acceptOnline: true,
     formats: [],
     horizonDays: 60,
+    style: null, // Ergebnis des Arbeitsstil-Checks: { type, axes, takenAt }
     updatedAt: null,
   };
 }
@@ -32,6 +34,17 @@ function uniqueStrings(list) {
 
 function cleanText(value, max) {
   return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+}
+
+function sanitizeStyle(raw) {
+  if (!raw || typeof raw !== 'object' || !TYPE_IDS.includes(raw.type)) return null;
+  const num = (v) => (Number.isFinite(Number(v)) ? Math.max(-20, Math.min(20, Math.round(Number(v)))) : 0);
+  const axes = raw.axes && typeof raw.axes === 'object' ? raw.axes : {};
+  return {
+    type: raw.type,
+    axes: { rahmen: num(axes.rahmen), austausch: num(axes.austausch), tempo: num(axes.tempo) },
+    takenAt: typeof raw.takenAt === 'string' ? raw.takenAt.slice(0, 10) : null,
+  };
 }
 
 // Bereinigt ein Profil (AC-7, AC-8). categories: die gültigen Kategorien; ohne
@@ -70,6 +83,7 @@ export function sanitizeProfile(raw, { categories } = {}) {
     acceptOnline: p.acceptOnline !== false,
     formats: uniqueStrings(p.formats).filter((f) => FORMATS.includes(f)),
     horizonDays: HORIZONS.includes(Number(p.horizonDays)) ? Number(p.horizonDays) : 60,
+    style: sanitizeStyle(p.style),
     updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt : null,
   };
 }

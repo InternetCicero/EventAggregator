@@ -49,6 +49,12 @@ export default function Datenschutz() {
         unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Sie können das Profil jederzeit über „Profil löschen“ entfernen
         oder indem Sie die Website-Daten in Ihrem Browser löschen.
       </p>
+      <p>
+        Der „Arbeitsstil-Check“ stellt neun kurze Fragen zu Ihren Vorlieben bei Events. Ihre Antworten werden nur in dieser
+        Seite im Arbeitsspeicher Ihres Browsers verarbeitet und weder gespeichert noch übertragen. In Ihrem Profil bleibt
+        nur das Ergebnis (Ihr Typ, drei Achsenwerte und die von Ihnen übernommenen Vorschläge). Der Check trifft keine
+        Aussage über Ihre Persönlichkeit.
+      </p>
 
       <h2>Merkliste und Kalenderdateien</h2>
       <p>

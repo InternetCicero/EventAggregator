@@ -5,6 +5,7 @@ import EventCard from '../components/EventCard';
 import ProfileEditor from '../components/ProfileEditor';
 import SectionTabs from '../components/SectionTabs';
 import { EVENT_TABS } from '../lib/sections';
+import { TYPES } from '../lib/check/types';
 import { rankEvents } from '../lib/matching';
 import { todayIso } from '../lib/matching/dates';
 import { clearProfile, emptyProfile, isActive, loadProfile, saveProfile } from '../lib/matching/profile';
@@ -19,6 +20,7 @@ function browserStorage() {
 }
 
 function ProfileSummary({ profile, onEdit }) {
+  const style = profile.style ? TYPES.find((t) => t.id === profile.style.type) : null;
   const parts = [
     profile.categories.join(', '),
     profile.keywords.map((k) => `„${k}“`).join(', '),
@@ -30,6 +32,12 @@ function ProfileSummary({ profile, onEdit }) {
       <p>
         <strong>Dein Profil:</strong> {parts.join(' · ')}
       </p>
+      {style && (
+        <p className="profile-type">
+          <strong>Dein Typ: {style.name}</strong> <span className="hint">{style.tagline}</span>{' '}
+          <Link to="/fuer-dich/check">Check wiederholen</Link>
+        </p>
+      )}
       <button type="button" className="btn-ghost" onClick={onEdit}>
         Profil bearbeiten
       </button>
@@ -123,6 +131,18 @@ export default function ForYou() {
         <p className="hint">
           Dein Browser erlaubt kein Speichern. Das Profil gilt deshalb nur, bis du die Seite schließt.
         </p>
+      )}
+
+      {!active && (
+        <div className="check-cta">
+          <div>
+            <h2>Arbeitsstil-Check</h2>
+            <p className="hint">9 kurze Fragen, etwa 2 Minuten: Du bekommst einen Typ und ein Profil als Vorschlag, das du anpassen kannst.</p>
+          </div>
+          <Link className="btn" to="/fuer-dich/check">
+            Check starten
+          </Link>
+        </div>
       )}
 
       {showEditor ? (

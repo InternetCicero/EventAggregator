@@ -1,6 +1,6 @@
 # Spec: Arbeitsstil-Check, Merkliste und Kalender-Export (ohne Konten)
 
-- **Status:** In Review
+- **Status:** In Review (alle Teile umgesetzt)
 - **Version:** 1
 - **Autor:** Laurenz Polanski (mit Claude)
 - **Erstellt:** 2026-12-07
@@ -166,13 +166,13 @@ Ergebnis:  Entdecker
 
 ## 7. Aufgaben
 
-- [ ] T1: Fragen, Punkte, Auswertung zu Achsen und Typ, Profilvorschlag, Zusammenführen: reine Funktionen mit Tests (AC-2, AC-3, AC-5)
-- [ ] T2: Check-Seiten (Fragen, Ergebnis mit Abwählen, Zusammenführen/Ersetzen), Einstieg auf "Für dich", Typ-Markierung (AC-1, AC-4, AC-6, AC-7)
+- [x] T1: Fragen, Punkte, Auswertung zu Achsen und Typ, Profilvorschlag, Zusammenführen: reine Funktionen mit Tests (AC-2, AC-3, AC-5)
+- [x] T2: Check-Seiten (Fragen, Ergebnis mit Abwählen, Zusammenführen/Ersetzen), Einstieg auf "Für dich", Typ-Markierung (AC-1, AC-4, AC-6, AC-7)
 - [x] T3: `ics.js` mit Tests gegen feste Vergleichsdateien (AC-12 bis AC-15)
 - [x] T4: "In Kalender" auf Karte und Merkliste, Download ohne Server (AC-13, AC-16)
 - [x] T5: Merkliste: Speicher, Stern, Reiter mit Zähler, Seite, Aufräumen, Zweit-Tab, Fehlerfall (AC-8 bis AC-11)
-- [ ] T6: Statistik-Pfade, Datenschutzerklärung, README
-- [ ] T7: Playwright-Tests: Check durchlaufen, Profil im Speicher, keine Anfrage mit Profil; Merkliste; `.ics`-Inhalt; Überlauf mobil und Desktop (AC-1, AC-7, AC-8, AC-17)
+- [x] T6: Statistik-Pfade, Datenschutzerklärung, README
+- [x] T7: Playwright-Tests: Check durchlaufen, Profil im Speicher, keine Anfrage mit Profil; Merkliste; `.ics`-Inhalt; Überlauf mobil und Desktop (AC-1, AC-7, AC-8, AC-17)
 - [ ] T8: Nach dem Deploy live prüfen; eine `.ics` in Apple Kalender, Outlook und Google Kalender importieren (durch Sie)
 
 Vorschlag für die PRs: **PR 1** Kalender-Export (T3, T4, T6 teilweise), **PR 2** Merkliste (T5), **PR 3** Arbeitsstil-Check (T1, T2). So ist der Kalender-Export, der Ihnen am wichtigsten war, am schnellsten live.
@@ -204,3 +204,4 @@ Keine. Entschieden: kreativere Typnamen (Dealmaker, Netzwerker, Case-Junkie, Tec
 - v1.1 (2026-12-07): Freigegeben. Typnamen überarbeitet (kreativer, an Beispielen des Betreibers: Netzwerker, Case-Junkie, Techie); alle übrigen Vorschläge übernommen.
 - v1.2 (2026-12-07): PR 1 (Kalender-Export, T3 und T4) umgesetzt. Titel mit Zeilenumbruch werden zu einer Zeile zusammengezogen; die Beschreibung behält Absätze. Events ohne gültiges Datum bekommen keinen Kalenderknopf.
 - v1.3 (2026-12-07): PR 2 (Merkliste, T5) umgesetzt. Auf Wunsch des Betreibers stehen "In Kalender" und der Stern jetzt als Symbole rechtsbündig in einer Zeile mit der Quelle (statt eines Textknopfs unter der Karte); beide haben 44 px Trefferfläche. Statistik-Pfade `/fuer-dich` und `/merkliste` ergänzt (Gruppe "Für dich & Merkliste"); `/fuer-dich/check` folgt mit PR 3. Datenschutzerklärung um Merkliste und Kalenderdateien ergänzt.
+- v1.4 (2026-12-07): PR 3 (Arbeitsstil-Check, T1, T2, T6, T7) umgesetzt. Abweichungen und Ergänzungen: (1) Bei der Mehrfachauswahl der Branchen darf man auch nichts wählen (wie im Fragetext versprochen); die Tests deckten auf, dass "Weiter" sonst gesperrt war. (2) Einzelauswahl springt bei Klick oder Tipp nach 0,2 s weiter, per Tastatur nicht; "Weiter" und "Zurück" gibt es immer. (3) Gleichstand auf einer Achse: der erste Ausschlag in der Reihenfolge der Fragen entscheidet, sonst gilt der Standard Struktur, Netzwerken, ruhig; das Ergebnis weist darauf hin. (4) Der Typ steht im Profil unter `style` (Typ, drei Achsenwerte, Datum), die Antworten selbst werden nicht gespeichert. (5) Die Kennungen der Typen liegen in einer eigenen kleinen Datei, damit das Hauptbündel nicht um die Typtexte wächst; die Check-Seite lädt erst beim Öffnen. (6) Statistikpfad `/fuer-dich/check` ergänzt.

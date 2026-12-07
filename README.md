@@ -160,3 +160,9 @@ Jede Eventkarte hat "In Kalender" und lädt eine `.ics`-Datei (iCalendar), die i
 
 Der Stern bei einem Event merkt es; die Seite `/merkliste` (Reiter "Merkliste (n)" bei den Events) zeigt alle gemerkten Events nach Datum, mit "Alle in Kalender" und "Alle entfernen". Die Liste liegt nur im `localStorage` (`studenthub.saved`), gespeichert werden Event-Nummer und ein kleiner Auszug (`client/src/lib/saved.js`). Höchstens 200 Einträge, vergangene Events verschwinden 14 Tage nach dem Ende. Änderungen erscheinen sofort auch in anderen Tabs. Bei gesperrtem Speicher gilt die Liste nur bis zum Schließen der Seite, ein Hinweis erklärt das.
 
+## Arbeitsstil-Check
+
+Auf "Für dich" startet "Check starten" (`/fuer-dich/check`) neun kurze Fragen zu Vorlieben bei Events. Daraus entstehen drei Achsen (Rahmen, Austausch, Tempo), einer von acht Typen (Dealmaker, Netzwerker, Case-Junkie, Strategie-Nerd, Pitch-Pirat, Kaffee-Connector, Techie, Tüftler) und ein Vorschlag fürs Profil, den man vor dem Übernehmen abwählen kann. Bestehende Profile werden zusammengeführt (Standard) oder ersetzt. Alles läuft im Browser: Die Antworten werden nicht gespeichert, im Profil (`localStorage`) bleiben nur Typ, Achsenwerte und die übernommenen Vorschläge. Es ist ein Vorlieben-Check, kein Persönlichkeitstest.
+
+Fragen, Punkte und Typtexte stehen als feste Tabellen in `client/src/lib/check/` (`questions.js`, `types.js`); `scoring.js` und `merge.js` sind reine Funktionen mit Tests, die alle rund 10.000 Antwortkombinationen durchrechnen.
+

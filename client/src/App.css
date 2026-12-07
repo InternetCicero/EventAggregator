@@ -2095,3 +2095,39 @@ button.map-toggle {
 .app:has(.map-toggle) .app-footer {
   padding-bottom: 84px;
 }
+
+/* Für dich: Einstieg in den Arbeitsstil-Check und Typ im Profil */
+.check-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px 20px;
+  margin-bottom: 18px;
+  padding: 16px 20px;
+  border: 2px solid var(--navy);
+  border-radius: 16px;
+  background: var(--navy-tint);
+}
+
+.check-cta h2,
+.check-cta p {
+  margin: 0;
+}
+
+.check-cta .btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 20px;
+  border-radius: 10px;
+  background: var(--navy);
+  color: var(--offwhite);
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.profile-type {
+  margin: 8px 0;
+  overflow-wrap: anywhere;
+}
