@@ -1,4 +1,6 @@
 import { countExportable, downloadIcs } from '../lib/ics';
+import { CalendarPlusIcon } from './Icons';
+import SaveButton from './SaveButton';
 import { uniqueTags } from '../lib/tagFilter';
 
 const FORMAT_LABELS = {
@@ -23,7 +25,7 @@ function formatDate(iso) {
 
 // reasons: optionale Begründungen aus "Für dich" (z. B. ["Kategorie Consulting", "in München"])
 // onToggleTag: wenn gesetzt, sind die Tags anklickbar und schalten den Filter (selectedTags = gewählte)
-export default function EventCard({ event, reasons, selectedTags = [], onToggleTag }) {
+export default function EventCard({ event, reasons, selectedTags = [], onToggleTag, note }) {
   return (
     <article className="event-card">
       <div className="event-card-badges">
@@ -45,6 +47,7 @@ export default function EventCard({ event, reasons, selectedTags = [], onToggleT
         <span>{formatDate(event.start_date)}</span>
         {event.location && <span>{event.location}</span>}
       </div>
+      {note && <p className="event-card-note">{note}</p>}
       {reasons?.length > 0 && <p className="event-card-reasons">Warum: {reasons.join(' · ')}</p>}
       {event.description && <p className="event-card-desc">{event.description}</p>}
       {event.tags?.length > 0 && (
@@ -68,19 +71,23 @@ export default function EventCard({ event, reasons, selectedTags = [], onToggleT
               ))}
         </div>
       )}
-      <div className="event-card-source">Quelle: {event.source === 'manual' ? 'Manuell eingereicht' : event.source}</div>
-      {countExportable([event]) > 0 && (
+      <div className="event-card-footer">
+        <div className="event-card-source">Quelle: {event.source === 'manual' ? 'Manuell eingereicht' : event.source}</div>
         <div className="event-card-actions">
-          <button
-            type="button"
-            className="card-action"
-            onClick={() => downloadIcs([event])}
-            aria-label={`In Kalender: ${event.title} (.ics-Datei)`}
-          >
-            <span aria-hidden="true">＋</span> In Kalender
-          </button>
+          {countExportable([event]) > 0 && (
+            <button
+              type="button"
+              className="icon-action"
+              onClick={() => downloadIcs([event])}
+              aria-label={`In Kalender: ${event.title} (.ics-Datei)`}
+              title="In Kalender"
+            >
+              <CalendarPlusIcon />
+            </button>
+          )}
+          <SaveButton event={event} />
         </div>
-      )}
+      </div>
       {event.also_listed?.length > 0 && (
         <div className="event-card-also">
           Auch bei:{' '}

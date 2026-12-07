@@ -112,8 +112,10 @@ const PAGE_GROUPS = {
   '/jobs/einreichen': 'einreichen',
   '/datenschutz': 'rechtliches',
   '/impressum': 'rechtliches',
+  '/fuer-dich': 'persoenlich',
+  '/merkliste': 'persoenlich',
 };
-const GROUP_ORDER = ['events', 'jobs', 'materialien', 'einreichen', 'rechtliches'];
+const GROUP_ORDER = ['events', 'jobs', 'materialien', 'einreichen', 'persoenlich', 'rechtliches'];
 
 function dayCount(from, to) {
   return Math.round((Date.parse(`${to}T12:00:00Z`) - Date.parse(`${from}T12:00:00Z`)) / 86400000) + 1;

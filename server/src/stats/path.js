@@ -9,6 +9,8 @@ const STATIC_PATHS = new Set([
   '/materialien',
   '/datenschutz',
   '/impressum',
+  '/fuer-dich',
+  '/merkliste',
 ]);
 
 function normalizePath(raw) {

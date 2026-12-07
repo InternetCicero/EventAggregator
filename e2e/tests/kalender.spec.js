@@ -70,5 +70,5 @@ test('Ohne gültiges Datum kein Kalenderknopf; Karten laufen nicht über (AC-17)
   await expectNoPageOverflow(page);
   await expectNoElementOverflow(page, '.event-card');
   const box = await page.getByRole('button', { name: /In Kalender/ }).first().boundingBox();
-  expect(box.height).toBeGreaterThanOrEqual(36);
+  expect(box.height).toBeGreaterThanOrEqual(44);
 });

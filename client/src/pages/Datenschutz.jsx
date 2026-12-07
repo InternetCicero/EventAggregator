@@ -50,6 +50,20 @@ export default function Datenschutz() {
         oder indem Sie die Website-Daten in Ihrem Browser löschen.
       </p>
 
+      <h2>Merkliste und Kalenderdateien</h2>
+      <p>
+        Mit dem Stern bei einem Event können Sie es merken. Die Merkliste liegt ausschließlich im Speicher Ihres Browsers
+        (localStorage); gespeichert werden die Nummer des Events und ein kurzer Auszug (Titel, Datum, Ort, Link, Quelle,
+        Kategorie, gekürzte Beschreibung). Sie wird nie an unseren Server übertragen. Das Speichern geschieht nur auf Ihren
+        Klick und ist für diese von Ihnen gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Sie können
+        Einträge über den Stern, „Alle entfernen“ oder durch Löschen der Website-Daten entfernen; vergangene Events löschen
+        wir aus Ihrer Liste 14 Tage nach dem Ende selbst.
+      </p>
+      <p>
+        „In Kalender“ erzeugt eine Kalenderdatei (.ics) direkt in Ihrem Browser. Dabei wird nichts an uns oder Dritte
+        gesendet; was Ihre Kalender-App mit der Datei macht, richtet sich nach deren Datenschutzhinweisen.
+      </p>
+
       <h2>Karte (OpenStreetMap)</h2>
       <p>
         In der Kartenansicht der Events kann eine Karte von OpenStreetMap angezeigt werden. Sie wird erst geladen, wenn

@@ -2,6 +2,7 @@
 export const EVENT_TABS = [
   { to: '/', label: 'Alle Events' },
   { to: '/fuer-dich', label: 'Für dich' },
+  { to: '/merkliste', label: 'Merkliste', badge: 'saved' },
   { to: '/einreichen', label: 'Event hinzufügen' },
 ];
 

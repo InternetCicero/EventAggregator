@@ -170,7 +170,7 @@ Ergebnis:  Entdecker
 - [ ] T2: Check-Seiten (Fragen, Ergebnis mit Abwählen, Zusammenführen/Ersetzen), Einstieg auf "Für dich", Typ-Markierung (AC-1, AC-4, AC-6, AC-7)
 - [x] T3: `ics.js` mit Tests gegen feste Vergleichsdateien (AC-12 bis AC-15)
 - [x] T4: "In Kalender" auf Karte und Merkliste, Download ohne Server (AC-13, AC-16)
-- [ ] T5: Merkliste: Speicher, Stern, Reiter mit Zähler, Seite, Aufräumen, Zweit-Tab, Fehlerfall (AC-8 bis AC-11)
+- [x] T5: Merkliste: Speicher, Stern, Reiter mit Zähler, Seite, Aufräumen, Zweit-Tab, Fehlerfall (AC-8 bis AC-11)
 - [ ] T6: Statistik-Pfade, Datenschutzerklärung, README
 - [ ] T7: Playwright-Tests: Check durchlaufen, Profil im Speicher, keine Anfrage mit Profil; Merkliste; `.ics`-Inhalt; Überlauf mobil und Desktop (AC-1, AC-7, AC-8, AC-17)
 - [ ] T8: Nach dem Deploy live prüfen; eine `.ics` in Apple Kalender, Outlook und Google Kalender importieren (durch Sie)
@@ -203,3 +203,4 @@ Keine. Entschieden: kreativere Typnamen (Dealmaker, Netzwerker, Case-Junkie, Tec
 - v1 (2026-12-07): Erstentwurf. Stellen-Empfehlungen ausgeklammert (keine Priorität).
 - v1.1 (2026-12-07): Freigegeben. Typnamen überarbeitet (kreativer, an Beispielen des Betreibers: Netzwerker, Case-Junkie, Techie); alle übrigen Vorschläge übernommen.
 - v1.2 (2026-12-07): PR 1 (Kalender-Export, T3 und T4) umgesetzt. Titel mit Zeilenumbruch werden zu einer Zeile zusammengezogen; die Beschreibung behält Absätze. Events ohne gültiges Datum bekommen keinen Kalenderknopf.
+- v1.3 (2026-12-07): PR 2 (Merkliste, T5) umgesetzt. Auf Wunsch des Betreibers stehen "In Kalender" und der Stern jetzt als Symbole rechtsbündig in einer Zeile mit der Quelle (statt eines Textknopfs unter der Karte); beide haben 44 px Trefferfläche. Statistik-Pfade `/fuer-dich` und `/merkliste` ergänzt (Gruppe "Für dich & Merkliste"); `/fuer-dich/check` folgt mit PR 3. Datenschutzerklärung um Merkliste und Kalenderdateien ergänzt.

@@ -101,6 +101,7 @@ test('Dashboard: Seitengruppen summieren sich auf die Seitenaufrufe der Seiten (
   assert.equal(byKey.jobs, 30 + 6 + 1);
   assert.equal(byKey.materialien, 4);
   assert.equal(byKey.rechtliches, 10);
+  assert.equal(byKey.persoenlich, 0);
   const groupSum = d.groups.reduce((a, g) => a + g.views, 0);
   const pageSum = d.topPages.reduce((a, p) => a + p.views, 0);
   assert.equal(groupSum, pageSum);
