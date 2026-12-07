@@ -2,6 +2,7 @@ const { defineConfig, devices } = require('@playwright/test');
 
 const API_PORT = 4100;
 const WEB_PORT = 5273;
+const PREVIEW_PORT = 5274; // gebaute Seite mit Content-Security-Policy (nur für csp.spec.js)
 
 module.exports = defineConfig({
   testDir: './tests',
@@ -32,6 +33,14 @@ module.exports = defineConfig({
       env: { API_TARGET: `http://localhost:${API_PORT}` },
       reuseExistingServer: false,
       timeout: 60_000,
+    },
+    {
+      // Der Dev-Server setzt keine CSP (braucht Inline-Skripte); die Prüfung läuft gegen den echten Build
+      command: `npm run build --prefix ../client && npm run preview --prefix ../client -- --port ${PREVIEW_PORT} --strictPort`,
+      url: `http://localhost:${PREVIEW_PORT}`,
+      env: { API_TARGET: `http://localhost:${API_PORT}` },
+      reuseExistingServer: false,
+      timeout: 120_000,
     },
   ],
 });

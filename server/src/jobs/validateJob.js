@@ -6,10 +6,19 @@ const jobTypes = require('../db/jobTypes');
 const languages = require('../db/languages');
 const { dimensions, questions, ANSWER_MAX_LENGTH, REFERRER_NOTE_MAX_LENGTH } = require('../db/vibe');
 
+const { normalizeHttpUrl } = require('../lib/url');
+
 const DEGREE_LEVELS = ['bachelor', 'master', 'beides', 'egal'];
 const WORK_MODES = ['onsite', 'hybrid', 'remote'];
 const PAID_VALUES = ['yes', 'no', 'unknown'];
 const SOURCE_KINDS = ['admin', 'company', 'member'];
+
+// Längenobergrenzen (Spec 2026-12-07-security-haertung, F2); Beschreibung großzügig, weil Stellenanzeigen lang sind
+const MAX_LENGTHS = {
+  title: 200, company_name: 200, description: 20000, location: 200, apply_url: 2000, apply_email: 200,
+  referrer_name: 100, contact_name: 100, contact_role: 100, contact_email: 200,
+  submitter_name: 100, start_date: 40, deadline: 40,
+};
 
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -31,12 +40,7 @@ function bool(value) {
 }
 
 function isHttpUrl(value) {
-  try {
-    const parsed = new URL(value);
-    return parsed.protocol === 'http:' || parsed.protocol === 'https:';
-  } catch {
-    return false;
-  }
+  return normalizeHttpUrl(value) !== null;
 }
 
 function normalizeLanguages(value) {
@@ -83,6 +87,10 @@ function validateJob(input = {}, { requireConsent = true } = {}) {
     source_kind: str(input.source_kind) || 'member',
     submitter_name: str(input.submitter_name),
   };
+
+  for (const [field, max] of Object.entries(MAX_LENGTHS)) {
+    if (typeof job[field] === 'string' && job[field].length > max) errors.push(`${field} ist zu lang (höchstens ${max} Zeichen)`);
+  }
 
   // Pflichtfelder (AC-2)
   if (!job.title) errors.push('Titel fehlt');

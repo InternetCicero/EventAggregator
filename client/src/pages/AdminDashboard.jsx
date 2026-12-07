@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from '../api';
+import { httpHref } from '../lib/safeUrl';
 import JobsAdmin from '../components/admin/JobsAdmin';
 import CompaniesAdmin from '../components/admin/CompaniesAdmin';
 import StatsAdmin from '../components/admin/StatsAdmin';
@@ -566,7 +567,7 @@ function SourceManager() {
               <td>{s.name}</td>
               <td>{s.category}</td>
               <td className="admin-url">
-                <a href={s.list_url} target="_blank" rel="noopener noreferrer">
+                <a href={httpHref(s.list_url)} target="_blank" rel="noopener noreferrer">
                   {s.list_url}
                 </a>
               </td>

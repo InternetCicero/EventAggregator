@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
+import { httpHref, httpOrMailHref } from '../lib/safeUrl';
 import { VibeDisplay } from '../components/VibeSliders';
 import {
   DEGREE_LABELS,
@@ -68,7 +69,7 @@ export default function JobDetail() {
 
   const chips = factChips(job);
   const answered = (meta?.questions || []).filter((q) => job.answers[q.key]);
-  const applyHref = job.apply_url || `mailto:${job.apply_email}`;
+  const applyHref = httpOrMailHref(job.apply_url || (job.apply_email ? `mailto:${job.apply_email}` : ''));
   const companyName = job.company?.name || job.company_name;
 
   return (
@@ -79,8 +80,8 @@ export default function JobDetail() {
 
       <header className="job-detail-header">
         <p className="job-detail-company">
-          {job.company?.website ? (
-            <a href={job.company.website} target="_blank" rel="noopener noreferrer">
+          {httpHref(job.company?.website) ? (
+            <a href={httpHref(job.company.website)} target="_blank" rel="noopener noreferrer">
               {companyName}
             </a>
           ) : (
@@ -97,9 +98,11 @@ export default function JobDetail() {
             ))}
           </div>
         )}
-        <a className="apply-button" href={applyHref} target="_blank" rel="noopener noreferrer">
-          Jetzt bewerben
-        </a>
+        {applyHref && (
+          <a className="apply-button" href={applyHref} target="_blank" rel="noopener noreferrer">
+            Jetzt bewerben
+          </a>
+        )}
       </header>
 
       <div className="job-detail-grid">

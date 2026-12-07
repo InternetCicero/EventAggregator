@@ -56,8 +56,8 @@ test('AC-16: ohne JSON-LD Fallback auf Open Graph und Seiten-URL als Bewerbungsl
 });
 
 test('AC-17: lokale und private Adressen werden abgelehnt', async () => {
-  await assert.rejects(() => extractJobFromUrl('http://localhost:4000/'), /Lokale Adressen/);
-  await assert.rejects(() => extractJobFromUrl('http://127.0.0.1/'), /Private\/interne/);
+  await assert.rejects(() => extractJobFromUrl('http://localhost:4000/'), /nicht erlaubt/);
+  await assert.rejects(() => extractJobFromUrl('http://127.0.0.1/'), /nicht erlaubt/);
   await assert.rejects(() => extractJobFromUrl('file:///etc/passwd'), /http\/https/);
 });
 

@@ -11,6 +11,8 @@ const { validateSourcePagination } = require('../scraper/validateSource');
 const db = require('../db/index');
 const statsRepo = require('../db/statsRepo');
 const { parseStatsQuery } = require('../stats/range');
+const { normalizeHttpUrl } = require('../lib/url');
+const { checkEventFields } = require('../lib/fieldLimits');
 
 router.use(adminAuth);
 
@@ -143,6 +145,11 @@ router.delete('/events/:id', (req, res) => {
 
 router.put('/events/:id', (req, res) => {
   const { title, description, category, format, start_date, end_date, location, url, tags } = req.body;
+  const lengthErrors = checkEventFields(req.body);
+  if (lengthErrors.length) return res.status(400).json({ error: lengthErrors.join('. '), errors: lengthErrors });
+  if (url && normalizeHttpUrl(url) === null) {
+    return res.status(400).json({ error: 'Der Link muss mit http:// oder https:// beginnen' });
+  }
   const stmt = db.prepare(`
     UPDATE events SET title=@title, description=@description, category=@category, format=@format,
       start_date=@start_date, end_date=@end_date, location=@location, url=@url,

@@ -39,7 +39,7 @@ test('assertPublicUrl: erlaubt nur http/https', async () => {
 });
 
 test('assertPublicUrl: blockiert localhost', async () => {
-  await assert.rejects(() => assertPublicUrl('http://localhost/'), /Lokale Adressen/);
+  await assert.rejects(() => assertPublicUrl('http://localhost/'), /nicht erlaubt/);
 });
 
 test('assertPublicUrl: lässt eine echte öffentliche Domain durch', async () => {

@@ -6,7 +6,7 @@
   "scripts": {
     "start": "node src/index.js",
     "dev": "nodemon src/index.js",
-    "test": "node --test",
+    "test": "RATE_LIMIT=off node --test",
     "lint": "oxlint"
   },
   "keywords": [],

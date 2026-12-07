@@ -1,40 +1,16 @@
 const cheerio = require('cheerio');
-const dns = require('dns').promises;
-const net = require('net');
+const { isPublicAddress } = require('../net/addressGuard');
+const { safeFetchHtml, parseTarget } = require('../net/safeFetch');
+const { normalizeHttpUrl } = require('../lib/url');
 
+// Nur noch für Tests/Kompatibilität: gesperrt = nicht öffentlich (siehe net/addressGuard.js)
 function isPrivateAddress(address) {
-  if (net.isIPv4(address)) {
-    const parts = address.split('.').map(Number);
-    if (parts[0] === 10) return true;
-    if (parts[0] === 127) return true;
-    if (parts[0] === 169 && parts[1] === 254) return true;
-    if (parts[0] === 172 && parts[1] >= 16 && parts[1] <= 31) return true;
-    if (parts[0] === 192 && parts[1] === 168) return true;
-    if (parts[0] === 0) return true;
-    return false;
-  }
-  // IPv6 loopback / unique local / link-local
-  const lower = address.toLowerCase();
-  return lower === '::1' || lower.startsWith('fc') || lower.startsWith('fd') || lower.startsWith('fe80');
+  return !isPublicAddress(address);
 }
 
+// Aufbau der Adresse prüfen (ohne Netzwerk); der eigentliche Schutz sitzt in safeFetchHtml
 async function assertPublicUrl(rawUrl) {
-  let parsed;
-  try {
-    parsed = new URL(rawUrl);
-  } catch {
-    throw new Error('Ungültige URL');
-  }
-  if (!['http:', 'https:'].includes(parsed.protocol)) {
-    throw new Error('Nur http/https-URLs erlaubt');
-  }
-  if (parsed.hostname === 'localhost') throw new Error('Lokale Adressen sind nicht erlaubt');
-
-  const addresses = await dns.lookup(parsed.hostname, { all: true }).catch(() => []);
-  if (addresses.some((a) => isPrivateAddress(a.address))) {
-    throw new Error('Private/interne Adressen sind nicht erlaubt');
-  }
-  return parsed;
+  return parseTarget(rawUrl);
 }
 
 function pickNodeOfType(json, wantedType) {
@@ -88,14 +64,7 @@ function toDatetimeLocal(value) {
 }
 
 async function fetchPublicHtml(rawUrl) {
-  const parsed = await assertPublicUrl(rawUrl);
-
-  const res = await fetch(parsed.toString(), {
-    headers: { 'User-Agent': 'LaurenzEventVerteilerBot/1.0 (+local, non-commercial event listing)' },
-    redirect: 'follow',
-  });
-  if (!res.ok) throw new Error(`Seite konnte nicht geladen werden (HTTP ${res.status})`);
-  return { parsed, html: await res.text() };
+  return safeFetchHtml(rawUrl);
 }
 
 async function extractFromUrl(rawUrl) {
@@ -130,7 +99,7 @@ async function extractFromUrl(rawUrl) {
     result.end_date = toDatetimeLocal(event.endDate);
     result.location = locationToString(event.location);
     result.image_url = imageToString(event.image);
-    if (event.url) result.url = event.url;
+    if (event.url) result.url = normalizeHttpUrl(event.url, parsed.toString()) || result.url;
     result.matched = 'json-ld';
   });
 
@@ -142,6 +111,7 @@ async function extractFromUrl(rawUrl) {
     result.matched = 'opengraph';
   }
 
+  result.image_url = result.image_url ? normalizeHttpUrl(result.image_url, parsed.toString()) : null;
   return result;
 }
 
@@ -228,7 +198,7 @@ function parseJobPostingHtml(html, pageUrl) {
     result.job_type = employmentTypes.map((t) => EMPLOYMENT_TYPE_MAP[t]).find(Boolean) || null;
     result.deadline = toDate(job.validThrough);
     Object.assign(result, salaryToMonthly(job.baseSalary));
-    if (job.url) result.apply_url = job.url;
+    if (job.url) result.apply_url = normalizeHttpUrl(job.url, pageUrl) || result.apply_url;
     result.matched = 'json-ld';
   });
 

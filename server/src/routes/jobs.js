@@ -7,6 +7,12 @@ const languages = require('../db/languages');
 const vibe = require('../db/vibe');
 const { validateJob } = require('../jobs/validateJob');
 const { extractJobFromUrl } = require('../scraper/extractFromUrl');
+const { createLimiter } = require('../middleware/rateLimit');
+
+// Spec 2026-12-07-security-haertung (F2)
+const MAX_PENDING_SUBMISSIONS = 200;
+const linkLimiter = createLimiter({ windowMs: 60_000, max: 10 });
+const submitLimiter = createLimiter({ windowMs: 60 * 60_000, max: 10, message: 'Zu viele Einreichungen. Bitte später erneut versuchen.' });
 
 // Öffentliche Sicht auf eine Stelle: Kontakt-E-Mail nur mit Einwilligung
 // (AC-15), der Name der einreichenden Person ist reine Moderationsinfo.
@@ -46,7 +52,7 @@ router.get('/', (req, res) => {
   res.json(jobs.map(toPublic));
 });
 
-router.post('/extract-link', async (req, res) => {
+router.post('/extract-link', linkLimiter, async (req, res) => {
   const { url } = req.body || {};
   if (!url) return res.status(400).json({ error: 'url ist erforderlich' });
   try {
@@ -62,7 +68,10 @@ router.get('/:id', (req, res) => {
   res.json(toPublic(job));
 });
 
-router.post('/', (req, res) => {
+router.post('/', submitLimiter, (req, res) => {
+  if (jobsRepo.countPendingSubmissions() >= MAX_PENDING_SUBMISSIONS) {
+    return res.status(503).json({ error: 'Gerade können keine Stellen eingereicht werden. Bitte später erneut versuchen.' });
+  }
   const { errors, job } = validateJob(req.body || {});
   if (errors.length) return res.status(400).json({ error: errors.join('. '), errors });
 

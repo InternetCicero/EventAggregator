@@ -218,7 +218,12 @@ function expireJobs({ today = new Date().toISOString().slice(0, 10), maxAgeDays 
     .run({ today, maxAgeDays: Number(maxAgeDays) }).changes;
 }
 
+function countPendingSubmissions() {
+  return db.prepare("SELECT COUNT(*) AS n FROM jobs WHERE status = 'pending' AND source_kind = 'member'").get().n;
+}
+
 module.exports = {
+  countPendingSubmissions,
   createJob,
   updateJob,
   getJob,

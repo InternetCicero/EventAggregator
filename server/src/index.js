@@ -6,6 +6,16 @@ const { runAllActiveSources } = require('./scraper/runSource');
 const jobsRepo = require('./db/jobsRepo');
 const statsRepo = require('./db/statsRepo');
 
+const { assertAdminConfig } = require('./config/assertAdminConfig');
+
+// Ohne starke Admin-Zugangsdaten gar nicht erst starten (Spec 2026-12-07-security-haertung, F4)
+try {
+  for (const w of assertAdminConfig()) console.warn(`[sicherheit] ${w}`);
+} catch (err) {
+  console.error(`[sicherheit] ${err.message}`);
+  process.exit(1);
+}
+
 const PORT = process.env.PORT || 4000;
 const JOB_MAX_AGE_DAYS = Number(process.env.JOB_MAX_AGE_DAYS) || 90;
 
