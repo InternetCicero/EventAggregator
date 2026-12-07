@@ -30,7 +30,7 @@ function chipLabels(filters, formats, selectedTags) {
   return chips;
 }
 
-export default function EventFilters({ filters, onChange, categories, formats, tagCounts, selectedTags, onToggleTag, onReset, resultCount }) {
+export default function EventFilters({ filters, onChange, categories, formats, tagCounts, selectedTags, onToggleTag, onReset, resultCount, hideSearch = false }) {
   const [open, setOpen] = useState(false);
   const set = (key, value) => onChange({ ...filters, [key]: value });
   const advancedCount =
@@ -50,14 +50,16 @@ export default function EventFilters({ filters, onChange, categories, formats, t
 
   return (
     <div className="filter-bar">
-      <div className="filter-bar-main is-compact">
-        <input
-          type="search"
-          className="filter-search"
-          placeholder="Suche nach Titel, Ort, Beschreibung…"
-          value={filters.search}
-          onChange={(e) => set('search', e.target.value)}
-        />
+      <div className={hideSearch ? 'filter-bar-main is-compact no-search' : 'filter-bar-main is-compact'}>
+        {!hideSearch && (
+          <input
+            type="search"
+            className="filter-search"
+            placeholder="Suche nach Titel, Ort, Beschreibung…"
+            value={filters.search}
+            onChange={(e) => set('search', e.target.value)}
+          />
+        )}
         <select value={filters.category} onChange={(e) => set('category', e.target.value)} aria-label="Kategorie">
           <option value="">Alle Kategorien</option>
           {categories.map((c) => (
