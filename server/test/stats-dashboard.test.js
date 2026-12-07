@@ -1,4 +1,5 @@
 // Dashboard-Auswertung der Besucherstatistik (Spec 2026-11-16-statistik-dashboard, Phase 1).
+process.env.EVENTS_DB_PATH = ':memory:'; // nie die gemeinsame Datenbankdatei: parallele Testprozesse würden sich stören
 process.env.ADMIN_USER = 'admin';
 process.env.ADMIN_PASSWORD = 'secret';
 const { test, before, after } = require('node:test');

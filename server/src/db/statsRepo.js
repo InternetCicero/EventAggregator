@@ -113,6 +113,7 @@ const PAGE_GROUPS = {
   '/datenschutz': 'rechtliches',
   '/impressum': 'rechtliches',
   '/fuer-dich': 'persoenlich',
+  '/fuer-dich/check': 'persoenlich',
   '/merkliste': 'persoenlich',
 };
 const GROUP_ORDER = ['events', 'jobs', 'materialien', 'einreichen', 'persoenlich', 'rechtliches'];

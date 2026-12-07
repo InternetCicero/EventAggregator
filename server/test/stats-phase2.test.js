@@ -1,5 +1,6 @@
 // Statistik Phase 2 (Spec 2026-11-16-statistik-dashboard): Verweildauer-Klassen, Einzelaufruf-Besucher,
 // Tageszeit und Gerätekategorie. Es werden nur Zähler gespeichert (AC-10 bis AC-12).
+process.env.EVENTS_DB_PATH = ':memory:'; // nie die gemeinsame Datenbankdatei: parallele Testprozesse würden sich stören
 const { test } = require('node:test');
 const assert = require('node:assert/strict');
 const db = require('../src/db/index');

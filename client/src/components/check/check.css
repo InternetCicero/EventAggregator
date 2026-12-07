@@ -1,0 +1,265 @@
+/* Arbeitsstil-Check (Spec 2026-12-07-arbeitsstil-check); lädt erst mit der Check-Seite */
+.check-page {
+  max-width: 46rem;
+  margin: 0 auto;
+}
+
+.check-progress {
+  margin-bottom: 18px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.check-bar {
+  height: 6px;
+  margin-top: 6px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--navy-tint);
+}
+
+.check-bar i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transition: width 0.25s;
+}
+
+.check-fieldset {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.check-fieldset legend {
+  padding: 0;
+  margin-bottom: 12px;
+  color: var(--heading);
+  font-size: 1.35rem;
+  font-weight: 700;
+  line-height: 1.3;
+  overflow-wrap: anywhere;
+}
+
+/* Die Frage bekommt beim Weiterblättern den Fokus (für Screenreader), ohne sichtbaren Rahmen */
+.check-fieldset legend:focus {
+  outline: none;
+}
+
+.check-options {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr));
+  gap: 12px;
+}
+
+.check-options.is-compact {
+  grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr));
+  gap: 8px;
+}
+
+.check-option {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  min-height: 64px;
+  padding: 14px 16px;
+  border: 2px solid var(--border);
+  border-radius: 16px;
+  background: var(--surface);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  transition: border-color 0.12s, background 0.12s;
+}
+
+.check-option:hover {
+  border-color: var(--navy);
+}
+
+.check-option input {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.check-option:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.check-option.is-selected {
+  border-color: var(--navy);
+  background: var(--navy-tint);
+}
+
+.check-option-label {
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.check-option small {
+  color: var(--text-muted);
+}
+
+.check-city-select {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+  margin-top: 14px;
+  font-size: 0.9rem;
+}
+
+.check-city-select select {
+  min-height: 44px;
+  padding: 0 10px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  font: inherit;
+  background: var(--surface);
+}
+
+.check-nav {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 24px;
+}
+
+.check-nav button {
+  min-height: 48px;
+  min-width: 7rem;
+}
+
+.check-nav button:disabled {
+  opacity: 0.45;
+}
+
+/* Ergebnis */
+.check-kicker {
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.check-result h1 {
+  margin: 4px 0 6px;
+  font-size: 2.2rem;
+  overflow-wrap: anywhere;
+}
+
+.check-result h1:focus-visible {
+  outline: none;
+}
+
+.check-tagline {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: var(--accent-hover, var(--accent));
+}
+
+.check-axes {
+  list-style: none;
+  margin: 20px 0 8px;
+  padding: 0;
+}
+
+.check-axis {
+  margin-bottom: 14px;
+}
+
+.check-axis-labels {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+}
+
+.check-axis-track {
+  position: relative;
+  height: 8px;
+  margin-top: 6px;
+  border-radius: 4px;
+  background: var(--navy-tint);
+}
+
+.check-axis-track i {
+  position: absolute;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translate(-50%, -50%);
+  border: 3px solid var(--surface);
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 1px 4px rgba(16, 35, 63, 0.4);
+}
+
+.check-adopt,
+.check-mode {
+  min-width: 0;
+  margin: 22px 0 0;
+  padding: 0;
+  border: none;
+}
+
+.check-adopt legend,
+.check-mode legend {
+  padding: 0;
+  margin-bottom: 6px;
+  font-weight: 700;
+  color: var(--heading);
+}
+
+.check-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.check-chip {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 2px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  cursor: pointer;
+  overflow-wrap: anywhere;
+}
+
+.check-chip input {
+  position: absolute;
+  opacity: 0;
+}
+
+.check-chip:focus-within {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.check-chip.is-selected {
+  border-color: var(--navy);
+  background: var(--navy);
+  color: var(--offwhite);
+}
+
+.check-mode label {
+  display: block;
+  padding: 6px 0;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .check-bar i,
+  .check-option {
+    transition: none;
+  }
+}

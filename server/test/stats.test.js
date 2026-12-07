@@ -38,6 +38,7 @@ test('Pfade: Query/Fragment entfernt, dynamische Pfade auf Muster, Unbekanntes v
   assert.equal(normalizePath('/jobs/42/'), '/jobs/:id');
   assert.equal(normalizePath('/'), '/');
   assert.equal(normalizePath('/fuer-dich'), '/fuer-dich');
+  assert.equal(normalizePath('/fuer-dich/check'), '/fuer-dich/check');
   assert.equal(normalizePath('/merkliste/'), '/merkliste');
   assert.equal(normalizePath('/admin'), null);
   assert.equal(normalizePath('/wp-login.php'), null);

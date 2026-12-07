@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import EventList from './pages/EventList';
 import SubmitEvent from './pages/SubmitEvent';
@@ -15,6 +15,9 @@ import Materialien from './pages/Materialien';
 import MaterialDetail from './pages/MaterialDetail';
 import { browserTracker, isTrackedPath, trackingAllowed } from './lib/stats';
 import './App.css';
+
+// Der Check lädt erst beim Öffnen
+const Check = lazy(() => import('./pages/Check'));
 
 // Besucherstatistik: Aufruf und Verweildauer, ohne Cookies (siehe Datenschutzerklärung)
 function useTracking() {
@@ -36,7 +39,7 @@ function useTracking() {
 
 // Zu welchem Hauptbereich gehört eine Seite? (für die Markierung in der Navigation)
 function sectionOf(pathname) {
-  if (['/', '/fuer-dich', '/merkliste', '/einreichen'].includes(pathname)) return 'events';
+  if (['/', '/fuer-dich', '/fuer-dich/check', '/merkliste', '/einreichen'].includes(pathname)) return 'events';
   if (pathname === '/jobs' || pathname.startsWith('/jobs/')) return 'jobs';
   return null;
 }
@@ -71,6 +74,7 @@ export default function App() {
           <Route path="/" element={<EventList />} />
           <Route path="/fuer-dich" element={<ForYou />} />
           <Route path="/merkliste" element={<Saved />} />
+          <Route path="/fuer-dich/check" element={<Suspense fallback={<p className="hint">Lädt …</p>}><Check /></Suspense>} />
           <Route path="/einreichen" element={<SubmitEvent />} />
           <Route path="/jobs" element={<JobList />} />
           <Route path="/jobs/einreichen" element={<SubmitJob />} />
