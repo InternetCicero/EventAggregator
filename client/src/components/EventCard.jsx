@@ -1,3 +1,4 @@
+import { countExportable, downloadIcs } from '../lib/ics';
 import { uniqueTags } from '../lib/tagFilter';
 
 const FORMAT_LABELS = {
@@ -68,6 +69,18 @@ export default function EventCard({ event, reasons, selectedTags = [], onToggleT
         </div>
       )}
       <div className="event-card-source">Quelle: {event.source === 'manual' ? 'Manuell eingereicht' : event.source}</div>
+      {countExportable([event]) > 0 && (
+        <div className="event-card-actions">
+          <button
+            type="button"
+            className="card-action"
+            onClick={() => downloadIcs([event])}
+            aria-label={`In Kalender: ${event.title} (.ics-Datei)`}
+          >
+            <span aria-hidden="true">＋</span> In Kalender
+          </button>
+        </div>
+      )}
       {event.also_listed?.length > 0 && (
         <div className="event-card-also">
           Auch bei:{' '}

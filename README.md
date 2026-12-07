@@ -151,3 +151,8 @@ Bei einem Fehlschlag im CI lädt der Job Screenshots und Trace als Artefakt "ui-
 Unten links auf der Event-Übersicht wechselt "Karte" in eine vollflächige Kartenansicht (`/?ansicht=karte`) mit schwebenden Glas-Elementen: Suche und Filter oben links, Zoom und Ausschnitt oben rechts, Städteliste und Events als Seitenpanel (Desktop) bzw. Schublade mit drei Rastpunkten (Handy). Nahe Städte werden zu Clustern zusammengefasst, ein Klick auf eine Stadt zoomt hinein. Die Seite scrollt in dieser Ansicht nicht. Die Karte kommt von OpenStreetMap und wird **erst nach Klick auf "Karte laden"** geladen (Einwilligung, optional gemerkt in `localStorage`; Widerruf über "Karte wieder ausblenden" am Ende der Städteliste). Die Städteliste funktioniert auch ohne Karte. Die Orte werden im Browser über die Tabelle in `client/src/lib/geo/cities.js` zugeordnet. Erscheint eine Stadt unter "ohne zuordenbaren Ort", dort eine Zeile ergänzen: `['Name', Breite, Länge, 'weitere Schreibweise']`.
 
 Die Kacheln stammen vom spendenfinanzierten Server `tile.openstreetmap.org`; dessen [Nutzungsregeln](https://operations.osmfoundation.org/policies/tiles/) (Quellenangabe, Referrer, kein Vorabladen) gelten. Bei stark wachsender Nutzung braucht es einen anderen Kachelanbieter.
+
+## Kalender-Export
+
+Jede Eventkarte hat "In Kalender" und lädt eine `.ics`-Datei (iCalendar), die im Browser erzeugt wird, ohne Anfrage an einen Server (`client/src/lib/ics.js`). Events ohne Uhrzeit (00:00) werden Ganztagstermine, Events mit Uhrzeit bekommen Ortszeit ohne Zeitzone und ohne Enddatum 2 Stunden Dauer. Die Kennung (`UID`) ist je Event stabil, ein erneuter Import verdoppelt den Termin nicht.
+

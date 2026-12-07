@@ -309,6 +309,31 @@ button.tag-toggle.is-active {
   border-top: 1px solid var(--border);
 }
 
+.event-card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+button.card-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 0 12px;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--heading);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
+
+button.card-action:hover {
+  background: var(--navy-tint);
+  border-color: var(--navy);
+}
+
 .event-card-also {
   font-size: 0.72rem;
   color: var(--text-muted);
