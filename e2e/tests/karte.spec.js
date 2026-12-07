@@ -75,8 +75,12 @@ test('Einwilligung ohne Merken: Karte lädt, Quellenangabe, Referrer nur Domain,
   // Punkte sind groß genug für den Finger
   const box = await page.locator('.map-marker').first().boundingBox();
   expect(Math.min(box.width, box.height)).toBeGreaterThanOrEqual(32);
+  const zoomOf = (r) => Number(new URL(r.url()).pathname.split('/')[1]);
+  expect(Math.max(...tileRequests.map(zoomOf))).toBeLessThan(10); // Übersicht auf DACH
   await page.getByTitle('Berlin: 1 Event').click();
   await expect(page.locator('.map-selection .event-card-title')).toHaveText(['Berlin eins']);
+  // Klick auf die Zahl zoomt auf Stadtebene hinein
+  await expect.poll(() => Math.max(...tileRequests.map(zoomOf))).toBeGreaterThanOrEqual(11);
   expectClean(problems);
 
   await page.reload();

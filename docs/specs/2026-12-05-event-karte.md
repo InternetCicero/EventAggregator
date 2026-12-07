@@ -114,3 +114,4 @@ Keine. Entschieden: OpenStreetMap mit Einwilligungsklick, Knopf nur auf der Even
 - v1 (2026-12-05): Erstentwurf.
 - v1.1 (2026-12-05): Nach Review auf OpenStreetMap mit Einwilligungsklick umgestellt (statt selbst gehosteter Karte), Start DACH; Paket nur noch `leaflet`.
 - v1.2 (2026-12-05): Freigegeben, T1 bis T5 umgesetzt. Nutzungsregeln und Anschrift gegen die OpenStreetMap-Seiten geprüft; Link "Kartenfehler melden" ergänzt. Mit den Live-Daten (170 Events): 49 Städte, 23 online, 21 ohne zuordenbaren Ort (v. a. "Vor Ort", leer, Datumsangaben im Ortsfeld, "Hybrid").
+- v1.3 (2026-12-07): Klick auf einen Punkt zoomt auf Stadtebene (Zoomstufe 11) hinein; ist der Nutzer schon näher dran, bleibt der Zoom.
