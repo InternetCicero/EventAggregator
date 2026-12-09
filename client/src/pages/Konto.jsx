@@ -6,6 +6,15 @@ import { clearProfile, loadProfile, saveProfile } from '../lib/matching/profile'
 import { parseSaved, serializeSaved } from '../lib/saved';
 import { clearSaved, replaceSaved, useSavedItems } from '../lib/useSaved';
 
+// Ist die Sitzung schon abgelaufen (401), soll das Abmelden trotzdem lokal aufräumen
+async function endSession(call) {
+  try {
+    await call();
+  } catch (err) {
+    if (err.status !== 401) throw err;
+  }
+}
+
 const dateOf = (ms) => (ms ? new Date(ms).toLocaleDateString('de-DE') : '–');
 
 function download(name, text) {
@@ -86,7 +95,7 @@ export default function Konto() {
 
   const logout = () =>
     run(async () => {
-      await api.auth.logout();
+      await endSession(api.auth.logout);
       if (wipe) wipeLocal();
       leaving.current = true;
       navigate('/', { replace: true });
@@ -95,7 +104,7 @@ export default function Konto() {
 
   const logoutAll = () =>
     run(async () => {
-      await api.auth.logoutAll();
+      await endSession(api.auth.logoutAll);
       if (wipe) wipeLocal();
       leaving.current = true;
       navigate('/', { replace: true });

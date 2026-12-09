@@ -15,7 +15,7 @@ const RESEND_AFTER_MS = 60_000;
 // Drosselung der Anforderungen je Adresse: je (Adresse, Netz) höchstens 3 pro Stunde und eine pro Minute, insgesamt höchstens 30 pro Stunde.
 // So kann ein Fremder von seiner IP aus das Konto eines anderen nicht für dessen Besitzer sperren (Spec B21).
 const MAX_PER_EMAIL_AND_NET_HOUR = 3;
-const MAX_PER_EMAIL_HOUR = 30;
+const MAX_PER_EMAIL_HOUR = 10; // 20 Adressen nötig, um die Mail-Obergrenze (200/h) auszuschöpfen
 const HOUR = 3_600_000;
 
 const randomLoginCode = () => String(crypto.randomInt(0, 100_000_000)).padStart(8, '0');

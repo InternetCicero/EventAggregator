@@ -84,7 +84,7 @@ export function sanitizeProfile(raw, { categories } = {}) {
     formats: uniqueStrings(p.formats).filter((f) => FORMATS.includes(f)),
     horizonDays: HORIZONS.includes(Number(p.horizonDays)) ? Number(p.horizonDays) : 60,
     style: sanitizeStyle(p.style),
-    updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt : null,
+    updatedAt: typeof p.updatedAt === 'string' ? p.updatedAt.slice(0, 10) : null,
   };
 }
 
