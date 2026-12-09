@@ -2144,3 +2144,67 @@ button.map-toggle {
   margin: 8px 0;
   overflow-wrap: anywhere;
 }
+
+/* Konten */
+.auth-form {
+  max-width: 460px;
+}
+.auth-form h1 {
+  margin: 0;
+  font-size: 1.4rem;
+}
+.auth-check {
+  align-items: flex-start;
+  color: var(--text) !important;
+}
+.auth-check input {
+  margin-top: 0.2rem;
+}
+.konto-page {
+  max-width: 640px;
+}
+.konto-box {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 16px 20px;
+  margin-bottom: 14px;
+}
+.konto-box h2 {
+  margin: 0 0 8px;
+  font-size: 1.05rem;
+}
+.konto-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.konto-preview {
+  margin-top: 12px;
+  padding: 12px;
+  border-left: 3px solid var(--accent, #7a1f2b);
+  background: var(--navy-tint);
+}
+.access-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.85rem;
+  margin-bottom: 1.5rem;
+}
+.access-table th,
+.access-table td {
+  text-align: left;
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--border);
+  overflow-wrap: anywhere;
+}
+.access-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.access-code {
+  font-size: 1.1rem;
+  letter-spacing: 0.05em;
+  user-select: all;
+}

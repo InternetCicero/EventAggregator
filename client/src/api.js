@@ -12,13 +12,41 @@ async function handle(res) {
       const data = await res.json();
       message = data.error || message;
     } catch {}
-    throw new Error(message);
+    const err = new Error(message);
+    err.status = res.status;
+    throw err;
   }
   if (res.status === 204) return null;
   return res.json();
 }
 
+const jsonRequest = (method, body) => ({
+  method,
+  headers: { 'Content-Type': 'application/json' },
+  body: JSON.stringify(body ?? {}),
+});
+
+function adminJson(method, path, body) {
+  const req = jsonRequest(method, body);
+  return fetch(`${BASE}/admin${path}`, { ...req, headers: { ...req.headers, ...authHeader() } }).then(handle);
+}
+
 export const api = {
+  // Konten (nur wenn der Server sie eingeschaltet hat, siehe getHealth().accounts)
+  getHealth: () => fetch(`${BASE}/health`).then(handle),
+  auth: {
+    me: () => fetch(`${BASE}/auth/me`).then(handle),
+    register: (data) => fetch(`${BASE}/auth/register`, jsonRequest('POST', data)).then(handle),
+    requestLogin: (email) => fetch(`${BASE}/auth/login/request`, jsonRequest('POST', { email })).then(handle),
+    verify: (code, remember) => fetch(`${BASE}/auth/login/verify`, jsonRequest('POST', { code, remember })).then(handle),
+    logout: () => fetch(`${BASE}/auth/logout`, jsonRequest('POST', {})).then(handle),
+    logoutAll: () => fetch(`${BASE}/auth/logout-all`, jsonRequest('POST', {})).then(handle),
+    exportData: () => fetch(`${BASE}/auth/me/export`).then(handle),
+    deleteAccount: () => fetch(`${BASE}/auth/me`, { method: 'DELETE' }).then(handle),
+    getData: (kind) => fetch(`${BASE}/me/data/${kind}`).then(handle),
+    putData: (kind, data) => fetch(`${BASE}/me/data/${kind}`, jsonRequest('PUT', data)).then(handle),
+  },
+
   getCategories: () => fetch(`${BASE}/events/categories`).then(handle),
   getFormats: () => fetch(`${BASE}/events/formats`).then(handle),
   getTags: () => fetch(`${BASE}/events/tags`).then(handle),
@@ -138,6 +166,17 @@ export const api = {
       if (!res.ok) await handle(res);
       return res.blob();
     },
+
+    // Zugangscodes und Konten (JSON-Inhalt auch bei leeren POSTs, sonst lehnt der Server ab)
+    getAccessCodes: () => fetch(`${BASE}/admin/access/codes`, { headers: authHeader() }).then(handle),
+    createAccessCode: (data) => adminJson('POST', '/access/codes', data),
+    revokeAccessCode: (id) => adminJson('POST', `/access/codes/${id}/revoke`, {}),
+    getAccounts: () => fetch(`${BASE}/admin/access/users`, { headers: authHeader() }).then(handle),
+    disableAccount: (id) => adminJson('POST', `/access/users/${id}/disable`, {}),
+    enableAccount: (id) => adminJson('POST', `/access/users/${id}/enable`, {}),
+    deleteAccount: (id) => fetch(`${BASE}/admin/access/users/${id}`, { method: 'DELETE', headers: authHeader() }).then(handle),
+    getAccessAlerts: () => fetch(`${BASE}/admin/access/alerts`, { headers: authHeader() }).then(handle),
+    getAccessLog: () => fetch(`${BASE}/admin/access/log`, { headers: authHeader() }).then(handle),
 
     getSources: () => fetch(`${BASE}/admin/sources`, { headers: authHeader() }).then(handle),
     createSource: (data) =>

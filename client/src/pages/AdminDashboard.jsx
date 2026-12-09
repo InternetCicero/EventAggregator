@@ -4,12 +4,14 @@ import { httpHref } from '../lib/safeUrl';
 import JobsAdmin from '../components/admin/JobsAdmin';
 import CompaniesAdmin from '../components/admin/CompaniesAdmin';
 import StatsAdmin from '../components/admin/StatsAdmin';
+import AccessAdmin from '../components/admin/AccessAdmin';
 
 const TABS = [
   { key: 'events', label: 'Events' },
   { key: 'jobs', label: 'Stellen' },
   { key: 'companies', label: 'Firmen' },
   { key: 'stats', label: 'Statistik' },
+  { key: 'access', label: 'Konten' },
 ];
 
 function LoginForm({ onLogin }) {
@@ -640,6 +642,7 @@ export default function AdminDashboard() {
       {tab === 'jobs' && <JobsAdmin />}
       {tab === 'companies' && <CompaniesAdmin />}
       {tab === 'stats' && <StatsAdmin />}
+      {tab === 'access' && <AccessAdmin />}
     </div>
   );
 }
