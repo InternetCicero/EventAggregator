@@ -179,6 +179,58 @@ sudo grep -cE '^(ADMIN_USER|ADMIN_PASSWORD)=.+' /opt/eventaggregator/server/.env
 
 Die Ausgabe muss `2` sein. Ein Passwort ab 12 Zeichen wird empfohlen (kürzere starten mit einer Warnung im Log).
 
+## 10. Konten einschalten (Spec 2026-12-08-konten)
+
+Konten sind standardmäßig **aus** (`AUTH_ENABLED=false`). Der Server startet mit eingeschalteten Konten nur, wenn alles unten Genannte gesetzt ist. Reihenfolge: erst vorbereiten, dann deployen, dann einschalten.
+
+**1. Schlüssel erzeugen** (auf der VM; die Ausgaben nirgends veröffentlichen):
+
+```bash
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+Das ist `AUTH_PEPPER`. Für `DATA_KEY`:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
+`DATA_KEY` zusätzlich **offline sichern** (z. B. im Passwortmanager). Ohne ihn sind die gespeicherten E-Mail-Adressen nicht mehr lesbar, auch nicht aus Sicherungen.
+
+**2. In `/opt/eventaggregator/server/.env` eintragen** (Rechte `600`, Besitzer der Dienst-Benutzer; `setup-vm.sh` setzt das bei Neuanlage, bei bestehenden Installationen einmal selbst):
+
+```bash
+sudo chmod 600 /opt/eventaggregator/server/.env
+```
+
+Werte (alle Pflicht bei eingeschalteten Konten, `PUBLIC_ORIGIN` nur mit `https://`): `AUTH_PEPPER`, `DATA_KEY`, `SMTP_HOST`, `SMTP_PORT` (465 oder 587, **nicht 25**, das sperrt Google Cloud), `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (z. B. `Student Hub <noreply@laurenz-polanski.de>`), `PUBLIC_ORIGIN=https://student.laurenz-polanski.de`. `AUTH_ENABLED` bleibt zunächst `false`.
+
+**3. Absender absichern (DNS beim Domain-Anbieter):** SPF-Eintrag (TXT) für den Absender, DKIM-Schlüssel des Mail-Anbieters (TXT/CNAME laut dessen Anleitung) und DMARC (TXT `_dmarc`, zunächst `v=DMARC1; p=quarantine; rua=mailto:consulting@laurenz-polanski.de`, später `p=reject`). Ohne diese Einträge landen Anmelde-Mails im Spam oder lassen sich fälschen. Test: Mail an eine eigene Adresse schicken und in "Original anzeigen" SPF, DKIM, DMARC auf PASS prüfen.
+
+**4. Nginx:** `deploy/nginx.conf` enthält die zusätzliche Zone `auth` (1 Anfrage pro Sekunde, Burst 5) für `/api/auth/`. Wie in Abschnitt 9: `limit_req_zone`-Zeile oben einfügen und den Block `location /api/auth/ { … }` vor `location /api/` setzen, dann `sudo nginx -t` und `sudo systemctl reload nginx`.
+
+**5. Sicherung der Datenbank:** Das aktualisierte `backup.sh` legt Sicherungen nur für root lesbar ab. Nach dem Update einmal `sudo bash /opt/eventaggregator/deploy/install-backup.sh` ausführen. Kopien auf dem eigenen Rechner nur auf verschlüsseltem Laufwerk aufbewahren und nach 14 Tagen löschen.
+
+**6. Pflichtpunkte zur VM (vor dem Einschalten prüfen, Spec Abschnitt 5, B18):**
+
+- SSH nur mit Schlüssel: `sudo grep -E '^(PasswordAuthentication|PermitRootLogin)' /etc/ssh/sshd_config` muss `PasswordAuthentication no` und `PermitRootLogin no` (oder `prohibit-password`) zeigen.
+- Automatische Sicherheitsupdates: `systemctl is-enabled unattended-upgrades` (falls nicht vorhanden: `sudo apt install unattended-upgrades`).
+- Firewall: In der Google-Cloud-Konsole unter "VPC-Netzwerk, Firewall" dürfen nur 22 (besser auf die eigene IP begrenzt), 80 und 443 offen sein.
+- Der Node-Port 4000 ist von außen nicht erreichbar (nur über nginx): `curl -sI --max-time 5 http://<externe-IP>:4000/api/health` muss scheitern; zusätzlich `BIND_HOST=127.0.0.1` in der `.env` setzen.
+- Datenbankdatei nur für den Dienstbenutzer lesbar: `stat -c '%a %U' /opt/eventaggregator/server/data/events.db` zeigt `600`.
+- Dienst läuft nicht als root: `ps -o user= -C node`.
+- `.env` hat Rechte 600: `stat -c '%a' /opt/eventaggregator/server/.env`.
+
+**7. Rechtliches vor dem Einschalten:** `docs/verarbeitungsverzeichnis.md` ausfüllen, Auftragsverarbeitungsverträge mit dem Mail-Anbieter und Google Cloud ablegen, Datenschutzerklärung und Nutzungsregeln prüfen lassen (kommen mit der Oberfläche), `docs/datenpanne.md` lesen und die Behörde eintragen.
+
+**8. Einschalten:** `AUTH_ENABLED=true` setzen, `sudo systemctl restart eventaggregator`, im Log `journalctl -u eventaggregator -n 20` auf Fehler prüfen (bei unvollständiger Konfiguration beendet sich der Server und nennt den Grund). Zum Ausschalten `AUTH_ENABLED=false` und Neustart.
+
+**Datenbank vor dem Update sichern** (die Migration legt nur neue Tabellen an und kopiert die Datei zusätzlich selbst nach `events.db.vor-v9.bak`):
+
+```bash
+sudo bash /opt/eventaggregator/deploy/backup.sh
+```
+
 ## Bekannte Grenzen dieser Konfiguration
 
 - **1GB RAM**: Chromium (Playwright) läuft, aber nicht mehrere Scrape-Läufe

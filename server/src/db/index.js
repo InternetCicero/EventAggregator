@@ -12,6 +12,13 @@ if (dbPath !== ':memory:') {
 }
 
 const db = new Database(dbPath);
+if (dbPath !== ':memory:') {
+  try {
+    fs.chmodSync(dbPath, 0o600); // enthält Konten-Daten: nur der Dienstbenutzer (WAL-Dateien erben die Rechte)
+  } catch {
+    /* Dateirechte nicht setzbar (z. B. Windows): kein Abbruch */
+  }
+}
 db.pragma('journal_mode = WAL');
 db.pragma('foreign_keys = ON');
 
@@ -165,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 8;
+const CURRENT_SCHEMA_VERSION = 9;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -380,6 +387,91 @@ db.exec(`
     views INTEGER NOT NULL,
     PRIMARY KEY (day, device)
   );
+`);
+
+// Schema v9: Konten (Spec 2026-12-08-konten). Nur neue Tabellen, nichts Bestehendes wird verändert.
+// Zeiten sind Millisekunden seit 1970 (UTC). E-Mail-Adressen stehen nie im Klartext in der Datei:
+// email_enc ist verschlüsselt, email_hmac dient nur der Suche (siehe auth/crypto.js).
+// Vor der ersten Migration eines bestehenden Bestands wird die Datei zusätzlich gesichert.
+if (schemaVersion > 0 && schemaVersion < 9 && dbPath !== ':memory:') {
+  const backup = `${dbPath}.vor-v9.bak`;
+  if (!fs.existsSync(backup)) {
+    db.prepare('VACUUM INTO ?').run(backup);
+    try {
+      fs.chmodSync(backup, 0o600);
+    } catch {
+      /* Dateirechte nicht setzbar (z. B. Windows): kein Abbruch */
+    }
+  }
+}
+db.exec(`
+  CREATE TABLE IF NOT EXISTS access_codes (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    label TEXT NOT NULL,
+    code_hash TEXT NOT NULL UNIQUE,
+    max_uses INTEGER,
+    uses INTEGER NOT NULL DEFAULT 0,
+    expires_at INTEGER,
+    revoked_at INTEGER,
+    created_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_enc TEXT NOT NULL,
+    email_hmac TEXT NOT NULL UNIQUE,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'active', 'disabled')),
+    origin_code_id INTEGER REFERENCES access_codes(id) ON DELETE SET NULL,
+    origin_label TEXT,
+    consent_at INTEGER,
+    age_confirmed_at INTEGER,
+    created_at INTEGER NOT NULL,
+    activated_at INTEGER,
+    last_login_at INTEGER,
+    inactive_warned_at INTEGER
+  );
+  CREATE TABLE IF NOT EXISTS login_challenges (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    email_enc TEXT NOT NULL,
+    email_hmac TEXT NOT NULL,
+    purpose TEXT NOT NULL CHECK (purpose IN ('register', 'login')),
+    code_hash TEXT NOT NULL,
+    request_id_hash TEXT NOT NULL UNIQUE,
+    ip_trunc TEXT,
+    attempts INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    used_at INTEGER,
+    access_code_id INTEGER,
+    user_id INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS idx_challenges_email ON login_challenges(email_hmac, created_at);
+  CREATE TABLE IF NOT EXISTS sessions (
+    id_hash TEXT PRIMARY KEY,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    last_seen_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    persistent INTEGER NOT NULL DEFAULT 0,
+    device TEXT,
+    ip_trunc TEXT
+  );
+  CREATE INDEX IF NOT EXISTS idx_sessions_user ON sessions(user_id);
+  CREATE TABLE IF NOT EXISTS user_data (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('saved', 'profile')),
+    json TEXT NOT NULL,
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, kind)
+  );
+  CREATE TABLE IF NOT EXISTS security_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    at INTEGER NOT NULL,
+    kind TEXT NOT NULL,
+    user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    ip_trunc TEXT,
+    detail TEXT
+  );
+  CREATE INDEX IF NOT EXISTS idx_security_log_at ON security_log(at);
 `);
 
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {

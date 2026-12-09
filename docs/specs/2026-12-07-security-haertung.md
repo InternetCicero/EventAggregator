@@ -1,6 +1,6 @@
 # Spec: Sicherheitshärtung (Audit-Befunde F1 bis F5)
 
-- **Status:** In Review
+- **Status:** In Review (alle Teile umgesetzt und live geprüft)
 - **Version:** 1
 - **Autor:** Laurenz Polanski (mit Claude)
 - **Erstellt:** 2026-12-07
@@ -112,7 +112,7 @@ admin: adminAuth = timingSafeEqual + Fehlversuchszähler (429)
 - [x] T5: `adminAuth` zeitkonstant mit Sperre, Start-Prüfung (AC-9, AC-10)
 - [x] T6: `normalizeHttpUrl` an allen Eingängen, Client-Absicherung, Prüfskript für Bestandsdaten (AC-11, AC-12)
 - [x] T7: `deploy/nginx.conf` und `DEPLOY.md` aktualisieren (Header, `limit_req`, HSTS), README
-- [ ] T8: Nach dem Deploy live prüfen (Header, Limits, Link auslesen, Admin-Login, Karte)
+- [x] T8: Nach dem Deploy live prüfen (Header, Limits, Link auslesen, Admin-Login, Karte)
 
 ## 9. Testplan
 
@@ -144,3 +144,4 @@ admin: adminAuth = timingSafeEqual + Fehlversuchszähler (429)
 
 - v1 (2026-12-07): Erstentwurf aus dem Sicherheits-Audit (F1 bis F5).
 - v1.1 (2026-12-07): Freigegeben, alle Vorschläge übernommen (Limits, Warnung statt Ablehnung bei kurzem Passwort, CSP mit `style-src 'unsafe-inline'`, 200 offene Einreichungen). T1 bis T7 umgesetzt. Abweichungen und Ergänzungen: (1) Die CSP erlaubt Kacheln von `https://tile.openstreetmap.org` (ohne Wildcard, so heißt der Host tatsächlich); der CSP-Test fand das nicht durch Zufall, sondern prüft den echten Build auf Port 5274. (2) Die Sperre zählt Aufrufe ganz ohne Zugangsdaten (Seitenaufruf) nicht als Fehlversuch, damit sich niemand durch Neuladen aussperrt. (3) Die Obergrenze zählt nur öffentlich eingereichte Events (`source = manual`) und Stellen von Mitgliedern, nicht die vom Scraper. (4) `ADMIN_USER` ist jetzt ebenfalls Pflicht (kein Fallback `admin` mehr). (5) Die API setzt zusätzlich `X-Frame-Options: DENY`. (6) Der Admin-Login las die Antwort nicht aus; mit `Cache-Control: no-store` blieb die Anfrage dadurch offen. Die Antwort wird jetzt gelesen. (7) Der CSP-Test läuft gegen den gebauten Stand, der Dev-Server setzt keine CSP.
+- v1.2 (2026-12-08): T8 abgehakt. Live geprüft (Deploy über PR #39, DNS-Umstellung auf die VM nötig): Header der API und der Seite, Admin ohne Anmeldung 401 mit `no-store`, Link auslesen (normale Seite 200, lokale/private/fremde Ports abgewiesen), `javascript:`-Einreichung 400, App-Limit 429 mit `Retry-After`, CSP im Browser ohne Verstöße auf Startseite, Für dich, Merkliste, Jobs, Materialien, Datenschutz, Impressum und Arbeitsstil-Check. nginx-Header (HSTS, `frame-ancestors`, Permissions-Policy, `limit_req`) am 2026-12-08 auf der VM übernommen und von außen bestätigt. Nicht live geprüft: Karte nach Einwilligung (deckt der Pipeline-Test ab), Admin-Login mit echtem Passwort (liegt beim Betreiber), Weiterleitung auf eine interne Adresse (Pipeline-Test), das nginx-`limit_req` selbst (Syntax gültig, Schwelle nicht ausgelöst).

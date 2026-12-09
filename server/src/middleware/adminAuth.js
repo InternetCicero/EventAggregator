@@ -1,7 +1,7 @@
 // Basic-Auth für /api/admin (Spec 2026-12-07-security-haertung, F4):
 // zeitkonstanter Vergleich, Sperre nach zu vielen Fehlversuchen je IP, keine Standard-Zugangsdaten.
 const crypto = require('node:crypto');
-const { createFailureCounter } = require('./rateLimit');
+const { createFailureCounter, ipKey } = require('./rateLimit');
 
 const failures = createFailureCounter({ windowMs: 15 * 60_000, max: 10 });
 
@@ -15,7 +15,7 @@ function adminAuth(req, res, next) {
   // Ohne Konfiguration nie freigeben (der Server startet in diesem Fall gar nicht, siehe assertAdminConfig)
   if (!expectedUser || !expectedPass) return res.status(503).send('Admin nicht konfiguriert');
 
-  const key = req.ip;
+  const key = ipKey(req.ip);
   if (failures.isBlocked(key)) {
     res.set('Retry-After', String(failures.retryAfter(key)));
     return res.status(429).send('Zu viele Fehlversuche. Bitte später erneut versuchen.');

@@ -1,0 +1,44 @@
+# Verzeichnis der Verarbeitungstätigkeiten (Art. 30 DSGVO), Student Hub
+
+Vorlage zum Ausfüllen und Pflegen durch den Verantwortlichen. Stand: 2026-12-09 (Spec `docs/specs/2026-12-08-konten.md`).
+Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten Felder ergänzen.
+
+**Verantwortlicher:** Laurenz Polanski, Anschrift und Kontakt wie im Impressum (`/impressum`), E-Mail für Datenschutzanfragen: consulting@laurenz-polanski.de
+**Datenschutzbeauftragter:** nicht benannt (voraussichtlich nicht erforderlich, bitte prüfen)
+
+## 1. Besucherstatistik (besteht bereits)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Reichweitenmessung ohne Personenbezug |
+| Betroffene | Besucher der Seite |
+| Daten | Tag, Seitenmuster, Tageshash (Salz nur im Arbeitsspeicher), Verweildauer, Gerätekategorie; keine IP, keine Cookies |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. f (berechtigtes Interesse), Daten ohne Personenbezug |
+| Löschfristen | Einzelaufrufe nach 2 Tagen zu Tageswerten verdichtet, Tageswerte nach 395 Tagen gelöscht |
+
+## 2. Konten (neu)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Anmeldung, Synchronisation von Merkliste und Profil über Geräte, Zuordnung zur Herkunftsgruppe (Zugangscode) |
+| Betroffene | Mitglieder mit Konto (mindestens 16 Jahre) |
+| Daten | E-Mail-Adresse (verschlüsselt gespeichert), Herkunft (Name des Zugangscodes), Zeitpunkt der Zustimmung und Altersbestätigung, Zeit der letzten Anmeldung, Sitzungen (Gerätekategorie, gekürzte IP, Zeiten), Merkliste und Profil (vom Mitglied bestimmt), Sicherheitsprotokoll (Art des Ereignisses, gekürzte IP, Zeit) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b (Nutzungsverhältnis); Sicherheitsprotokoll Art. 6 Abs. 1 lit. f (Schutz vor Missbrauch) |
+| Empfänger | Mail-Anbieter (Versand der Anmelde-Codes, Auftragsverarbeiter): **[Anbieter eintragen, Vertrag nach Art. 28 abschließen/bestätigen]**; Hoster Google Cloud (VM in `us-central1`, USA): Auftragsverarbeitung und Standardvertragsklauseln bzw. EU-US-Datenschutzrahmen laut Google-Vertrag **[Vertrag im Konto prüfen und ablegen]** |
+| Drittland | USA (Hosting), siehe oben; zusätzlich Schutz durch Verschlüsselung der E-Mail-Adresse im Ruhezustand |
+| Löschfristen | Unbestätigte Registrierungen 24 Stunden; Einmal-Codes 10 Minuten (die Adresse in der Anfrage wird dann entfernt, der Suchwert ohne Klartext noch eine Stunde für die Drosselung); Sitzungen bis Ablauf (höchstens 90 Tage); Sicherheitsprotokoll 90 Tage; Konten ohne Anmeldung 24 Monate (Hinweis-Mail 30 Tage vorher); auf Wunsch sofort; Sicherungen enthalten Gelöschtes noch bis zu 14 Tage |
+| Technische und organisatorische Maßnahmen (Art. 32) | HTTPS mit HSTS, CSP, Anmeldung ohne Passwort per Einmal-Code, Sitzungen nur als Hash, Feldverschlüsselung der E-Mail (AES-256-GCM), Rate-Limits, Sperre nach Fehlversuchen, getrennte Admin-Anmeldung, Protokollierung ohne Geheimnisse, Sicherungen nur für root lesbar, SSH nur mit Schlüssel, automatische Sicherheitsupdates, Firewall (siehe `deploy/DEPLOY.md`, Abschnitt 10) |
+
+## 3. Eingereichte Events und Stellen (besteht bereits)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Sammlung und Moderation von Events und Stellen |
+| Daten | Inhalte der Einreichung, optional Name der einreichenden Person; bei Stellen die in der Einreichung genannten Kontaktpersonen (Einwilligung wird bestätigt) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. a/f |
+| Löschfristen | Stellen laufen nach Fristablauf bzw. 90 Tagen ohne Aktualisierung ab; Löschung auf Anfrage |
+
+## Pflege
+
+- Bei jeder neuen Funktion mit personenbezogenen Daten (Stufe 2: Profile, "Ich bin dabei") dieses Verzeichnis und die Datenschutzerklärung aktualisieren und eine Datenschutz-Folgenabschätzung (Art. 35) prüfen.
+- Mindestens einmal im Jahr durchsehen.

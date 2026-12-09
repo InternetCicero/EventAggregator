@@ -1,0 +1,152 @@
+// Konten: Registrieren, Anmelden, Abmelden, Konto ansehen, exportieren, löschen (Spec 2026-12-08-konten).
+const express = require('express');
+const { createLimiter, createFailureCounter, ipKey } = require('../middleware/rateLimit');
+const { normalizeEmail, decryptField } = require('../auth/crypto');
+const accessCodes = require('../auth/accessCodes');
+const users = require('../auth/users');
+const sessions = require('../auth/sessions');
+const { issueChallenge, verifyChallenge, CODE_TTL_MS } = require('../auth/authService');
+const { requireSameSite, requireUser } = require('../auth/middleware');
+const { SESSION_COOKIE, CHALLENGE_COOKIE, parseCookies, setCookie, clearCookie } = require('../auth/cookies');
+const { logSecurity } = require('../auth/securityLog');
+const db = require('../db/index');
+
+const router = express.Router();
+const GENERIC = { ok: true, message: 'Wenn die Angaben stimmen, ist in Kürze ein Code unterwegs. Er gilt 10 Minuten.' };
+const BAD_CODE = 'Code ungültig oder abgelaufen.';
+const TOO_MANY = 'Zu viele Fehlversuche. Bitte später erneut versuchen.';
+
+// Falsche Zugangscodes: je IP und zusätzlich global (verteiltes Raten, B1); falsche Einmalcodes je IP
+const accessFailuresIp = createFailureCounter({ windowMs: 15 * 60_000, max: 10 });
+const accessFailuresGlobal = createFailureCounter({ windowMs: 60 * 60_000, max: 100 });
+const verifyFailures = createFailureCounter({ windowMs: 15 * 60_000, max: 10 });
+const registerLimit = createLimiter({ windowMs: 60 * 60_000, max: 5 });
+const loginRequestLimit = createLimiter({ windowMs: 60 * 60_000, max: 20 });
+
+router.use(requireSameSite);
+
+const blocked = (res, counter, key) => {
+  res.set('Retry-After', String(counter.retryAfter(key) || 60));
+  return res.status(429).json({ error: TOO_MANY });
+};
+const challengeCookie = (res, requestId) => setCookie(res, CHALLENGE_COOKIE(), requestId, { maxAgeSeconds: Math.floor(CODE_TTL_MS / 1000), sameSite: 'Strict' });
+const presented = (req) => parseCookies(req.headers.cookie)[CHALLENGE_COOKIE()] || null;
+
+router.post('/register', registerLimit, (req, res) => {
+  const { email: rawEmail, accessCode, consent, ageConfirmed } = req.body || {};
+  const email = normalizeEmail(rawEmail);
+  if (!email) return res.status(400).json({ error: 'Bitte eine gültige E-Mail-Adresse angeben.' });
+  if (consent !== true || ageConfirmed !== true) {
+    return res.status(400).json({ error: 'Bitte Datenschutzerklärung und Nutzungsregeln bestätigen und bestätigen, dass Sie mindestens 16 Jahre alt sind.' });
+  }
+  if (accessFailuresIp.isBlocked(ipKey(req.ip))) return blocked(res, accessFailuresIp, ipKey(req.ip));
+  if (accessFailuresGlobal.isBlocked('global')) return blocked(res, accessFailuresGlobal, 'global');
+
+  const code = accessCodes.findUsable(accessCode);
+  if (!code) {
+    accessFailuresIp.recordFailure(ipKey(req.ip));
+    accessFailuresGlobal.recordFailure('global');
+    logSecurity('code_fail', { ip: req.ip, detail: 'Zugangscode ungültig' });
+    if (accessFailuresGlobal.isBlocked('global')) logSecurity('code_guessing_suspected', { ip: req.ip, detail: 'globale Grenze für falsche Zugangscodes erreicht' });
+    return res.status(400).json({ error: 'Zugangscode ungültig oder abgelaufen.' });
+  }
+
+  const now = Date.now();
+  let user = users.findByEmail(email);
+  let target = null;
+  if (!user) {
+    const id = users.createPending({ email, code, consentAt: now, now });
+    target = { user: { id }, purpose: 'register', accessCodeId: code.id };
+  } else if (user.status === 'pending') {
+    users.refreshPending(user.id, { code, consentAt: now });
+    target = { user, purpose: 'register', accessCodeId: code.id };
+  } else if (user.status === 'active') {
+    target = { user, purpose: 'login' }; // schon Mitglied: stattdessen ein Anmelde-Code, nach außen gleiche Antwort
+  } // gesperrt: Attrappe, keine Mail
+  const { requestId } = issueChallenge({ email, target, presentedRequestId: presented(req), ip: req.ip, now });
+  logSecurity('register_requested', { ip: req.ip });
+  challengeCookie(res, requestId);
+  res.status(202).json(GENERIC);
+});
+
+router.post('/login/request', loginRequestLimit, (req, res) => {
+  const email = normalizeEmail((req.body || {}).email);
+  if (!email) return res.status(400).json({ error: 'Bitte eine gültige E-Mail-Adresse angeben.' });
+  const user = users.findByEmail(email);
+  const target = user && user.status === 'active' ? { user, purpose: 'login' } : null;
+  const { requestId } = issueChallenge({ email, target, presentedRequestId: presented(req), ip: req.ip });
+  logSecurity('login_requested', { ip: req.ip });
+  challengeCookie(res, requestId);
+  res.status(202).json(GENERIC);
+});
+
+router.post('/login/verify', (req, res) => {
+  if (verifyFailures.isBlocked(ipKey(req.ip))) return blocked(res, verifyFailures, ipKey(req.ip));
+  const { code, remember } = req.body || {};
+  const requestId = presented(req);
+  const result = verifyChallenge({ requestId, code });
+  if (!result.ok) {
+    verifyFailures.recordFailure(ipKey(req.ip));
+    logSecurity('login_fail', { ip: req.ip, userId: result.userId ?? null, detail: result.reason });
+    const message = result.reason === 'zugangscode_nicht_mehr_gueltig' ? 'Der Zugangscode ist nicht mehr gültig. Bitte wenden Sie sich an den Betreiber.' : BAD_CODE;
+    return res.status(400).json({ error: message });
+  }
+  const oldSession = parseCookies(req.headers.cookie)[SESSION_COOKIE()];
+  if (oldSession) sessions.destroy(oldSession); // eine vorgelegte Sitzung endet mit der neuen Anmeldung (Fixation)
+  const session = sessions.create(result.userId, { persistent: remember !== false, userAgent: req.get('user-agent') || '', ip: req.ip });
+  setCookie(res, SESSION_COOKIE(), session.token, { maxAgeSeconds: session.maxAgeSeconds });
+  clearCookie(res, CHALLENGE_COOKIE(), 'Strict');
+  logSecurity(result.purpose === 'register' ? 'register_ok' : 'login_ok', { ip: req.ip, userId: result.userId });
+  res.json({ ok: true });
+});
+
+router.post('/logout', (req, res) => {
+  const token = parseCookies(req.headers.cookie)[SESSION_COOKIE()];
+  if (token) sessions.destroy(token);
+  clearCookie(res, SESSION_COOKIE());
+  res.status(204).end();
+});
+
+router.post('/logout-all', requireUser, (req, res) => {
+  sessions.destroyAll(req.auth.userId);
+  clearCookie(res, SESSION_COOKIE());
+  logSecurity('logout_all', { ip: req.ip, userId: req.auth.userId });
+  res.status(204).end();
+});
+
+const profile = (auth) => ({
+  email: decryptField(auth.emailEnc, 'email'),
+  origin: auth.originLabel,
+  createdAt: auth.createdAt,
+  lastLoginAt: auth.lastLoginAt,
+});
+
+router.get('/me', requireUser, (req, res) => res.json(profile(req.auth)));
+
+router.get('/me/export', requireUser, (req, res) => {
+  const data = {};
+  for (const row of db.prepare('SELECT kind, json, updated_at FROM user_data WHERE user_id = ?').all(req.auth.userId)) {
+    data[row.kind] = { updatedAt: row.updated_at, data: JSON.parse(row.json) };
+  }
+  const user = users.getById(req.auth.userId);
+  res.set('Content-Disposition', 'attachment; filename="student-hub-konto.json"');
+  res.json({
+    ...profile(req.auth),
+    status: user.status,
+    consentAt: user.consent_at,
+    ageConfirmedAt: user.age_confirmed_at,
+    sessions: sessions.listForUser(req.auth.userId).map((s) => ({ createdAt: s.created_at, lastSeenAt: s.last_seen_at, expiresAt: s.expires_at, device: s.device, ip: s.ip_trunc })),
+    data,
+  });
+});
+
+router.delete('/me', requireUser, (req, res) => {
+  const userId = req.auth.userId;
+  users.deleteUser(userId);
+  logSecurity('account_deleted', { ip: req.ip });
+  clearCookie(res, SESSION_COOKIE());
+  res.status(204).end();
+});
+
+module.exports = router;
+module.exports._counters = { accessFailuresIp, accessFailuresGlobal, verifyFailures, registerLimit, loginRequestLimit };

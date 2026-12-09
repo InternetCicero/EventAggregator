@@ -15,6 +15,7 @@ const { normalizeHttpUrl } = require('../lib/url');
 const { checkEventFields } = require('../lib/fieldLimits');
 
 router.use(adminAuth);
+if (require('../config/assertAuthConfig').authEnabled()) router.use('/access', require('../auth/middleware').requireSameSite, require('./adminAccess'));
 
 router.get('/stats', (req, res) => {
   const q = parseStatsQuery(req.query);
