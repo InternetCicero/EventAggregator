@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
+import { AuthProvider } from './lib/auth'
 // Schrift lokal ausgeliefert (kein Abruf bei Google Fonts)
 import '@fontsource/noto-serif/400.css'
 import '@fontsource/noto-serif/600.css'
@@ -13,7 +14,9 @@ import App from './App.jsx'
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <BrowserRouter>
-      <App />
+      <AuthProvider>
+        <App />
+      </AuthProvider>
     </BrowserRouter>
   </StrictMode>,
 )

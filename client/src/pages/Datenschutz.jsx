@@ -1,14 +1,19 @@
 import { Link } from 'react-router-dom';
+import { useAuth } from '../lib/auth';
 
 const CONTACT = 'consulting@laurenz-polanski.de';
 
 export default function Datenschutz() {
+  const { status } = useAuth();
+  const accountsOn = status === 'anon' || status === 'user';
   return (
     <article className="legal-page">
       <h1>Datenschutz</h1>
       <p>
-        Student Hub ist ein privates, nicht-kommerzielles Projekt. Es gibt keine Nutzerkonten, kein Tracking und keine
-        Auswertung durch KI.
+        Student Hub ist ein privates, nicht-kommerzielles Projekt.{' '}
+        {accountsOn
+          ? 'Ein Konto ist freiwillig und nur mit Zugangscode möglich. Es gibt kein Tracking und keine Auswertung durch KI.'
+          : 'Es gibt keine Nutzerkonten, kein Tracking und keine Auswertung durch KI.'}
       </p>
 
       <h2>Verantwortlich und Kontakt für Auskunft und Löschung</h2>
@@ -129,6 +134,56 @@ export default function Datenschutz() {
         Seite (Art. 6 Abs. 1 lit. f DSGVO). Da die Statistik keine Informationen auf Ihrem Gerät speichert oder ausliest,
         ist keine Einwilligung nötig.
       </p>
+
+      {accountsOn && (
+        <>
+          <h2>Konto (optional)</h2>
+          <p>
+            Ein Konto ist freiwillig. Wer keines anlegt, nutzt Student Hub wie bisher ohne Anmeldung. Zweck ist, dass Sie sich
+            ohne Passwort per E-Mail anmelden und Merkliste und Profil auf Wunsch geräteübergreifend nutzen können
+            (Art. 6 Abs. 1 lit. b DSGVO). Konten gibt es ab 16 Jahren.
+          </p>
+          <h3>Gespeicherte Daten</h3>
+          <ul>
+            <li>E-Mail-Adresse (verschlüsselt gespeichert) und die Herkunft Ihres Zugangscodes (z. B. die Gruppe, die Sie eingeladen hat).</li>
+            <li>Zeitpunkt Ihrer Zustimmung und der Altersbestätigung (nicht der Wortlaut), Zeitpunkt von Anmeldungen.</li>
+            <li>
+              Merkliste und Profil, nur wenn Sie sie selbst im Konto speichern. <strong>Abweichend</strong> von den Abschnitten
+              „Persönliches Profil“ und „Merkliste“ liegen diese Daten dann auf unserem Server, im Klartext (nur die E-Mail-Adresse
+              ist verschlüsselt). Ohne Ihren Klick bleiben sie auf Ihrem Gerät.
+            </li>
+            <li>Je Sitzung: gekürzte IP-Adresse, Gerätekategorie und Zeitpunkte. Sie sehen und beenden Ihre Sitzungen im Konto.</li>
+            <li>Ein Sicherheitsprotokoll (z. B. fehlgeschlagene Anmeldungen, gekürzte IP-Adresse) zur Abwehr von Angriffen.</li>
+          </ul>
+          <h3>Cookies</h3>
+          <p>
+            Nach der Anmeldung setzen wir ein technisch notwendiges Sitzungs-Cookie (<code>__Host-sid</code>, nur für diese
+            Seite, nicht auslesbar durch Skripte). Während der Anmeldung gilt kurz ein zweites Cookie, das den Code an Ihren
+            Browser bindet. Dafür ist keine Einwilligung nötig (§ 25 Abs. 2 Nr. 2 TDDDG).
+          </p>
+          <h3>Empfänger und Drittland</h3>
+          <p>
+            Die Anmelde-E-Mails verschickt ein Mail-Anbieter in unserem Auftrag (Auftragsverarbeiter). Gehostet wird bei Google
+            Cloud in den USA (Region us-central1). Das ist eine Übermittlung in ein Drittland, abgesichert über den
+            Auftragsverarbeitungsvertrag und Standardvertragsklauseln bzw. den EU-US-Datenschutzrahmen. Die Herkunft Ihres
+            Zugangscodes geben wir nicht an Dritte weiter.
+          </p>
+          <h3>Speicherdauer</h3>
+          <ul>
+            <li>Nicht bestätigte Registrierungen: 24 Stunden. Anmelde-Codes: 10 Minuten.</li>
+            <li>Sitzungen: bis zum Ablauf (höchstens 90 Tage) oder bis zur Abmeldung.</li>
+            <li>Sicherheitsprotokoll: 90 Tage.</li>
+            <li>Konten ohne Anmeldung: 24 Monate. Einen Monat vorher schicken wir Ihnen einen Hinweis.</li>
+            <li>Löschen Sie Ihr Konto, ist es sofort weg. In Sicherungskopien kann es noch bis zu 14 Tage vorkommen.</li>
+          </ul>
+          <h3>Ihre Rechte</h3>
+          <p>
+            Im Konto können Sie alle Daten herunterladen (Auskunft, Datenübertragbarkeit), sich auf allen Geräten abmelden und das
+            Konto löschen. Berichtigung, Einschränkung oder Widerspruch: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Sie können
+            sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.
+          </p>
+        </>
+      )}
 
       <h2>Speicherdauer</h2>
       <p>

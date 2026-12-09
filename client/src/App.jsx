@@ -11,6 +11,10 @@ import SavedToast from './components/SavedToast';
 import ForYou from './pages/ForYou';
 import Datenschutz from './pages/Datenschutz';
 import Impressum from './pages/Impressum';
+import Nutzungsregeln from './pages/Nutzungsregeln';
+import Anmelden from './pages/Anmelden';
+import Konto from './pages/Konto';
+import { AuthProvider, useAuth } from './lib/auth';
 import Materialien from './pages/Materialien';
 import MaterialDetail from './pages/MaterialDetail';
 import { browserTracker, isTrackedPath, trackingAllowed } from './lib/stats';
@@ -44,6 +48,19 @@ function sectionOf(pathname) {
   return null;
 }
 
+// Konto-Eintrag in der Navigation: nur sichtbar, wenn der Server Konten eingeschaltet hat
+function AccountLink() {
+  const { status } = useAuth();
+  if (status === 'user') return <NavLink to="/konto">Konto</NavLink>;
+  if (status === 'anon') return <NavLink to="/anmelden">Anmelden</NavLink>;
+  return null;
+}
+
+function FooterRules() {
+  const { status } = useAuth();
+  return status === 'anon' || status === 'user' ? <Link to="/nutzungsregeln">Nutzungsregeln</Link> : null;
+}
+
 export default function App() {
   useTracking();
   const section = sectionOf(useLocation().pathname);
@@ -64,6 +81,7 @@ export default function App() {
               Jobs & Praktika
             </NavLink>
             <NavLink to="/materialien">Materialien</NavLink>
+            <AccountLink />
             <NavLink to="/admin">Admin</NavLink>
           </nav>
         </div>
@@ -83,6 +101,9 @@ export default function App() {
           <Route path="/materialien/:id" element={<MaterialDetail />} />
           <Route path="/datenschutz" element={<Datenschutz />} />
           <Route path="/impressum" element={<Impressum />} />
+          <Route path="/nutzungsregeln" element={<Nutzungsregeln />} />
+          <Route path="/anmelden" element={<Anmelden />} />
+          <Route path="/konto" element={<Konto />} />
           <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </main>
@@ -93,6 +114,7 @@ export default function App() {
         Events und Stellen aus manuellen Einsendungen und automatisch konfigurierten Quellen, ohne KI.{' '}
         <Link to="/datenschutz">Datenschutz</Link>
         <Link to="/impressum">Impressum</Link>
+        <FooterRules />
       </footer>
     </div>
   );

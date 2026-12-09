@@ -91,6 +91,13 @@ export function toggleSaved(event) {
   return true;
 }
 
+// Merkliste ersetzen (z. B. beim Laden aus dem Konto); bereinigt wie beim Lesen
+export function replaceSaved(items) {
+  const ok = commit(cleanup(items, todayIso()));
+  emit(ok ? null : 'blocked');
+  return ok;
+}
+
 export function clearSaved() {
   const ok = commit([]);
   emit(ok ? null : 'blocked');
