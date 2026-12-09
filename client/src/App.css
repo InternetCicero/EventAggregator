@@ -2057,6 +2057,19 @@ button:disabled {
 .stats-weekday-name {
   font-size: 0.75rem;
   color: var(--text-muted);
+  max-width: 100%;
+  text-align: center;
+}
+/* Sieben Spalten auf dem Handy: dreistellige Werte mit Komma (z. B. "123,4") dürfen nicht über die Spalte ragen */
+@media (max-width: 520px) {
+  .stats-weekdays {
+    gap: 0.2rem;
+  }
+  .stats-weekday-value,
+  .stats-weekday-name {
+    font-size: 0.62rem;
+    letter-spacing: -0.02em;
+  }
 }
 .material-license {
   margin-top: 2.5rem;
