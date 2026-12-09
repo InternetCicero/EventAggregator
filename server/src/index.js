@@ -7,10 +7,19 @@ const jobsRepo = require('./db/jobsRepo');
 const statsRepo = require('./db/statsRepo');
 
 const { assertAdminConfig } = require('./config/assertAdminConfig');
+const { assertAuthConfig, authEnabled } = require('./config/assertAuthConfig');
 
 // Ohne starke Admin-Zugangsdaten gar nicht erst starten (Spec 2026-12-07-security-haertung, F4)
 try {
   for (const w of assertAdminConfig()) console.warn(`[sicherheit] ${w}`);
+} catch (err) {
+  console.error(`[sicherheit] ${err.message}`);
+  process.exit(1);
+}
+
+// Konten brauchen vollständige Konfiguration (Spec 2026-12-08-konten, AC-10); ohne AUTH_ENABLED=true gibt es sie nicht
+try {
+  for (const w of assertAuthConfig()) console.warn(`[sicherheit] ${w}`);
 } catch (err) {
   console.error(`[sicherheit] ${err.message}`);
   process.exit(1);
@@ -52,6 +61,18 @@ function compactStats() {
 cron.schedule('30 3 * * *', compactStats);
 compactStats();
 
-app.listen(PORT, () => {
+// Bereinigung der Konten-Daten (abgelaufene Codes und Sitzungen, unbestätigte Registrierungen, Protokoll, inaktive Konten)
+if (authEnabled()) {
+  const { runCleanup } = require('./auth/cleanup');
+  const cleanup = () => {
+    const r = runCleanup();
+    console.log(`[cron] Konten-Bereinigung: ${JSON.stringify(r)}`);
+  };
+  cron.schedule('45 3 * * *', cleanup);
+  cleanup();
+}
+
+const listenArgs = process.env.BIND_HOST ? [PORT, process.env.BIND_HOST] : [PORT];
+app.listen(...listenArgs, () => {
   console.log(`Server läuft auf http://localhost:${PORT}`);
 });

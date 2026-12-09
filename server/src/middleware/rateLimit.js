@@ -3,8 +3,19 @@
 // Mit RATE_LIMIT=off (nur Tests und UI-Tests) sind sie abgeschaltet.
 const off = () => process.env.RATE_LIMIT === 'off';
 
+// IPv6-Adressen auf das /64-Netz kürzen: ein Anschluss bekommt meist ein ganzes /64 und könnte sonst je Anfrage die Adresse wechseln
+function ipKey(ip) {
+  const raw = String(ip || '');
+  if (!raw.includes(':') || /^::ffff:\d+\.\d+\.\d+\.\d+$/i.test(raw)) return raw.replace(/^::ffff:/i, '');
+  const [head, tail = ''] = raw.split('::');
+  const h = head ? head.split(':') : [];
+  const t = tail ? tail.split(':') : [];
+  const full = raw.includes('::') ? [...h, ...Array(Math.max(0, 8 - h.length - t.length)).fill('0'), ...t] : h;
+  return `${full.slice(0, 4).map((x) => x.toLowerCase().replace(/^0+(?=.)/, '')).join(':')}::/64`;
+}
+
 // Festes Zeitfenster je Schlüssel (Standard: IP)
-function createLimiter({ windowMs, max, key = (req) => req.ip, message = 'Zu viele Anfragen. Bitte später erneut versuchen.' }) {
+function createLimiter({ windowMs, max, key = (req) => ipKey(req.ip), message = 'Zu viele Anfragen. Bitte später erneut versuchen.' }) {
   const buckets = new Map(); // Schlüssel -> { count, resetAt }
   let lastSweep = Date.now();
 
@@ -94,4 +105,4 @@ function createConcurrencyGate(n) {
   };
 }
 
-module.exports = { createLimiter, createFailureCounter, createConcurrencyGate };
+module.exports = { ipKey, createLimiter, createFailureCounter, createConcurrencyGate };

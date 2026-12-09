@@ -6,7 +6,8 @@ function securityHeaders(req, res, next) {
   res.set('Cross-Origin-Resource-Policy', 'same-origin');
   res.set('X-Frame-Options', 'DENY');
   // Admin-Antworten (Moderationsdaten, Statistik) nie zwischenspeichern
-  if (req.path.startsWith('/api/admin')) res.set('Cache-Control', 'no-store');
+  // Gleiches gilt für alles rund um Konten (Sitzungen, Daten)
+  if (/^\/api\/(admin|auth|me)(\/|$)/.test(req.path)) res.set('Cache-Control', 'no-store');
   next();
 }
 

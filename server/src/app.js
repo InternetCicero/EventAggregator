@@ -11,6 +11,7 @@ const eventsRouter = require('./routes/events');
 const { router: jobsRouter } = require('./routes/jobs');
 const adminRouter = require('./routes/admin');
 const statsRouter = require('./routes/stats');
+const { authEnabled } = require('./config/assertAuthConfig');
 
 const app = express();
 
@@ -24,13 +25,29 @@ if (corsOrigins.length) app.use(cors({ origin: corsOrigins }));
 
 app.use(securityHeaders);
 app.use('/api', createLimiter({ windowMs: 60_000, max: 300 })); // Auffangnetz für alles
-app.use(express.json({ limit: '100kb' }));
+// Die Merkliste im Konto darf größer sein und hat deshalb einen eigenen Parser (routes/userData.js)
+const jsonParser = express.json({ limit: '100kb' });
+app.use((req, res, next) => (req.path.startsWith('/api/me/data/') ? next() : jsonParser(req, res, next)));
 
 app.use('/api/events', eventsRouter);
 app.use('/api/jobs', jobsRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/stats', statsRouter);
 
+// Konten nur, wenn ausdrücklich eingeschaltet (AUTH_ENABLED=true, Konfiguration wird beim Start geprüft)
+if (authEnabled()) {
+  app.use('/api/auth', require('./routes/auth'));
+  app.use('/api/me/data', require('./routes/userData'));
+}
+
 app.get('/api/health', (req, res) => res.json({ ok: true }));
+
+// Fehler nie mit Stacktrace an Besucher (Spec 2026-12-08-konten, B19)
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  const status = err && Number.isInteger(err.status) && err.status >= 400 && err.status < 500 ? err.status : 500;
+  if (status === 500) console.error('[fehler]', err && err.message ? err.message.slice(0, 200) : 'unbekannt');
+  res.status(status).json({ error: status === 500 ? 'Interner Fehler' : 'Anfrage ungültig' });
+});
 
 module.exports = app;

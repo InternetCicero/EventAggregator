@@ -61,6 +61,7 @@ sudo -u "$APP_USER" npx playwright install chromium
 if [ ! -f "$APP_DIR/server/.env" ]; then
   echo "==> .env aus Vorlage anlegen — BITTE ADMIN_PASSWORD DANACH ÄNDERN"
   sudo -u "$APP_USER" cp "$APP_DIR/server/.env.example" "$APP_DIR/server/.env"
+  chmod 600 "$APP_DIR/server/.env" # enthält Zugangsdaten und Schlüssel: nur der Dienstbenutzer darf lesen
 fi
 
 echo "==> Frontend bauen"
