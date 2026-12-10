@@ -139,3 +139,26 @@ test('Admin-Reiter Konten: Code erzeugen zeigt den Code einmalig, POSTs sind JSO
   expect(posts[0].type).toContain('application/json');
   await expectNoPageOverflow(page);
 });
+
+test('Ins Konto speichern sendet { data } im Format, das der Server prüft', async ({ page }) => {
+  await mockAccounts(page, { loggedIn: true });
+  const puts = [];
+  await page.route('**/api/me/data/**', async (route) => {
+    const req = route.request();
+    if (req.method() === 'PUT') {
+      puts.push({ kind: new URL(req.url()).pathname.split('/').pop(), body: JSON.parse(req.postData() || 'null') });
+      return json(route, { ok: true, updatedAt: 1 });
+    }
+    return json(route, { data: null, updatedAt: null });
+  });
+  await page.addInitScript(() => {
+    localStorage.setItem('studenthub.saved', JSON.stringify({ version: 1, items: [{ id: 1, title: 'Test' }] }));
+  });
+  await page.goto('/konto');
+  await page.getByRole('button', { name: 'Dieses Gerät ins Konto speichern' }).click();
+  await expect(page.getByText('Merkliste und Profil sind im Konto gespeichert.')).toBeVisible();
+  const saved = puts.find((p) => p.kind === 'saved');
+  expect(saved).toBeTruthy();
+  expect(Array.isArray(saved.body.data.items)).toBe(true);
+  expect(saved.body.data.items).toHaveLength(1);
+});

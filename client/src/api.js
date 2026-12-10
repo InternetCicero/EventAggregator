@@ -44,7 +44,8 @@ export const api = {
     exportData: () => fetch(`${BASE}/auth/me/export`).then(handle),
     deleteAccount: () => fetch(`${BASE}/auth/me`, { method: 'DELETE' }).then(handle),
     getData: (kind) => fetch(`${BASE}/me/data/${kind}`).then(handle),
-    putData: (kind, data) => fetch(`${BASE}/me/data/${kind}`, jsonRequest('PUT', data)).then(handle),
+    // Der Server erwartet { data: … } (server/src/routes/userData.js)
+    putData: (kind, data) => fetch(`${BASE}/me/data/${kind}`, jsonRequest('PUT', { data })).then(handle),
   },
 
   getCategories: () => fetch(`${BASE}/events/categories`).then(handle),
