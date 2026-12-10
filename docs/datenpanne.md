@@ -26,7 +26,7 @@ Gilt, sobald der Verdacht besteht, dass personenbezogene Daten (E-Mail-Adressen,
 
 ## 4. Melden (innerhalb von 72 Stunden)
 
-- **Aufsichtsbehörde:** zuständige Landesbehörde für den Wohnort des Verantwortlichen **[Behörde und Meldeformular-Link hier eintragen]**. Inhalt: Art der Verletzung, betroffene Kategorien und ungefähre Zahl, Kontakt, wahrscheinliche Folgen, ergriffene und geplante Maßnahmen. Fehlende Angaben dürfen nachgereicht werden.
+- **Aufsichtsbehörde:** Sächsische Datenschutz- und Transparenzbeauftragte (SDTB), Dresden; Meldeformular nach Art. 33 DSGVO: <https://www.datenschutz.sachsen.de/meldung-eines-datenschutzverstosses.html>. Inhalt: Art der Verletzung, betroffene Kategorien und ungefähre Zahl, Kontakt, wahrscheinliche Folgen, ergriffene und geplante Maßnahmen. Fehlende Angaben dürfen nachgereicht werden.
 - **Betroffene (Art. 34), wenn hohes Risiko:** per E-Mail an die betroffenen Mitglieder, in klarer Sprache: was geschah, welche Daten, was wir getan haben, was sie tun sollten (z. B. vorsichtig bei Mails mit "Code", keine Codes weitergeben), Kontakt.
 - Mail-Anbieter und Hoster informieren, falls deren Systeme betroffen sein könnten.
 

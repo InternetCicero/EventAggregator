@@ -205,6 +205,8 @@ sudo chmod 600 /opt/eventaggregator/server/.env
 
 Werte (alle Pflicht bei eingeschalteten Konten, `PUBLIC_ORIGIN` nur mit `https://`): `AUTH_PEPPER`, `DATA_KEY`, `SMTP_HOST`, `SMTP_PORT` (465 oder 587, **nicht 25**, das sperrt Google Cloud), `SMTP_USER`, `SMTP_PASSWORD`, `MAIL_FROM` (z. B. `Student Hub <noreply@laurenz-polanski.de>`), `PUBLIC_ORIGIN=https://student.laurenz-polanski.de`. `AUTH_ENABLED` bleibt zunächst `false`.
 
+**Mail bei manitu:** `SMTP_HOST=mail.manitu.de`, `SMTP_PORT=465`, `SMTP_USER` und `MAIL_FROM` mit derselben Adresse (eigenes Postfach `noreply@laurenz-polanski.de`, nicht das Consulting-Postfach). manitu erlaubt etwa 100 Mails pro Stunde, der Server begrenzt sich auf 90. Postfach anlegen: mein.manitu.de, Webhosting-Pakete, konfigurieren, E-Mail-Adressen, Typ "Postfach". Den AV-Vertrag schließen Sie ebenfalls im Kunden-Menü (kostenlos, online), speichern Sie ihn als PDF mit Datum.
+
 **3. Absender absichern (DNS beim Domain-Anbieter):** SPF-Eintrag (TXT) für den Absender, DKIM-Schlüssel des Mail-Anbieters (TXT/CNAME laut dessen Anleitung) und DMARC (TXT `_dmarc`, zunächst `v=DMARC1; p=quarantine; rua=mailto:consulting@laurenz-polanski.de`, später `p=reject`). Ohne diese Einträge landen Anmelde-Mails im Spam oder lassen sich fälschen. Test: Mail an eine eigene Adresse schicken und in "Original anzeigen" SPF, DKIM, DMARC auf PASS prüfen.
 
 **4. Nginx:** `deploy/nginx.conf` enthält die zusätzliche Zone `auth` (1 Anfrage pro Sekunde, Burst 5) für `/api/auth/`. Wie in Abschnitt 9: `limit_req_zone`-Zeile oben einfügen und den Block `location /api/auth/ { … }` vor `location /api/` setzen, dann `sudo nginx -t` und `sudo systemctl reload nginx`.
