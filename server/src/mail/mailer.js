@@ -4,7 +4,7 @@ const nodemailer = require('nodemailer');
 const { logSecurity } = require('../auth/securityLog');
 
 const HOUR = 3_600_000;
-const state = { override: null, real: null, pending: new Set(), sent: [], capLoggedAt: 0, retryDelays: [2_000, 10_000, 60_000], cap: 200 };
+const state = { override: null, real: null, pending: new Set(), sent: [], capLoggedAt: 0, retryDelays: [2_000, 10_000, 60_000], cap: 90 }; // manitu erlaubt etwa 100 Mails pro Stunde; darunter bleiben
 
 function transport() {
   if (state.override) return state.override;

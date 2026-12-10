@@ -163,7 +163,7 @@ export default function Datenschutz() {
           </p>
           <h3>Empfänger und Drittland</h3>
           <p>
-            Die Anmelde-E-Mails verschickt ein Mail-Anbieter in unserem Auftrag (Auftragsverarbeiter). Gehostet wird bei Google
+            Die Anmelde-E-Mails verschickt die manitu GmbH (St. Wendel, Deutschland) in unserem Auftrag (Auftragsverarbeiter). Gehostet wird bei Google
             Cloud in den USA (Region us-central1). Das ist eine Übermittlung in ein Drittland, abgesichert über den
             Auftragsverarbeitungsvertrag und Standardvertragsklauseln bzw. den EU-US-Datenschutzrahmen. Die Herkunft Ihres
             Zugangscodes geben wir nicht an Dritte weiter.
@@ -180,7 +180,11 @@ export default function Datenschutz() {
           <p>
             Im Konto können Sie alle Daten herunterladen (Auskunft, Datenübertragbarkeit), sich auf allen Geräten abmelden und das
             Konto löschen. Berichtigung, Einschränkung oder Widerspruch: <a href={`mailto:${CONTACT}`}>{CONTACT}</a>. Sie können
-            sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren.
+            sich außerdem bei einer Datenschutz-Aufsichtsbehörde beschweren, in Sachsen bei der{' '}
+            <a href="https://www.datenschutz.sachsen.de/beschwerde-einreichen.html" rel="noopener noreferrer">
+              Sächsischen Datenschutz- und Transparenzbeauftragten
+            </a>
+            .
           </p>
         </>
       )}
