@@ -46,14 +46,7 @@ function useTracking() {
 function sectionOf(pathname) {
   if (['/', '/fuer-dich', '/fuer-dich/check', '/merkliste', '/einreichen'].includes(pathname)) return 'events';
   if (pathname === '/jobs' || pathname.startsWith('/jobs/')) return 'jobs';
-  return null;
-}
-
-// Konto-Eintrag in der Navigation: nur sichtbar, wenn der Server Konten eingeschaltet hat
-function AccountLink() {
-  const { status } = useAuth();
-  if (status === 'user') return <NavLink to="/konto">Konto</NavLink>;
-  if (status === 'anon') return <NavLink to="/anmelden">Anmelden</NavLink>;
+  if (['/profil', '/konto', '/anmelden'].includes(pathname)) return 'profil';
   return null;
 }
 
@@ -82,7 +75,9 @@ export default function App() {
               Jobs & Praktika
             </NavLink>
             <NavLink to="/materialien">Materialien</NavLink>
-            <AccountLink />
+            <NavLink to="/profil" end className={sectionClass('profil')}>
+              Profil
+            </NavLink>
             <NavLink to="/admin">Admin</NavLink>
           </nav>
         </div>

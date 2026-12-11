@@ -5,10 +5,18 @@ const { watchPage, expectClean, expectNoPageOverflow, expectNoElementOverflow } 
 // Eindeutiges Schlagwort: darf in keiner Anfrage an den Server auftauchen (AC-10)
 const MARKER = 'zz-testprofil-7341';
 
-test('AC-1: Hauptnavigation hat genau Events, Jobs & Praktika, Materialien, Admin', async ({ page }) => {
+test('AC-1: Hauptnavigation hat genau Events, Jobs & Praktika, Materialien, Profil, Admin', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('.app-nav a');
-  await expect(links).toHaveText(['Events', 'Jobs & Praktika', 'Materialien', 'Admin']);
+  await expect(links).toHaveText(['Events', 'Jobs & Praktika', 'Materialien', 'Profil', 'Admin']);
+});
+
+test('Profil-Bereich: Menüpunkt aktiv, ohne Konten nur der Reiter Profil', async ({ page }) => {
+  await page.goto('/');
+  await page.locator('.app-nav').getByRole('link', { name: 'Profil' }).click();
+  await expect(page).toHaveURL(/\/profil$/);
+  await expect(page.locator('.app-nav a.active')).toHaveText('Profil');
+  await expect(page.locator('.section-tabs a')).toHaveText(['Profil']);
 });
 
 for (const [path, activeTab] of [
