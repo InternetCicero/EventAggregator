@@ -63,6 +63,9 @@ compactStats();
 
 // Bereinigung der Konten-Daten (abgelaufene Codes und Sitzungen, unbestätigte Registrierungen, Protokoll, inaktive Konten)
 if (authEnabled()) {
+  // Alte Klartext-Kontodaten einmalig verschlüsseln, bevor der Server Anfragen annimmt
+  const migrated = require('./auth/userData').encryptLegacyRows();
+  if (migrated) console.log(`[sicherheit] ${migrated} Kontodaten-Zeilen verschlüsselt`);
   const { runCleanup } = require('./auth/cleanup');
   const cleanup = () => {
     const r = runCleanup();

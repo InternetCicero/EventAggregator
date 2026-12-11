@@ -9,7 +9,7 @@ const { issueChallenge, verifyChallenge, CODE_TTL_MS } = require('../auth/authSe
 const { requireSameSite, requireUser } = require('../auth/middleware');
 const { SESSION_COOKIE, CHALLENGE_COOKIE, parseCookies, setCookie, clearCookie } = require('../auth/cookies');
 const { logSecurity } = require('../auth/securityLog');
-const db = require('../db/index');
+const userData = require('../auth/userData');
 
 const router = express.Router();
 const GENERIC = { ok: true, message: 'Wenn die Angaben stimmen, ist in Kürze ein Code unterwegs. Er gilt 10 Minuten.' };
@@ -125,9 +125,7 @@ router.get('/me', requireUser, (req, res) => res.json(profile(req.auth)));
 
 router.get('/me/export', requireUser, (req, res) => {
   const data = {};
-  for (const row of db.prepare('SELECT kind, json, updated_at FROM user_data WHERE user_id = ?').all(req.auth.userId)) {
-    data[row.kind] = { updatedAt: row.updated_at, data: JSON.parse(row.json) };
-  }
+  for (const row of userData.listForUser(req.auth.userId)) data[row.kind] = { updatedAt: row.updatedAt, data: row.data };
   const user = users.getById(req.auth.userId);
   res.set('Content-Disposition', 'attachment; filename="student-hub-konto.json"');
   res.json({

@@ -1,6 +1,6 @@
 // Merkliste und Profil im Konto (Spec 2026-12-08-konten, B9): gehört immer dem angemeldeten Nutzer aus der Sitzung.
 const express = require('express');
-const db = require('../db/index');
+const store = require('../auth/userData');
 const { requireSameSite, requireUser } = require('../auth/middleware');
 const { createLimiter } = require('../middleware/rateLimit');
 
@@ -22,10 +22,26 @@ function structureOk(value, depth = 0) {
   return false;
 }
 
+// Obergrenzen der Listen im Profil v2 (Spec 2026-12-11-profil-v2, Abschnitt 5)
+const PROFILE_LISTS = { categories: 50, excludedCategories: 50, keywords: 15, formats: 3, study: 4, experience: 15, skills: 30, languages: 8, goals: 3 };
+
+function profileProblem(data) {
+  if (data.version !== 1 && data.version !== 2) return 'profile braucht version 1 oder 2';
+  for (const [field, max] of Object.entries(PROFILE_LISTS)) {
+    if (data[field] === undefined) continue;
+    if (!Array.isArray(data[field]) || data[field].length > max) return `profile.${field} muss eine Liste mit höchstens ${max} Einträgen sein`;
+  }
+  return null;
+}
+
 function validate(kind, data) {
   if (!data || typeof data !== 'object' || Array.isArray(data)) return 'data muss ein Objekt sein';
   if (!structureOk(data)) return 'data enthält unzulässige Werte';
   if (kind === 'saved' && (!Array.isArray(data.items) || data.items.length > 200)) return 'saved braucht eine Liste "items" mit höchstens 200 Einträgen';
+  if (kind === 'profile') {
+    const problem = profileProblem(data);
+    if (problem) return problem;
+  }
   if (Buffer.byteLength(JSON.stringify(data)) > LIMITS[kind]) return `data ist zu groß (höchstens ${LIMITS[kind] / 1024} kB)`;
   return null;
 }
@@ -36,24 +52,19 @@ router.use(requireSameSite, express.json({ limit: '300kb' }), requireUser, creat
 router.use('/:kind', (req, res, next) => (Object.hasOwn(LIMITS, req.params.kind) ? next() : res.status(404).json({ error: 'Unbekannte Datenart' })));
 
 router.get('/:kind', (req, res) => {
-  const row = db.prepare('SELECT json, updated_at FROM user_data WHERE user_id = ? AND kind = ?').get(req.auth.userId, req.params.kind);
-  res.json(row ? { data: JSON.parse(row.json), updatedAt: row.updated_at } : { data: null, updatedAt: null });
+  res.json(store.get(req.auth.userId, req.params.kind) || { data: null, updatedAt: null });
 });
 
 router.put('/:kind', (req, res) => {
   const { data } = req.body || {};
   const problem = validate(req.params.kind, data);
   if (problem) return res.status(400).json({ error: problem });
-  const now = Date.now();
-  db.prepare(
-    `INSERT INTO user_data (user_id, kind, json, updated_at) VALUES (?, ?, ?, ?)
-     ON CONFLICT(user_id, kind) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at`,
-  ).run(req.auth.userId, req.params.kind, JSON.stringify(data), now);
-  res.json({ ok: true, updatedAt: now });
+  const updatedAt = store.put(req.auth.userId, req.params.kind, data);
+  res.json({ ok: true, updatedAt });
 });
 
 router.delete('/:kind', (req, res) => {
-  db.prepare('DELETE FROM user_data WHERE user_id = ? AND kind = ?').run(req.auth.userId, req.params.kind);
+  store.remove(req.auth.userId, req.params.kind);
   res.status(204).end();
 });
 

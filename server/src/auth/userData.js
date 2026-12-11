@@ -1,0 +1,51 @@
+// Merkliste und Profil im Konto, verschlüsselt mit DATA_KEY (Spec 2026-12-11-profil-v2, Abschnitt 9).
+// Der Kontext bindet jeden Wert an Datenart und Nutzer: Eine Zeile lässt sich nicht unbemerkt
+// einem anderen Konto oder einer anderen Datenart unterschieben.
+const db = require('../db/index');
+const { encryptField, decryptField } = require('./crypto');
+
+const PREFIX = 'enc1:';
+const context = (userId, kind) => `userdata:${kind}:${userId}`;
+
+const seal = (userId, kind, data) => PREFIX + encryptField(JSON.stringify(data), context(userId, kind));
+
+function open(userId, kind, stored) {
+  if (typeof stored !== 'string' || !stored.startsWith(PREFIX)) throw new Error('Kontodaten sind nicht verschlüsselt');
+  return JSON.parse(decryptField(stored.slice(PREFIX.length), context(userId, kind)));
+}
+
+function get(userId, kind) {
+  const row = db.prepare('SELECT json, updated_at FROM user_data WHERE user_id = ? AND kind = ?').get(userId, kind);
+  return row ? { data: open(userId, kind, row.json), updatedAt: row.updated_at } : null;
+}
+
+function put(userId, kind, data, now = Date.now()) {
+  db.prepare(
+    `INSERT INTO user_data (user_id, kind, json, updated_at) VALUES (?, ?, ?, ?)
+     ON CONFLICT(user_id, kind) DO UPDATE SET json = excluded.json, updated_at = excluded.updated_at`,
+  ).run(userId, kind, seal(userId, kind, data), now);
+  return now;
+}
+
+function remove(userId, kind) {
+  db.prepare('DELETE FROM user_data WHERE user_id = ? AND kind = ?').run(userId, kind);
+}
+
+function listForUser(userId) {
+  return db
+    .prepare('SELECT kind, json, updated_at FROM user_data WHERE user_id = ?')
+    .all(userId)
+    .map((row) => ({ kind: row.kind, updatedAt: row.updated_at, data: open(userId, row.kind, row.json) }));
+}
+
+// Einmalige Umstellung alter Klartext-Zeilen; läuft beim Start, bevor der Server Anfragen annimmt.
+function encryptLegacyRows() {
+  const rows = db.prepare('SELECT user_id, kind, json FROM user_data WHERE substr(json, 1, ?) <> ?').all(PREFIX.length, PREFIX);
+  const update = db.prepare('UPDATE user_data SET json = ? WHERE user_id = ? AND kind = ? AND json = ?');
+  db.transaction(() => {
+    for (const r of rows) update.run(seal(r.user_id, r.kind, JSON.parse(r.json)), r.user_id, r.kind, r.json);
+  })();
+  return rows.length;
+}
+
+module.exports = { get, put, remove, listForUser, encryptLegacyRows, PREFIX };
