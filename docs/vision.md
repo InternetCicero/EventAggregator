@@ -68,7 +68,7 @@ Die genaue Aufteilung wird weiter ausgearbeitet, bevor wir die Navigation umbaue
 ## 7. Sichtbarkeit und Datenschutz
 
 - **Alles privat als Standard.** Beim ersten Login fragt die Plattform einmal, ob man das Profil veröffentlichen möchte. Später jederzeit in „Ich“ änderbar, getrennt nach Profil, Teilnahmen und Leaderboard.
-- CV und Profildaten liegen verschlüsselt (wie heute die Sync-Daten) und sind exportierbar und löschbar.
+- CV und Profildaten liegen auf dem Server verschlüsselt und sind exportierbar und löschbar. Stand 2026-12-11 ist auf dem Server nur die E-Mail-Adresse verschlüsselt; Merkliste und Profil im Konto liegen im Klartext. Das wird mit Stufe A nachgezogen.
 - Keine KI-Verarbeitung auf unserer Seite, bis das eigens entschieden ist (eigener Auftragsverarbeiter, AVV, Bedrohungsmodell).
 - Jede Stufe mit Konten- oder Sozialbezug durchläuft vor dem Merge beide Sicherheitsprüfungen.
 
