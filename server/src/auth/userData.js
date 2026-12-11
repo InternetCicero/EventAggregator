@@ -45,6 +45,11 @@ function encryptLegacyRows() {
   db.transaction(() => {
     for (const r of rows) update.run(seal(r.user_id, r.kind, JSON.parse(r.json)), r.user_id, r.kind, r.json);
   })();
+  // Alte Klartext-Seiten können sonst in freien Seiten der Datei liegen bleiben
+  if (rows.length) {
+    db.exec('VACUUM');
+    db.pragma('wal_checkpoint(TRUNCATE)');
+  }
   return rows.length;
 }
 
