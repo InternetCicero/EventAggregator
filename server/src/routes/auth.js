@@ -125,7 +125,7 @@ router.get('/me', requireUser, (req, res) => res.json(profile(req.auth)));
 
 router.get('/me/export', requireUser, (req, res) => {
   const data = {};
-  for (const row of userData.listForUser(req.auth.userId)) data[row.kind] = { updatedAt: row.updatedAt, data: row.data };
+  for (const row of userData.listForUser(req.auth.userId)) data[row.kind] = { updatedAt: row.updatedAt, data: row.data, ...(row.error && { error: row.error }) };
   const user = users.getById(req.auth.userId);
   res.set('Content-Disposition', 'attachment; filename="student-hub-konto.json"');
   res.json({

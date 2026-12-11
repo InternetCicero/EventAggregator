@@ -35,22 +35,42 @@ function listForUser(userId) {
   return db
     .prepare('SELECT kind, json, updated_at FROM user_data WHERE user_id = ?')
     .all(userId)
-    .map((row) => ({ kind: row.kind, updatedAt: row.updated_at, data: open(userId, row.kind, row.json) }));
+    .map((row) => {
+      // Eine unlesbare Zeile darf die Auskunft über die übrigen Daten nicht verhindern
+      try {
+        return { kind: row.kind, updatedAt: row.updated_at, data: open(userId, row.kind, row.json) };
+      } catch {
+        return { kind: row.kind, updatedAt: row.updated_at, data: null, error: 'nicht lesbar' };
+      }
+    });
 }
 
 // Einmalige Umstellung alter Klartext-Zeilen; läuft beim Start, bevor der Server Anfragen annimmt.
 function encryptLegacyRows() {
   const rows = db.prepare('SELECT user_id, kind, json FROM user_data WHERE substr(json, 1, ?) <> ?').all(PREFIX.length, PREFIX);
   const update = db.prepare('UPDATE user_data SET json = ? WHERE user_id = ? AND kind = ? AND json = ?');
+  let migrated = 0;
+  let unreadable = 0;
   db.transaction(() => {
-    for (const r of rows) update.run(seal(r.user_id, r.kind, JSON.parse(r.json)), r.user_id, r.kind, r.json);
+    for (const r of rows) {
+      let data;
+      try {
+        data = JSON.parse(r.json);
+      } catch {
+        unreadable += 1; // bleibt liegen; nur dieses Konto bekommt beim Laden einen Fehler, der Server startet trotzdem
+        continue;
+      }
+      update.run(seal(r.user_id, r.kind, data), r.user_id, r.kind, r.json);
+      migrated += 1;
+    }
   })();
+  if (unreadable) console.warn(`[sicherheit] ${unreadable} Kontodaten-Zeilen nicht lesbar, nicht umgestellt`);
   // Alte Klartext-Seiten können sonst in freien Seiten der Datei liegen bleiben
-  if (rows.length) {
+  if (migrated) {
     db.exec('VACUUM');
     db.pragma('wal_checkpoint(TRUNCATE)');
   }
-  return rows.length;
+  return migrated;
 }
 
 module.exports = { get, put, remove, listForUser, encryptLegacyRows, PREFIX };

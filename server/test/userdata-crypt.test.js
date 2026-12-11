@@ -78,3 +78,19 @@ test('Profil: Version und Listengrenzen werden geprüft', async () => {
   assert.equal(await put({ version: 2, goals: [{ kind: 'praktikum' }], skills: [{ name: 'SQL', level: 3 }] }), 200);
   assert.equal((await new Client(base).put('/me/data/profile', { data: { version: 2 } })).status, 401);
 });
+
+test('Kaputte Altzeile: Start bricht nicht ab, Laden gibt 500 ohne Details, Export bleibt möglich', async () => {
+  const c = await login('krypto.f@example.org');
+  const id = idOf('krypto.f@example.org');
+  await c.put('/me/data/saved', { data: { version: 1, items: [{ id: 7 }] } });
+  db.prepare("INSERT OR REPLACE INTO user_data (user_id, kind, json, updated_at) VALUES (?, 'profile', '{kaputt', 9)").run(id);
+  assert.doesNotThrow(() => store.encryptLegacyRows());
+  const r = await c.get('/me/data/profile');
+  assert.equal(r.status, 500);
+  assert.doesNotMatch(r.text, /kaputt|verschlüsselt|at |node_modules/);
+  const exp = await c.get('/auth/me/export');
+  assert.equal(exp.status, 200);
+  assert.equal(exp.json.data.profile.error, 'nicht lesbar');
+  assert.deepEqual(exp.json.data.saved.data, { version: 1, items: [{ id: 7 }] });
+  db.prepare("DELETE FROM user_data WHERE user_id = ? AND kind = 'profile'").run(id);
+});
