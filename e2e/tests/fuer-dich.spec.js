@@ -64,6 +64,8 @@ test('AC-5, AC-9, AC-10: Profil anlegen, Empfehlungen sehen, neu laden, löschen
   const problems = watchPage(page);
 
   await page.goto('/fuer-dich');
+  await page.getByRole('link', { name: 'Profil anlegen' }).click();
+  await expect(page).toHaveURL(/\/profil$/);
   await expect(page.getByRole('button', { name: 'Profil speichern' })).toBeDisabled();
 
   await page.getByRole('button', { name: 'Networking: neutral' }).click();
@@ -72,6 +74,8 @@ test('AC-5, AC-9, AC-10: Profil anlegen, Empfehlungen sehen, neu laden, löschen
   await page.getByPlaceholder('Schlagwort eingeben').press('Enter');
   await page.getByPlaceholder('z. B. München').fill('Frankfurt');
   await page.getByRole('button', { name: 'Profil speichern' }).click();
+  await expect(page.locator('.profile-status')).toContainText('Profil gespeichert');
+  await page.getByRole('link', { name: 'Zu deinen Empfehlungen' }).click();
 
   // "Normales Event": Networking in Frankfurt -> Passt sehr gut, mit Begründung
   const top = page.locator('.for-you-group').filter({ hasText: 'Passt sehr gut' });
@@ -88,9 +92,11 @@ test('AC-5, AC-9, AC-10: Profil anlegen, Empfehlungen sehen, neu laden, löschen
   await expect(card).toBeVisible();
 
   // AC-9: Löschen führt zurück zum Einstieg
-  await page.getByRole('button', { name: 'Profil bearbeiten' }).click();
+  await page.getByRole('link', { name: 'Profil bearbeiten' }).click();
   await page.getByRole('button', { name: 'Profil löschen' }).click();
   await expect(page.getByRole('button', { name: 'Networking: neutral' })).toBeVisible();
+  await page.goto('/fuer-dich');
+  await expect(page.getByRole('link', { name: 'Profil anlegen' })).toBeVisible();
   await expect(page.locator('.for-you-group')).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('studenthub.profile'))).toBeNull();
 
@@ -105,4 +111,67 @@ test('AC-11: Datenschutzerklärung beschreibt das Profil', async ({ page }) => {
   await page.goto('/datenschutz');
   await expect(page.getByRole('heading', { name: /Persönliches Profil/ })).toBeVisible();
   await expect(page.locator('.legal-page')).toContainText('nie an unseren Server');
+});
+
+test('Profil v2: Studium, Erfahrung, Fähigkeiten, Sprachen und Ziele anlegen, speichern, neu laden, entfernen', async ({ page }) => {
+  const problems = watchPage(page);
+  await page.goto('/profil');
+
+  await page.getByRole('button', { name: '+ Studiengang hinzufügen' }).click();
+  await page.getByLabel('Abschluss').selectOption('Master');
+  await page.getByLabel('Fach').fill('Wirtschaftsinformatik');
+  await page.getByLabel('Hochschule').fill('TU Dresden');
+  await page.getByLabel('Beginn (Jahr)').fill('2025');
+  await page.getByLabel('Studiere ich gerade').check();
+  await expect(page.getByLabel('Ende (Jahr)')).toHaveCount(0);
+
+  await page.getByRole('button', { name: '+ Station hinzufügen' }).click();
+  await page.locator('.profile-section').filter({ hasText: 'Erfahrung' }).getByLabel('Art').selectOption('Praktikum');
+  await page.getByLabel('Organisation').fill('Beispiel GmbH');
+  await page.getByLabel('Rolle').fill('Strategy Intern');
+  await page.getByLabel('Beginn', { exact: true }).fill('2025-03');
+
+  await page.getByRole('button', { name: '+ Fähigkeit hinzufügen' }).click();
+  await page.getByLabel('Fähigkeit', { exact: true }).fill('SQL');
+  await page.locator('.profile-section').filter({ hasText: 'Fähigkeiten' }).getByLabel('Niveau').selectOption({ label: 'sicher' });
+
+  await page.getByRole('button', { name: '+ Sprache hinzufügen' }).click();
+  await page.getByLabel('Sprache', { exact: true }).fill('Englisch');
+  await page.locator('.profile-section').filter({ hasText: 'Sprachen' }).getByLabel('Niveau').selectOption('C1');
+
+  await page.getByRole('button', { name: '+ Ziel hinzufügen' }).click();
+  await page.locator('.profile-section').filter({ hasText: 'Ziele' }).getByRole('combobox', { name: /^Ziel/ }).selectOption('Praktikum finden');
+  await page.getByLabel('Bereich').fill('Consulting');
+  await page.getByLabel('Bis wann').selectOption('dieses Jahr');
+
+  await expectNoPageOverflow(page);
+  await expectNoElementOverflow(page, '.profile-entry');
+  await page.getByRole('button', { name: 'Profil speichern' }).click();
+  await expect(page.locator('.profile-status')).toContainText('Profil gespeichert');
+
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('studenthub.profile')));
+  expect(stored.version).toBe(2);
+  expect(stored.study).toEqual([{ degree: 'Master', subject: 'Wirtschaftsinformatik', university: 'TU Dresden', startYear: 2025, endYear: null, current: true }]);
+  expect(stored.experience[0]).toMatchObject({ kind: 'Praktikum', organization: 'Beispiel GmbH', role: 'Strategy Intern', startMonth: '2025-03' });
+  expect(stored.skills).toEqual([{ name: 'SQL', level: 2 }]);
+  expect(stored.languages).toEqual([{ name: 'Englisch', level: 'C1' }]);
+  expect(stored.goals).toEqual([{ kind: 'Praktikum finden', field: 'Consulting', horizon: 'dieses Jahr', note: '' }]);
+
+  await page.reload();
+  await expect(page.getByLabel('Fach')).toHaveValue('Wirtschaftsinformatik');
+  await page.getByRole('button', { name: 'Fähigkeit SQL entfernen' }).click();
+  await page.getByRole('button', { name: 'Profil speichern' }).click();
+  expect((await page.evaluate(() => JSON.parse(localStorage.getItem('studenthub.profile')))).skills).toEqual([]);
+  expectClean(problems);
+});
+
+test('Profil: auf dem Handy ohne Überlauf, Ziele auf drei begrenzt', async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/profil');
+  for (let i = 0; i < 3; i++) await page.getByRole('button', { name: '+ Ziel hinzufügen' }).click();
+  await expect(page.getByRole('button', { name: '+ Ziel hinzufügen' })).toBeDisabled();
+  await page.getByRole('button', { name: '+ Studiengang hinzufügen' }).click();
+  await page.getByRole('button', { name: '+ Station hinzufügen' }).click();
+  await expectNoPageOverflow(page);
+  await expectNoElementOverflow(page, '.profile-entry');
 });

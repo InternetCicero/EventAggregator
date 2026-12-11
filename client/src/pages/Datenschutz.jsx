@@ -42,11 +42,12 @@ export default function Datenschutz() {
         werden, die Angaben werden dann entfernt.
       </p>
 
-      <h2>Persönliches Profil („Für dich“)</h2>
+      <h2>Persönliches Profil („Für dich“ und „Profil“)</h2>
       <p>
-        Unter „Events → Für dich“ können Sie ein Interessenprofil anlegen (Kategorien, Schlagwörter, Städte, Format,
-        Zeitraum). Es wird ausschließlich im Speicher Ihres Browsers (localStorage) abgelegt und nie an unseren Server
-        übertragen. Auch die Empfehlungen werden in Ihrem Browser berechnet: Ihr Browser lädt dieselbe Event-Liste wie
+        Unter „Profil“ können Sie ein Profil anlegen: Interessen (Kategorien, Schlagwörter, Städte, Format, Zeitraum) und
+        freiwillig Angaben zu Studium, Erfahrung, Fähigkeiten, Sprachen und Zielen. Es wird ausschließlich im Speicher Ihres
+        Browsers (localStorage) abgelegt und nie an unseren Server übertragen, es sei denn, Sie speichern es selbst in
+        Ihrem Konto (siehe „Konto“). Auch die Empfehlungen werden in Ihrem Browser berechnet: Ihr Browser lädt dieselbe Event-Liste wie
         alle anderen Besucher und sortiert sie lokal. Wir erfahren also nicht, was in Ihrem Profil steht.
       </p>
       <p>
@@ -149,8 +150,8 @@ export default function Datenschutz() {
             <li>Zeitpunkt Ihrer Zustimmung und der Altersbestätigung (nicht der Wortlaut), Zeitpunkt von Anmeldungen.</li>
             <li>
               Merkliste und Profil, nur wenn Sie sie selbst im Konto speichern. <strong>Abweichend</strong> von den Abschnitten
-              „Persönliches Profil“ und „Merkliste“ liegen diese Daten dann auf unserem Server, im Klartext (nur die E-Mail-Adresse
-              ist verschlüsselt). Ohne Ihren Klick bleiben sie auf Ihrem Gerät.
+              „Persönliches Profil“ und „Merkliste“ liegen diese Daten dann auf unserem Server, verschlüsselt (wie die
+              E-Mail-Adresse). Ohne Ihren Klick bleiben sie auf Ihrem Gerät.
             </li>
             <li>Je Sitzung: gekürzte IP-Adresse, Gerätekategorie und Zeitpunkte. Sie sehen und beenden Ihre Sitzungen im Konto.</li>
             <li>Ein Sicherheitsprotokoll (z. B. fehlgeschlagene Anmeldungen, gekürzte IP-Adresse) zur Abwehr von Angriffen.</li>

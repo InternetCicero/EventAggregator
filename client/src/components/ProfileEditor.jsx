@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { HORIZONS, cycleCategory, isActive } from '../lib/matching/profile';
 
-// Formular für das Interessenprofil von "Für dich". Arbeitet auf einem
-// Entwurf; gespeichert wird erst über onSave (in den Browser-Speicher).
+// Formular für das Profil: Interessen und Ort/Zeit, darunter weitere Abschnitte (children).
+// Arbeitet auf einem Entwurf; gespeichert wird erst über onSave (in den Browser-Speicher).
 
 const CATEGORY_STATE = {
   in: { className: 'category-chip is-in', mark: '✓', label: 'interessiert mich' },
@@ -65,7 +65,8 @@ function KeywordInput({ keywords, suggestions, onChange }) {
   );
 }
 
-export default function ProfileEditor({ draft, onChange, categories, tags, formats, onSave, onCancel, onDelete, saving }) {
+export default function ProfileEditor({ draft, onChange, categories, tags, formats, onSave, onCancel, onDelete, saving, canSave, children }) {
+  const saveable = canSave ?? isActive(draft);
   const set = (key, value) => onChange({ ...draft, [key]: value });
   const stateOf = (c) => (draft.categories.includes(c) ? 'in' : draft.excludedCategories.includes(c) ? 'out' : 'none');
 
@@ -159,8 +160,10 @@ export default function ProfileEditor({ draft, onChange, categories, tags, forma
         </div>
       </fieldset>
 
+      {children}
+
       <div className="profile-actions">
-        <button type="submit" disabled={!isActive(draft) || saving}>
+        <button type="submit" disabled={!saveable || saving}>
           Profil speichern
         </button>
         {onCancel && (
@@ -174,8 +177,10 @@ export default function ProfileEditor({ draft, onChange, categories, tags, forma
           </button>
         )}
       </div>
-      {!isActive(draft) && (
-        <p className="hint">Wähle mindestens eine Kategorie, ein Schlagwort oder eine Hauptstadt.</p>
+      {!saveable && (
+        <p className="hint">
+          {canSave === undefined ? 'Wähle mindestens eine Kategorie, ein Schlagwort oder eine Hauptstadt.' : 'Füll mindestens einen Abschnitt aus.'}
+        </p>
       )}
     </form>
   );

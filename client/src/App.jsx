@@ -14,6 +14,7 @@ import Impressum from './pages/Impressum';
 import Nutzungsregeln from './pages/Nutzungsregeln';
 import Anmelden from './pages/Anmelden';
 import Konto from './pages/Konto';
+import Profil from './pages/Profil';
 import { AuthProvider, useAuth } from './lib/auth';
 import Materialien from './pages/Materialien';
 import MaterialDetail from './pages/MaterialDetail';
@@ -104,6 +105,7 @@ export default function App() {
           <Route path="/nutzungsregeln" element={<Nutzungsregeln />} />
           <Route path="/anmelden" element={<Anmelden />} />
           <Route path="/konto" element={<Konto />} />
+          <Route path="/profil" element={<Profil />} />
           <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </main>
