@@ -1,6 +1,7 @@
 import { useRef, useState } from 'react';
 import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api';
+import ProfileTabs from '../components/ProfileTabs';
 import { useAuth } from '../lib/auth';
 import { clearProfile, loadProfile, saveProfile } from '../lib/matching/profile';
 import { parseSaved, serializeSaved } from '../lib/saved';
@@ -122,6 +123,7 @@ export default function Konto() {
 
   return (
     <div className="konto-page">
+      <ProfileTabs />
       <h1>Mein Konto</h1>
       <section className="konto-box">
         <p>

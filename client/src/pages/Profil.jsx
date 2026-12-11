@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import PersonalSections from '../components/PersonalSections';
 import ProfileEditor from '../components/ProfileEditor';
+import ProfileTabs from '../components/ProfileTabs';
 import { useAuth } from '../lib/auth';
 import { TYPES } from '../lib/check/types';
 import { clearProfile, emptyProfile, hasContent, isActive, loadProfile, saveProfile } from '../lib/matching/profile';
@@ -61,6 +62,7 @@ export default function Profil() {
 
   return (
     <div className="profil-page">
+      <ProfileTabs />
       <div className="page-intro">
         <h1>Dein Profil</h1>
         <p className="hint">
