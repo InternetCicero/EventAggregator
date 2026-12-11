@@ -1,0 +1,17 @@
+JANE DOE
+jane.doe@example.com | +44 20 7946 0000 | London, UK
+
+EDUCATION
+Sep 2022 - Present   MSc Finance, London Business School
+2019 - 2022          Bachelor of Science in Economics, University of Mannheim
+
+WORK EXPERIENCE
+Investment Banking Summer Analyst at Example Capital Ltd    Jun 2024 - Aug 2024
+- Built DCF and LBO models; supported M&A due diligence
+Working Student, Fintech Startup Example Inc.               Jan 2023 - Dec 2023
+
+SKILLS
+Advanced: Excel, VBA, Python | Basic: Bloomberg, Capital IQ
+
+LANGUAGES
+English (native), German (fluent), French (B1)

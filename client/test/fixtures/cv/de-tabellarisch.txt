@@ -1,0 +1,33 @@
+Max Mustermann
+Musterstraße 12, 01067 Dresden
+Tel.: +49 151 23456789 · max.mustermann@example.org
+Geburtsdatum: 01.02.2001
+linkedin.com/in/max-mustermann-123
+
+Ausbildung
+10/2024 – heute    M.Sc. Wirtschaftsinformatik, Technische Universität Dresden
+                   Schwerpunkt: Data Science
+10/2020 – 09/2024  B.Sc. Betriebswirtschaftslehre, Universität Leipzig
+                   Abschlussnote 1,7
+2012 – 2020        Abitur, Musterschule Gymnasium Dresden
+
+Praxiserfahrung
+03/2025 – 08/2025  Praktikant Strategy & Operations, Beispiel Consulting GmbH, München
+                   • Marktanalyse für einen Kunden aus der Automobilindustrie
+                   • Financial Modeling in Excel, Präsentationen in PowerPoint
+seit 11/2024       Werkstudent Data Analytics
+                   Muster Bank AG, Frankfurt am Main
+                   • Dashboards mit Power BI und SQL
+
+Ehrenamt
+2021 – 2023        Vorstand Finanzen, Studentische Unternehmensberatung Leipzig e.V.
+
+Kenntnisse
+IT: Python (sehr gut), SQL (gut), R (Grundkenntnisse), Excel, Tableau
+Methoden: Scrum, Design Thinking
+
+Sprachen
+Deutsch (Muttersprache), Englisch (C1), Spanisch – Grundkenntnisse
+
+Interessen
+Start-ups, Venture Capital, Klettern
