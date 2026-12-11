@@ -1,6 +1,9 @@
 // Vorschlag des Checks in ein bestehendes Profil übernehmen (Spec 2026-12-07-arbeitsstil-check, AC-4, AC-5).
 import { emptyProfile, isActive } from '../matching/profile.js';
 
+// Persönliche Angaben aus Profil v2; der Check betrifft nur die Interessen und lässt sie immer stehen
+const PERSONAL_FIELDS = ['study', 'experience', 'skills', 'languages', 'goals', 'cvImport'];
+
 const union = (a, b) => [...new Set([...a, ...b])];
 
 // picked: Teile des Vorschlags, die die Person übernehmen will; fehlende Felder gelten als abgewählt
@@ -15,10 +18,11 @@ export function applyPicks(proposal, picks) {
   };
 }
 
-// mode "merge": ergänzt, ohne Schlagwörter und gesetzte Städte zu überschreiben; "replace": ersetzt vollständig
+// mode "merge": ergänzt, ohne Schlagwörter und gesetzte Städte zu überschreiben; "replace": ersetzt die Interessen vollständig
 export function mergeProfile(existing, adopted, { mode = 'merge', style = null } = {}) {
   const base = mode === 'replace' || !isActive(existing) ? emptyProfile() : { ...existing, cities: { ...existing.cities } };
   const out = { ...base };
+  for (const f of PERSONAL_FIELDS) if (existing && existing[f] !== undefined) out[f] = existing[f];
   out.categories = union(base.categories, adopted.categories);
   out.excludedCategories = base.excludedCategories.filter((c) => !out.categories.includes(c));
   out.keywords = union(base.keywords, adopted.keywords);

@@ -45,7 +45,7 @@ test('AC-5: speichern und nach dem Neuladen wiederherstellen', () => {
   const saved = saveProfile(storage, { ...emptyProfile(), categories: ['Consulting'], keywords: ['case'] }, { today: '2026-11-07' });
   assert.equal(saved.updatedAt, '2026-11-07');
   const stored = JSON.parse(storage.data[STORAGE_KEY]);
-  assert.equal(stored.version, 1);
+  assert.equal(stored.version, 2);
   const loaded = loadProfile(storage);
   assert.deepEqual(loaded.categories, ['Consulting']);
   assert.deepEqual(loaded.keywords, ['case']);

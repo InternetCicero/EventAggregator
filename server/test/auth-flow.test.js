@@ -71,7 +71,7 @@ test('AC-1/AC-3/AC-5: Registrieren mit Zugangscode, Einmalcode, Sitzung mit sich
 test('AC-14: keine E-Mail-Adresse und kein Code im Klartext in der Datenbank', async () => {
   const code = newCode('Klartext');
   const c = await registerAndLogin(base, 'versteckt.adresse@example.org', code.code);
-  await c.put('/me/data/profile', { data: { name: 'x' } });
+  await c.put('/me/data/profile', { data: { version: 1, name: 'x' } });
   const tables = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table' AND name NOT LIKE 'sqlite_%'").all();
   for (const { name } of tables) {
     const dump = JSON.stringify(db.prepare(`SELECT * FROM "${name}"`).all());
@@ -365,7 +365,7 @@ test('AC-7: Mandantentrennung, Größe, Struktur und Löschung', async () => {
   const bob = await registerAndLogin(base, 'bob@example.org', code.code);
   const saved = { version: 1, items: [{ id: 1, title: 'Alices Event' }] };
   assert.equal((await alice.put('/me/data/saved', { data: saved })).status, 200);
-  assert.equal((await alice.put('/me/data/profile', { data: { typ: 'Netzwerker' } })).status, 200);
+  assert.equal((await alice.put('/me/data/profile', { data: { version: 1, typ: 'Netzwerker' } })).status, 200);
   assert.deepEqual((await alice.get('/me/data/saved')).json.data, saved);
   assert.equal((await bob.get('/me/data/saved')).json.data, null);
   // Eine mitgeschickte Nummer ändert nichts: Bob schreibt immer nur in sein eigenes Konto
@@ -381,7 +381,7 @@ test('AC-7: Mandantentrennung, Größe, Struktur und Löschung', async () => {
   assert.equal(exp.consentAt > 0, true);
 
   // Größe und Struktur
-  assert.equal((await alice.put('/me/data/profile', { data: { text: 'x'.repeat(4000), more: Array.from({ length: 30 }, () => 'y'.repeat(4000)) } })).status, 400);
+  assert.equal((await alice.put('/me/data/profile', { data: { version: 1, text: 'x'.repeat(4000), more: Array.from({ length: 30 }, () => 'y'.repeat(4000)) } })).status, 400);
   assert.equal((await alice.put('/me/data/saved', { data: { items: Array.from({ length: 201 }, (_, i) => ({ id: i })) } })).status, 400);
   assert.equal((await alice.put('/me/data/saved', { data: { nope: 1 } })).status, 400);
   assert.equal((await alice.put('/me/data/profile', { data: [1, 2] })).status, 400);
@@ -450,7 +450,7 @@ test('AC-15: Protokoll und Konsole enthalten keine Codes, Kennungen oder Klartex
   let c;
   try {
     c = await registerAndLogin(base, email, code.code);
-    await c.put('/me/data/profile', { data: { a: 1 } });
+    await c.put('/me/data/profile', { data: { version: 1, a: 1 } });
     await new Client(base).post('/auth/login/verify', { code: '87654321' });
     await c.delete('/auth/me');
     await mailer.idle();

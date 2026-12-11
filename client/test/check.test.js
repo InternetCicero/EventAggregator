@@ -186,3 +186,16 @@ test('Kennungen in typeIds.js stimmen mit den Typen überein', async () => {
   const { TYPE_IDS: ids } = await import('../src/lib/check/typeIds.js');
   assert.deepEqual([...ids].sort(), TYPES.map((t) => t.id).sort());
 });
+
+test('Profil v2: Check übernimmt Interessen und lässt persönliche Angaben stehen (Spec profil-v2, Abschnitt 5)', () => {
+  const personal = { skills: [{ name: 'SQL', level: 2 }], study: [{ subject: 'BWL' }], goals: [{ kind: 'Berufseinstieg' }] };
+  const existing = { ...emptyProfile(), ...personal };
+  const adopted = { categories: ['Consulting'], keywords: [], format: null, city: '', horizonDays: null };
+  for (const mode of ['merge', 'replace']) {
+    const m = mergeProfile(existing, adopted, { mode });
+    assert.deepEqual(m.skills, personal.skills, mode);
+    assert.deepEqual(m.study, personal.study, mode);
+    assert.deepEqual(m.goals, personal.goals, mode);
+    assert.deepEqual(m.categories, ['Consulting'], mode);
+  }
+});
