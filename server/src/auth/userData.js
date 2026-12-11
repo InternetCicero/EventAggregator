@@ -57,16 +57,18 @@ function encryptLegacyRows() {
       try {
         data = JSON.parse(r.json);
       } catch {
-        unreadable += 1; // bleibt liegen; nur dieses Konto bekommt beim Laden einen Fehler, der Server startet trotzdem
+        // Nicht lesbar und damit wertlos; löschen statt im Klartext liegen lassen. Der Server startet trotzdem.
+        remove(r.user_id, r.kind);
+        unreadable += 1;
         continue;
       }
       update.run(seal(r.user_id, r.kind, data), r.user_id, r.kind, r.json);
       migrated += 1;
     }
   })();
-  if (unreadable) console.warn(`[sicherheit] ${unreadable} Kontodaten-Zeilen nicht lesbar, nicht umgestellt`);
+  if (unreadable) console.warn(`[sicherheit] ${unreadable} nicht lesbare Kontodaten-Zeilen gelöscht`);
   // Alte Klartext-Seiten können sonst in freien Seiten der Datei liegen bleiben
-  if (migrated) {
+  if (migrated || unreadable) {
     db.exec('VACUUM');
     db.pragma('wal_checkpoint(TRUNCATE)');
   }

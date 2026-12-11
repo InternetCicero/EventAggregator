@@ -79,18 +79,27 @@ test('Profil: Version und Listengrenzen werden geprüft', async () => {
   assert.equal((await new Client(base).put('/me/data/profile', { data: { version: 2 } })).status, 401);
 });
 
-test('Kaputte Altzeile: Start bricht nicht ab, Laden gibt 500 ohne Details, Export bleibt möglich', async () => {
+test('Kaputte Altzeile: Start bricht nicht ab, Zeile wird gelöscht statt im Klartext zu bleiben', async () => {
   const c = await login('krypto.f@example.org');
   const id = idOf('krypto.f@example.org');
   await c.put('/me/data/saved', { data: { version: 1, items: [{ id: 7 }] } });
   db.prepare("INSERT OR REPLACE INTO user_data (user_id, kind, json, updated_at) VALUES (?, 'profile', '{kaputt', 9)").run(id);
   assert.doesNotThrow(() => store.encryptLegacyRows());
+  assert.equal(db.prepare("SELECT COUNT(*) AS n FROM user_data WHERE json LIKE '%kaputt%'").get().n, 0);
+  assert.equal((await c.get('/me/data/profile')).json.data, null);
+  assert.deepEqual((await c.get('/me/data/saved')).json.data, { version: 1, items: [{ id: 7 }] });
+});
+
+test('Nicht entschlüsselbare Zeile: Laden gibt 500 ohne Details, Export der übrigen Daten bleibt möglich', async () => {
+  const c = await login('krypto.g@example.org');
+  const id = idOf('krypto.g@example.org');
+  await c.put('/me/data/saved', { data: { version: 1, items: [{ id: 8 }] } });
+  db.prepare("INSERT OR REPLACE INTO user_data (user_id, kind, json, updated_at) VALUES (?, 'profile', ?, 9)").run(id, `${store.PREFIX}AAAAkaputt`);
   const r = await c.get('/me/data/profile');
   assert.equal(r.status, 500);
-  assert.doesNotMatch(r.text, /kaputt|verschlüsselt|at |node_modules/);
+  assert.doesNotMatch(r.text, /kaputt|verschlüsselt|Ungültig|at |node_modules/);
   const exp = await c.get('/auth/me/export');
   assert.equal(exp.status, 200);
   assert.equal(exp.json.data.profile.error, 'nicht lesbar');
-  assert.deepEqual(exp.json.data.saved.data, { version: 1, items: [{ id: 7 }] });
-  db.prepare("DELETE FROM user_data WHERE user_id = ? AND kind = 'profile'").run(id);
+  assert.deepEqual(exp.json.data.saved.data, { version: 1, items: [{ id: 8 }] });
 });
