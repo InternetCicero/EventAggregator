@@ -152,8 +152,11 @@ test('Profil löschen entfernt auch den Typ; der Check steht wieder zur Wahl (AC
   await page.getByRole('button', { name: 'Ins Profil übernehmen' }).click();
   await expect(page.getByText('Dein Typ: Techie')).toBeVisible();
   page.on('dialog', (d) => d.accept());
-  await page.getByRole('button', { name: 'Profil bearbeiten' }).click();
+  await page.getByRole('link', { name: 'Profil bearbeiten' }).click();
+  await expect(page).toHaveURL(/\/profil$/);
   await page.getByRole('button', { name: /Profil löschen/ }).click();
+  await expect(page.locator('.profile-status')).toContainText('Profil gelöscht');
+  await page.goto('/fuer-dich');
   await expect(page.getByText('Dein Typ:')).toHaveCount(0);
   await expect(page.getByRole('link', { name: 'Check starten' })).toBeVisible();
   expect(await page.evaluate(() => localStorage.getItem('studenthub.profile'))).toBeNull();

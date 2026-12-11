@@ -204,6 +204,14 @@ export function isActive(profile) {
   return Boolean(profile && (profile.categories.length || profile.keywords.length || profile.cities.primary));
 }
 
+// Hat das Profil überhaupt Inhalt? (Interessen oder persönliche Angaben aus Profil v2)
+export function hasContent(profile) {
+  return Boolean(
+    profile &&
+      (isActive(profile) || ['study', 'experience', 'skills', 'languages', 'goals'].some((f) => profile[f]?.length)),
+  );
+}
+
 // AC-5, AC-6: fehlender, kaputter oder unzugänglicher Speicher -> leeres Profil
 export function loadProfile(storage, options) {
   try {

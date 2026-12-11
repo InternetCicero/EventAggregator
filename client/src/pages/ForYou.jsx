@@ -2,13 +2,12 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import EventCard from '../components/EventCard';
-import ProfileEditor from '../components/ProfileEditor';
 import SectionTabs from '../components/SectionTabs';
 import { EVENT_TABS } from '../lib/sections';
 import { TYPES } from '../lib/check/types';
 import { rankEvents } from '../lib/matching';
 import { todayIso } from '../lib/matching/dates';
-import { clearProfile, emptyProfile, isActive, loadProfile, saveProfile } from '../lib/matching/profile';
+import { isActive, loadProfile } from '../lib/matching/profile';
 
 // Schon der Zugriff auf window.localStorage kann werfen (z. B. gesperrte Website-Daten)
 function browserStorage() {
@@ -19,7 +18,7 @@ function browserStorage() {
   }
 }
 
-function ProfileSummary({ profile, onEdit }) {
+function ProfileSummary({ profile }) {
   const style = profile.style ? TYPES.find((t) => t.id === profile.style.type) : null;
   const parts = [
     profile.categories.join(', '),
@@ -38,9 +37,9 @@ function ProfileSummary({ profile, onEdit }) {
           <Link to="/fuer-dich/check">Check wiederholen</Link>
         </p>
       )}
-      <button type="button" className="btn-ghost" onClick={onEdit}>
+      <Link className="link-btn" to="/profil">
         Profil bearbeiten
-      </button>
+      </Link>
     </div>
   );
 }
@@ -62,22 +61,14 @@ function ResultGroup({ title, results }) {
 }
 
 export default function ForYou() {
-  const [categories, setCategories] = useState([]);
-  const [formats, setFormats] = useState([]);
-  const [tags, setTags] = useState([]);
   const [events, setEvents] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
 
-  const [saved, setSaved] = useState(() => loadProfile(browserStorage()));
-  const [draft, setDraft] = useState(saved);
-  const [editing, setEditing] = useState(false);
-  const [storageError, setStorageError] = useState(false);
+  // Bearbeitet wird auf /profil; hier wird nur gelesen
+  const [saved] = useState(() => loadProfile(browserStorage()));
 
   useEffect(() => {
-    api.getCategories().then(setCategories).catch(() => {});
-    api.getFormats().then(setFormats).catch(() => {});
-    api.getTags().then(setTags).catch(() => {});
     // Dieselbe Anfrage wie "Alle Events": ohne Profilangaben (Spec AC-10)
     api
       .getEvents({})
@@ -89,31 +80,6 @@ export default function ForYou() {
   const active = isActive(saved);
   const result = useMemo(() => rankEvents(events, saved, { today: todayIso() }), [events, saved]);
 
-  function handleSave() {
-    const stored = saveProfile(browserStorage(), draft, { categories });
-    if (stored) {
-      setSaved(stored);
-      setDraft(stored);
-      setStorageError(false);
-    } else {
-      // Speicher gesperrt (z. B. privater Modus): für diese Sitzung trotzdem nutzen
-      setSaved({ ...draft });
-      setStorageError(true);
-    }
-    setEditing(false);
-  }
-
-  function handleDelete() {
-    if (!confirm('Profil wirklich löschen? Es wird nur auf diesem Gerät gespeichert und lässt sich nicht wiederherstellen.')) {
-      return;
-    }
-    clearProfile(browserStorage());
-    setSaved(emptyProfile());
-    setDraft(emptyProfile());
-    setEditing(false);
-  }
-
-  const showEditor = !active || editing;
   const hasResults = result.top.length + result.maybe.length > 0;
 
   return (
@@ -127,12 +93,6 @@ export default function ForYou() {
         </p>
       </div>
 
-      {storageError && (
-        <p className="hint">
-          Dein Browser erlaubt kein Speichern. Das Profil gilt deshalb nur, bis du die Seite schließt.
-        </p>
-      )}
-
       {!active && (
         <div className="check-cta">
           <div>
@@ -145,35 +105,21 @@ export default function ForYou() {
         </div>
       )}
 
-      {showEditor ? (
-        <ProfileEditor
-          draft={draft}
-          onChange={setDraft}
-          categories={categories}
-          tags={tags}
-          formats={formats}
-          onSave={handleSave}
-          onCancel={
-            active
-              ? () => {
-                  setDraft(saved);
-                  setEditing(false);
-                }
-              : null
-          }
-          onDelete={saved.updatedAt || active ? handleDelete : null}
-        />
+      {active ? (
+        <ProfileSummary profile={saved} />
       ) : (
-        <ProfileSummary
-          profile={saved}
-          onEdit={() => {
-            setDraft(saved);
-            setEditing(true);
-          }}
-        />
+        <div className="check-cta">
+          <div>
+            <h2>Profil anlegen</h2>
+            <p className="hint">Interessen, Ort und Zeitraum genügen für erste Empfehlungen. Studium, Erfahrung und Ziele kannst du ergänzen.</p>
+          </div>
+          <Link className="btn" to="/profil">
+            Profil anlegen
+          </Link>
+        </div>
       )}
 
-      {active && !editing && (
+      {active && (
         <>
           {loading && <p className="hint">Lade Events…</p>}
           {error && <p className="error">Fehler: {error}</p>}

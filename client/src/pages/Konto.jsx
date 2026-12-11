@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../lib/auth';
 import { clearProfile, loadProfile, saveProfile } from '../lib/matching/profile';
@@ -135,7 +135,7 @@ export default function Konto() {
         <h2>Merkliste und Profil im Konto</h2>
         <p className="hint">
           Ihre Merkliste und Ihr Profil bleiben auf diesem Gerät, bis Sie sie hier speichern. Gespeichert wird nur auf
-          Ihren Klick.
+          Ihren Klick, verschlüsselt. <Link to="/profil">Profil bearbeiten</Link>
         </p>
         <p>Auf diesem Gerät: {localSaved.length} gemerkte Events.</p>
         <div className="konto-actions">

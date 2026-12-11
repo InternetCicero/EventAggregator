@@ -2208,3 +2208,85 @@ button.map-toggle {
   letter-spacing: 0.05em;
   user-select: all;
 }
+
+/* Profil v2 (Spec 2026-12-11-profil-v2) */
+.link-btn {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  color: var(--heading);
+  font-weight: 600;
+  font-size: 0.9rem;
+  text-decoration: none;
+}
+
+.link-btn:hover {
+  background: var(--navy-tint);
+}
+
+.profile-style {
+  margin-bottom: 18px;
+}
+
+.profile-style h2 {
+  font-size: 1.05rem;
+  margin: 0 0 4px;
+}
+
+.profile-style p {
+  margin: 0;
+}
+
+.profile-section {
+  border-top: 1px solid var(--border);
+  padding-top: 16px;
+}
+
+.profile-entry {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 10px;
+  padding: 12px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--bg);
+  min-width: 0;
+}
+
+.profile-entry-fields {
+  flex: 1 1 320px;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+  align-items: end;
+  min-width: 0;
+}
+
+.profile-entry-fields .checkbox-label {
+  min-height: 40px;
+}
+
+.profile-editor select {
+  padding: 9px 10px;
+  border-radius: 4px;
+  border: 1px solid var(--border);
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: var(--text);
+  background: var(--surface);
+  min-width: 0;
+  width: 100%;
+}
+
+.profile-entry-fields input:not([type='checkbox']) {
+  width: 100%;
+}
+
+.profile-message {
+  color: var(--heading);
+  font-weight: 600;
+}
