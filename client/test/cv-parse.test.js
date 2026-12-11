@@ -130,3 +130,11 @@ test('Datumsformate: MM/JJJJ, MM.JJJJ, JJJJ-MM, Monatsnamen, seit, bis heute', (
     ['2024-05', null, true],
   ]);
 });
+
+test('Unsinn-Eingaben bleiben schnell (keine teuren Muster): Ziffern, Punkte, Aufzählungszeichen', () => {
+  for (const input of ['1'.repeat(30000), 'a.'.repeat(15000) + '@', '• '.repeat(15000), 'a:'.repeat(15000), '2020 - '.repeat(4000)]) {
+    const t0 = performance.now();
+    parseCv(input);
+    assert.ok(performance.now() - t0 < 500, input.slice(0, 10));
+  }
+});

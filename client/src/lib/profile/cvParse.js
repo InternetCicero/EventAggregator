@@ -7,6 +7,7 @@ import { LIMITS } from '../matching/profile.js';
 import { CONTEXT_ONLY, SKILLS } from './skills.js';
 
 export const MAX_CV_CHARS = 30000;
+const MAX_LINE = 400;
 
 // ---------- Vorbereitung ----------
 
@@ -29,6 +30,8 @@ function prepareLines(text) {
     .replace(/\r\n?/g, '\n')
     .replace(/ /g, ' ')
     .split('\n')
+    // Sehr lange Zeilen in Stücke teilen: hält die Muster unten schnell (kein Zeitfresser bei Unsinn-Eingaben)
+    .flatMap((l) => (l.length > MAX_LINE ? l.match(new RegExp(`.{1,${MAX_LINE}}`, 'g')) : [l]))
     .map((l) => l.replace(/\t/g, '   ').replace(/[ ]{2,}/g, (m) => (m.length >= 3 ? '   ' : ' ')).trim())
     .filter((l) => l && !isPii(l));
 }
