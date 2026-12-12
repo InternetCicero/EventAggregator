@@ -72,17 +72,24 @@ export async function readPdfText(file) {
       useSystemFonts: false,
       verbosity: 0,
     });
-    const doc = await withTimeout(task.promise, () => task.destroy());
-    if (doc.numPages > MAX_PDF_PAGES) throw new PdfError('too-many-pages');
-    let text = '';
-    for (let n = 1; n <= doc.numPages && text.length <= MAX_CV_CHARS; n++) {
-      const page = await withTimeout(doc.getPage(n), () => task.destroy());
-      const content = await withTimeout(page.getTextContent(), () => task.destroy());
-      text += `${itemsToText(content.items)}\n`;
-      page.cleanup?.();
-    }
-    if (!text.replace(/\s/g, '')) throw new PdfError('no-text');
-    return text.slice(0, MAX_CV_CHARS);
+    // Ein Zeitlimit für das ganze Auslesen, nicht je Schritt
+    const readAll = async () => {
+      const doc = await task.promise;
+      if (doc.numPages > MAX_PDF_PAGES) throw new PdfError('too-many-pages');
+      let text = '';
+      for (let n = 1; n <= doc.numPages && text.length <= MAX_CV_CHARS; n++) {
+        const page = await doc.getPage(n);
+        const content = await page.getTextContent();
+        text += `${itemsToText(content.items)}\n`;
+        page.cleanup?.();
+      }
+      if (!text.replace(/\s/g, '')) throw new PdfError('no-text');
+      return text.slice(0, MAX_CV_CHARS);
+    };
+    return await withTimeout(readAll(), () => {
+      task.destroy();
+      worker.terminate();
+    });
   } catch (err) {
     if (err instanceof PdfError) throw err;
     throw new PdfError('failed', String(err?.message ?? err));

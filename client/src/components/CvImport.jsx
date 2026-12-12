@@ -113,7 +113,7 @@ export default function CvImport({ draft, onChange, categories }) {
                 <input ref={fileRef} type="file" accept="application/pdf,.pdf" disabled={busy} onChange={(e) => evaluateFile(e.target.files?.[0])} />
               </label>
               <label className="filter-field">
-                <span className="filter-label">Oder Text einfügen (ohne Name und Kontaktdaten geht es auch)</span>
+                <span className="filter-label">Oder Text einfügen (Name und Kontaktdaten kannst du weglassen)</span>
                 <textarea value={text} maxLength={MAX_CV_CHARS} rows={6} onChange={(e) => setText(e.target.value)} />
               </label>
               <div className="profile-actions">
@@ -124,7 +124,7 @@ export default function CvImport({ draft, onChange, categories }) {
                   Schließen
                 </button>
               </div>
-              <p className="hint">Name, Adresse, Telefon, E-Mail und Geburtsdatum werden dabei übersprungen.</p>
+              <p className="hint">Übernommen werden nur Studium, Erfahrung, Fähigkeiten, Sprachen und Interessen. Zeilen mit E-Mail, Telefon, Adresse oder Geburtsdatum werden übersprungen.</p>
             </>
           )}
           {busy && <p className="hint" role="status">PDF wird gelesen …</p>}

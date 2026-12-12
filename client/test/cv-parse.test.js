@@ -138,3 +138,8 @@ test('Unsinn-Eingaben bleiben schnell (keine teuren Muster): Ziffern, Punkte, Au
     assert.ok(performance.now() - t0 < 500, input.slice(0, 10));
   }
 });
+
+test('Lange Zeile aus Zeilentrennern (U+2028) wirft nicht', () => {
+  assert.doesNotThrow(() => parseCv(' '.repeat(1000)));
+  assert.ok(isEmptyResult(parseCv(' '.repeat(1000))));
+});
