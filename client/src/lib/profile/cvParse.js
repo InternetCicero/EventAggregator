@@ -31,7 +31,7 @@ function prepareLines(text) {
     .replace(/ /g, ' ')
     .split('\n')
     // Sehr lange Zeilen in Stücke teilen: hält die Muster unten schnell (kein Zeitfresser bei Unsinn-Eingaben)
-    .flatMap((l) => (l.length > MAX_LINE ? l.match(new RegExp(`.{1,${MAX_LINE}}`, 'g')) : [l]))
+    .flatMap((l) => (l.length > MAX_LINE ? (l.match(new RegExp(`[\\s\\S]{1,${MAX_LINE}}`, 'g')) ?? [l]) : [l]))
     .map((l) => l.replace(/\t/g, '   ').replace(/[ ]{2,}/g, (m) => (m.length >= 3 ? '   ' : ' ')).trim())
     .filter((l) => l && !isPii(l));
 }

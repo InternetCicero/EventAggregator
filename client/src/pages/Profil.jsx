@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import CvImport from '../components/CvImport';
 import PersonalSections from '../components/PersonalSections';
 import ProfileEditor from '../components/ProfileEditor';
 import ProfileTabs from '../components/ProfileTabs';
@@ -92,6 +93,8 @@ export default function Profil() {
           </p>
         )}
       </section>
+
+      <CvImport draft={draft} onChange={change} categories={categories} />
 
       <ProfileEditor
         draft={draft}
