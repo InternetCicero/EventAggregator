@@ -2290,3 +2290,46 @@ button.map-toggle {
   color: var(--heading);
   font-weight: 600;
 }
+
+/* CV-Import auf /profil */
+.cv-import {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cv-panel,
+.cv-suggest {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.cv-import textarea {
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  padding: 8px 10px;
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  background: var(--surface, #fff);
+  color: inherit;
+}
+
+.cv-suggest-group {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 12px;
+  margin: 0;
+  min-width: 0;
+}
+
+.cv-suggest-group legend {
+  font-weight: 600;
+  padding: 0 4px;
+}
+
+.cv-suggest-group .checkbox-label {
+  overflow-wrap: anywhere;
+}

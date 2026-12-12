@@ -31,7 +31,7 @@ test('Die Seite trägt die Richtlinie und sie ist streng für Skripte', async ({
   expect(csp).not.toMatch(/script-src[^;]*unsafe-(inline|eval)/);
 });
 
-for (const path of ['/', '/fuer-dich', '/fuer-dich/check', '/merkliste', '/jobs', '/jobs/einreichen', '/einreichen', '/materialien', '/datenschutz', '/impressum']) {
+for (const path of ['/', '/profil', '/fuer-dich', '/fuer-dich/check', '/merkliste', '/jobs', '/jobs/einreichen', '/einreichen', '/materialien', '/datenschutz', '/impressum']) {
   test(`Keine Verstöße gegen die Richtlinie auf ${path}`, async ({ page }) => {
     const problems = watchPage(page);
     await page.goto(path);
@@ -76,4 +76,15 @@ test('Eine eingeschleuste Inline-Skriptausführung wird blockiert (die Richtlini
   });
   expect(ran).toBe(false);
   await expect.poll(() => violations.length).toBeGreaterThan(0);
+});
+
+// CV-Import (Spec 2026-12-11-profil-v2, 6.1): PDF-Leser und Worker laufen unter der strengen Richtlinie
+test('PDF einlesen verstößt nicht gegen die Richtlinie (Worker kommt von der eigenen Domain)', async ({ page }) => {
+  const problems = watchPage(page);
+  await page.goto('/profil');
+  await page.getByRole('button', { name: 'CV einlesen' }).click();
+  await page.getByLabel(/PDF auswählen/).setInputFiles(require('node:path').join(__dirname, '..', 'fixtures', 'cv-beispiel.pdf'));
+  await expect(page.locator('.cv-suggest').getByText('Python (sehr gut)')).toBeVisible({ timeout: 20000 });
+  expect(violations, violations.join('\n')).toEqual([]);
+  expectClean(problems);
 });
