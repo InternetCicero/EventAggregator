@@ -3,6 +3,7 @@
 export const WEIGHTS = {
   category: 40,
   keyword: 25,
+  profile: 20, // Fähigkeiten, Ziel-Bereiche, Studienfach (nur wenn das Profil sie enthält)
   location: 20,
   format: 10,
   time: 5,

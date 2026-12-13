@@ -178,3 +178,11 @@ test('Eigene KI: ungültige Antwort ergibt eine verständliche Meldung', async (
   await page.getByRole('button', { name: 'Antwort auswerten' }).click();
   await expect(page.locator('.cv-info')).toContainText('keine Angaben');
 });
+
+test('Beta-Hinweis: Einlesen läuft ohne KI und ist nicht optimal', async ({ page }) => {
+  await page.goto('/profil');
+  await expect(page.locator('.cv-import .beta-badge')).toHaveText('Beta');
+  await page.getByRole('button', { name: 'CV einlesen' }).click();
+  await expect(page.getByRole('note')).toContainText('ohne KI');
+  await expect(page.getByRole('note')).toContainText('nicht bei jedem Layout');
+});
