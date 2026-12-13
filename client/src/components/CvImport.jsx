@@ -127,21 +127,21 @@ export default function CvImport({ draft, onChange, categories }) {
           <button type="button" className="btn-ghost" aria-expanded="false" onClick={() => setOpen(true)}>
             CV einlesen
           </button>{' '}
-          <span className="hint">Spart Tipparbeit. Dein CV wird nur in deinem Browser gelesen und nicht gesendet oder gespeichert.</span>
+          <span className="hint">Dein CV bleibt in deinem Browser.</span>
         </p>
       ) : (
         <div className="cv-panel">
           <p className="hint cv-beta" role="note">
-            <strong>Beta:</strong> Das Einlesen läuft ohne KI, nur mit festen Regeln direkt in deinem Browser. Deshalb klappt es nicht bei jedem Layout und erkennt manches falsch. Prüfe die Vorschläge, bevor du sie übernimmst. Mit der eigenen KI (unten) wird es meist besser.
+            <strong>Beta:</strong> läuft ohne KI und klappt nicht bei jedem Layout. Prüfe die Vorschläge. Mit eigener KI (unten) wird es meist besser.
           </p>
           {!result && (
             <>
               <label className="filter-field">
-                <span className="filter-label">PDF auswählen (Text-PDF, bis 5 MB und 10 Seiten)</span>
+                <span className="filter-label">PDF auswählen (bis 5 MB, 10 Seiten)</span>
                 <input ref={fileRef} type="file" accept="application/pdf,.pdf" disabled={busy} onChange={(e) => evaluateFile(e.target.files?.[0])} />
               </label>
               <label className="filter-field">
-                <span className="filter-label">Oder Text einfügen (Name und Kontaktdaten kannst du weglassen)</span>
+                <span className="filter-label">Oder Text einfügen</span>
                 <textarea value={text} maxLength={MAX_CV_CHARS} rows={6} onChange={(e) => setText(e.target.value)} />
               </label>
               <div className="profile-actions">
@@ -154,9 +154,7 @@ export default function CvImport({ draft, onChange, categories }) {
               </div>
               <details className="cv-ai">
                 <summary>Mit deiner eigenen KI (z. B. ChatGPT oder Claude)</summary>
-                <p className="hint">
-                  1. Kopiere den Text unten. 2. Gib ihn in deine KI ein und hänge deinen CV an. 3. Füge die Antwort hier ein. Dein CV geht dabei an den Anbieter deiner KI. Das entscheidest du, wir sehen ihn nicht.
-                </p>
+                <p className="hint">Kopiere den Text, gib ihn mit deinem CV in deine KI ein und füge die Antwort hier ein. Dein CV geht dabei an den Anbieter deiner KI.</p>
                 <textarea ref={promptRef} readOnly rows={5} value={buildPrompt(categories)} aria-label="Prompt für deine KI" />
                 <div className="profile-actions">
                   <button type="button" className="btn-ghost" onClick={copyPrompt}>
@@ -173,7 +171,6 @@ export default function CvImport({ draft, onChange, categories }) {
                   </button>
                 </div>
               </details>
-              <p className="hint">Übernommen werden nur Studium, Erfahrung, Fähigkeiten, Sprachen und Interessen. Zeilen mit E-Mail, Telefon, Adresse oder Geburtsdatum werden übersprungen.</p>
             </>
           )}
           {busy && <p className="hint" role="status">PDF wird gelesen …</p>}

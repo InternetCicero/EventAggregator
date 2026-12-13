@@ -7,6 +7,8 @@ import {
   LIMITS,
   SKILL_LEVELS,
 } from '../lib/matching/profile';
+import { summarizeList } from '../lib/profile/summary';
+import ProfileCard from './ProfileCard';
 
 // Abschnitte von Profil v2 (Spec 2026-12-11-profil-v2, Abschnitt 5 und 8): Studium, Erfahrung,
 // Fähigkeiten, Sprachen, Ziele. Ein leerer Abschnitt zeigt nur Überschrift und "hinzufügen".
@@ -81,16 +83,32 @@ function Current({ checked, onChange, label }) {
   );
 }
 
-// Eine Liste mit Einträgen, "hinzufügen" und "entfernen"
-function ListSection({ field, legend, hint, addLabel, draft, onChange, renderItem, itemLabel }) {
+// Eine Liste mit Einträgen, "hinzufügen" und "entfernen" in einer einklappbaren Karte.
+// Solange die Liste leer ist, steht "hinzufügen" in der Kopfzeile; danach unter den Einträgen.
+function ListSection({ field, legend, hint, addLabel, draft, onChange, renderItem, itemLabel, open, setOpen }) {
   const items = draft[field];
   const max = LIMITS[field];
   const setItems = (next) => onChange({ ...draft, [field]: next });
   const update = (i, patch) => setItems(items.map((it, j) => (j === i ? { ...it, ...patch } : it)));
+  const add = () => {
+    setItems([...items, NEW_ITEM[field]()]);
+    setOpen(field, true);
+  };
+  const addButton = (
+    <button type="button" className="btn-ghost pcard-add" disabled={items.length >= max} onClick={add}>
+      + {addLabel}
+    </button>
+  );
 
   return (
-    <fieldset className="profile-group profile-section">
-      <legend>{legend}</legend>
+    <ProfileCard
+      id={`pc-${field}`}
+      title={legend}
+      summary={summarizeList(field, items)}
+      open={open[field] === true}
+      onToggle={() => setOpen(field, !open[field])}
+      action={items.length === 0 ? addButton : null}
+    >
       {hint && <p className="hint">{hint}</p>}
       {items.map((item, i) => (
         <div className="profile-entry" key={i}>
@@ -105,18 +123,18 @@ function ListSection({ field, legend, hint, addLabel, draft, onChange, renderIte
           </button>
         </div>
       ))}
-      <div>
-        <button type="button" className="btn-ghost" disabled={items.length >= max} onClick={() => setItems([...items, NEW_ITEM[field]()])}>
-          + {addLabel}
-        </button>
-        {items.length >= max && <span className="hint"> Höchstens {max}.</span>}
-      </div>
-    </fieldset>
+      {items.length > 0 && (
+        <div>
+          {addButton}
+          {items.length >= max && <span className="hint"> Höchstens {max}.</span>}
+        </div>
+      )}
+    </ProfileCard>
   );
 }
 
-export default function PersonalSections({ draft, onChange, categories }) {
-  const props = { draft, onChange };
+export default function PersonalSections({ draft, onChange, categories, open, setOpen }) {
+  const props = { draft, onChange, open, setOpen };
   return (
     <>
       <ListSection
@@ -141,7 +159,6 @@ export default function PersonalSections({ draft, onChange, categories }) {
         {...props}
         field="experience"
         legend="Erfahrung"
-        hint="Praktika, Werkstudentenjobs, Ehrenamt, Projekte."
         addLabel="Station hinzufügen"
         itemLabel={(it, i) => `Station ${it.organization || it.role || i + 1}`}
         renderItem={(it, set) => (
@@ -160,7 +177,6 @@ export default function PersonalSections({ draft, onChange, categories }) {
         {...props}
         field="skills"
         legend="Fähigkeiten"
-        hint="Software, Methoden, Fachgebiete."
         addLabel="Fähigkeit hinzufügen"
         itemLabel={(it, i) => `Fähigkeit ${it.name || i + 1}`}
         renderItem={(it, set) => (
@@ -195,7 +211,7 @@ export default function PersonalSections({ draft, onChange, categories }) {
         {...props}
         field="goals"
         legend="Ziele"
-        hint="Bis zu drei. Daran richten sich später Empfehlungen und Fortschritt aus."
+        hint="Bis zu drei."
         addLabel="Ziel hinzufügen"
         itemLabel={(it, i) => `Ziel ${it.kind || i + 1}`}
         renderItem={(it, set) => (

@@ -7,6 +7,7 @@ import ProfileEditor from '../components/ProfileEditor';
 import ProfileTabs from '../components/ProfileTabs';
 import { useAuth } from '../lib/auth';
 import { TYPES } from '../lib/check/types';
+import { completion } from '../lib/profile/summary';
 import { clearProfile, emptyProfile, hasContent, isActive, loadProfile, saveProfile } from '../lib/matching/profile';
 
 // Profil v2 (Spec 2026-12-11-profil-v2, Abschnitt 8): eine Seite für Interessen und persönliche Angaben.
@@ -27,6 +28,8 @@ export default function Profil() {
   const [saved, setSaved] = useState(() => loadProfile(browserStorage()));
   const [draft, setDraft] = useState(saved);
   const [message, setMessage] = useState(null); // { kind: 'ok' | 'warn', text }
+  const [open, setOpenMap] = useState(() => (hasContent(loadProfile(browserStorage())) ? {} : { interests: true })); // neues Profil: Interessen gleich offen
+  const setOpen = (id, value) => setOpenMap((o) => ({ ...o, [id]: value }));
 
   useEffect(() => {
     api.getCategories().then(setCategories).catch(() => {});
@@ -58,8 +61,12 @@ export default function Profil() {
     clearProfile(browserStorage());
     setSaved(emptyProfile());
     setDraft(emptyProfile());
+    setOpenMap({ interests: true }); // wie bei einem neuen Profil
     setMessage({ kind: 'ok', text: 'Profil gelöscht.' });
   }
+
+  const dirty = JSON.stringify(draft) !== JSON.stringify(saved);
+  const { done, total } = completion(draft, Boolean(style));
 
   return (
     <div className="profil-page">
@@ -67,32 +74,24 @@ export default function Profil() {
       <div className="page-intro">
         <h1>Dein Profil</h1>
         <p className="hint">
-          Wer du bist und wohin du willst. Daraus berechnen wir passende Events, später auch Jobs und Projekte. Das Profil
-          liegt auf diesem Gerät
+          Bleibt auf diesem Gerät
           {status === 'user' ? (
             <>
-              ; im <Link to="/konto">Konto</Link> kannst du es verschlüsselt speichern.
+              , im <Link to="/konto">Konto</Link> verschlüsselt speicherbar
             </>
-          ) : (
-            '.'
-          )}{' '}
-          <Link to="/datenschutz">Mehr dazu</Link>
+          ) : null}
+          . <Link to="/datenschutz">Mehr dazu</Link>
         </p>
       </div>
 
-      <section className="profile-style">
-        <h2>Arbeitsstil</h2>
-        {style ? (
-          <p>
-            <strong>{style.name}</strong> <span className="hint">{style.tagline}</span>{' '}
-            <Link to="/fuer-dich/check">Check wiederholen</Link>
-          </p>
-        ) : (
-          <p className="hint">
-            Noch kein Ergebnis. <Link to="/fuer-dich/check">Arbeitsstil-Check starten</Link> (9 Fragen, etwa 2 Minuten).
-          </p>
-        )}
-      </section>
+      <div className="profile-progress">
+        <div className="profile-progress-bar" role="progressbar" aria-label="Profil ausgefüllt" aria-valuemin={0} aria-valuemax={total} aria-valuenow={done}>
+          <span style={{ width: `${(done / total) * 100}%` }} />
+        </div>
+        <p className="hint">
+          {done} von {total} Bereichen ausgefüllt
+        </p>
+      </div>
 
       <CvImport draft={draft} onChange={change} categories={categories} />
 
@@ -105,16 +104,29 @@ export default function Profil() {
         onSave={handleSave}
         onDelete={saved.updatedAt || hasContent(saved) ? handleDelete : null}
         canSave={hasContent(draft)}
+        open={open}
+        setOpen={setOpen}
+        dirty={dirty}
+        status={
+          message && {
+            ...message,
+            extra: message.kind === 'ok' && isActive(saved) ? <Link to="/fuer-dich">Zu deinen Empfehlungen</Link> : null,
+          }
+        }
       >
-        <PersonalSections draft={draft} onChange={change} categories={categories} />
+        <PersonalSections draft={draft} onChange={change} categories={categories} open={open} setOpen={setOpen} />
+        <section className="pcard pcard-static profile-style">
+          <div className="pcard-head">
+            <h2>
+              <span className="pcard-title">Arbeitsstil</span>
+              {style ? <span className="pcard-summary">{style.name}</span> : null}
+            </h2>
+            <Link className="pcard-add" to="/fuer-dich/check">
+              {style ? 'Check wiederholen' : 'Check starten (2 Min.)'}
+            </Link>
+          </div>
+        </section>
       </ProfileEditor>
-
-      {message && (
-        <p className={`profile-status ${message.kind === 'ok' ? 'profile-message' : 'hint'}`} role="status">
-          {message.text}{' '}
-          {message.kind === 'ok' && isActive(saved) && <Link to="/fuer-dich">Zu deinen Empfehlungen</Link>}
-        </p>
-      )}
     </div>
   );
 }
