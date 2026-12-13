@@ -33,7 +33,7 @@ function buildLines(parts, bodyHeight) {
       lastEnd = p.x + p.w;
     }
     text = text.trimEnd();
-    const height = Math.max(...line.parts.map((p) => p.h));
+    const height = line.parts.reduce((m, p) => Math.max(m, p.h), 0);
     const words = text.trim().split(/\s+/).length;
     const big = bodyHeight > 0 && height >= bodyHeight * 1.18 && words <= 5 && text.length <= 40;
     return big ? HEADING_HINT + text : text;
@@ -44,8 +44,12 @@ function buildLines(parts, bodyHeight) {
 // (Zeitraum | Beschreibung) bleibt dagegen Zeile für Zeile zusammen.
 function findGutter(parts) {
   if (parts.length < 8) return null;
-  const left = Math.min(...parts.map((p) => p.x));
-  const right = Math.max(...parts.map((p) => p.x + p.w));
+  let left = Infinity;
+  let right = -Infinity;
+  for (const p of parts) {
+    left = Math.min(left, p.x);
+    right = Math.max(right, p.x + p.w);
+  }
   const span = right - left;
   if (span <= 0) return null;
   const narrow = parts.filter((p) => p.w < span * 0.5).sort((a, b) => a.x - b.x);

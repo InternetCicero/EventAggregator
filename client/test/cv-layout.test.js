@@ -71,3 +71,24 @@ test('Eine einzelne große Rollenzeile wird nicht zur Überschrift', () => {
   const r = parseCv('\u0001Werkstudent Projektmanagement\nBerufserfahrung\n06/2024 - 09/2024\nPraktikant, Beispiel GmbH');
   assert.equal(r.experience.length, 1);
 });
+
+test('Sehr viele oder ungültige Textstücke: kein Absturz, kurze Laufzeit', () => {
+  const many = Array.from({ length: 300000 }, (_, i) => ({ str: 'ab', transform: [1, 0, 0, 1, (i * 7) % 500, (i % 2000) * 3], width: 10, height: 10 }));
+  const t0 = Date.now();
+  assert.equal(typeof itemsToText(many), 'string');
+  assert.ok(Date.now() - t0 < 3000);
+  assert.equal(itemsToText([{ str: 'a', transform: [1, 0, 0, 1, NaN, Infinity] }, { str: 'b', transform: [1, 0, 0, 1, 1e308, -1e308], width: 1e308 }, null]), 'b');
+});
+
+test('Sicherheitsprüfung: Nummer mit +Vorwahl, "geb.", nacktes Datum und Prototype-Namen', () => {
+  const r = parseCv('Berufserfahrung\n2022 – heute\nPraktikant bei +49 151 2345678\nPraktikant\ngeb. 12.03.1999\n12.03.1999\nConstructor 2022 - heute');
+  assert.doesNotMatch(JSON.stringify(r), /2345678|12\.03|1999|function/);
+  assert.equal(parseCv('Berufserfahrung\n01.03.2024 - 30.06.2024\nPraktikant, Beispiel GmbH').experience.length, 1);
+});
+
+test('KI-Antwort: Einträge mit Kontaktdaten werden verworfen', async () => {
+  const { parseAiJson } = await import('../src/lib/profile/cvAi.js');
+  const r = parseAiJson(JSON.stringify({ experience: [{ organization: 'max@example.org', role: 'Praktikant' }, { organization: 'Beispiel GmbH', role: 'Analyst' }, { organization: 'Foo', role: 'x', keywords: ['+49 151 2345678'] }], skills: [{ name: 'Python' }] }));
+  assert.deepEqual(r.experience.map((e) => e.organization), ['Beispiel GmbH']);
+  assert.equal(r.skills.length, 1);
+});

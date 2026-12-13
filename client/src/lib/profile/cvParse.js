@@ -16,7 +16,8 @@ const HINT = '\u0001'; // Überschrift-Hinweis aus dem PDF (siehe pdfText.js)
 // Diese Angaben lassen die ganze Zeile wegfallen
 const PII_LINE_PATTERNS = [
   /\b(tel|telefon|phone|mobil|mobile|handy|fax)\b/i,
-  /\b(geburtsdatum|geboren|geb\.|date of birth|born|staatsangehörigkeit|nationalität|nationality|familienstand|marital)\b/i,
+  /\bgeb\.(?=\s|\d)|\bgeb\s+\d/i, // "geb. 12.03.1999"
+  /\b(geburtsdatum|geboren|date of birth|born|staatsangehörigkeit|nationalität|nationality|familienstand|marital)\b/i,
   /\b\d{5}\s+[A-ZÄÖÜ][a-zäöüß]+/, // PLZ und Ort
   /\b[\wäöüß-]+(straße|strasse|str\.|weg|allee|platz|gasse|ring|damm)\s*\d+/i, // Straße und Hausnummer
   /\b(lebenslauf|curriculum vitae|resume|résumé)\b/i,
@@ -25,18 +26,27 @@ const PII_LINE_PATTERNS = [
 // (z. B. "2022 - 2024 Praktikant, Beispiel GmbH, www.beispiel.de"); sonst fällt die Zeile ganz weg
 const PII_CUT_PATTERNS = [
   /[\w.+-]+@[\w-]+(\.[\w-]+)+/g, // E-Mail
+  /\+\d{1,3}[\s\d/()-]{6,}/g, // Nummer mit Ländervorwahl (+49 151 ...)
   /(\+\d{1,3}[\s/-]?)?(\(?0\d{2,5}\)?[\s/-]?)\d{3,}[\s/-]?\d{2,}/g, // Telefon
   /\b(https?:\/\/|www\.|linkedin\.com|xing\.com|github\.com)\S*/gi,
 ];
 
+const FULL_DATE = /\b\d{1,2}[./]\d{1,2}[./](19|20)\d{2}\b/; // vollständiges Datum: nur als Zeitraum sinnvoll, sonst z. B. Geburtstag
 const isPiiLine = (line) => PII_LINE_PATTERNS.some((re) => re.test(line));
 const hasPiiCut = (line) => PII_CUT_PATTERNS.some((re) => new RegExp(re.source, re.flags.replace('g', '')).test(line));
+
+// Enthält der Text etwas, das nicht ins Profil gehört (Kontaktdaten, Geburtsdatum, Adresse)? Gilt auch für die KI-Antwort.
+export const containsPii = (text) => {
+  const t = String(text ?? '');
+  return isPiiLine(t) || hasPiiCut(t) || (FULL_DATE.test(t) && !findRange(t));
+};
 
 // Gibt die bereinigte Zeile zurück oder null, wenn sie ganz wegfällt
 function cleanLine(line) {
   const hint = line.startsWith(HINT);
   const body = hint ? line.slice(1) : line;
   if (isPiiLine(body)) return null;
+  if (FULL_DATE.test(body) && !findRange(body)) return null;
   if (!hasPiiCut(body)) return line;
   if (!findRange(body)) return null;
   const cut = PII_CUT_PATTERNS.reduce((t, re) => t.replace(re, ' '), body).replace(/\s{2,}/g, ' ').replace(/[\s,|;–-]+$/g, '').trim();
@@ -137,7 +147,7 @@ const MONTHS = {
 };
 const MONTH_WORD = '(?:jan(?:uar|uary)?|feb(?:ruar|ruary)?|m(?:ä|ae)rz|mrz|mar(?:ch)?|apr(?:il)?|mai|may|jun[ie]?|jul[iy]?|aug(?:ust)?|sep(?:t(?:ember)?)?|okt(?:ober)?|oct(?:ober)?|nov(?:ember)?|dez(?:ember)?|dec(?:ember)?)\\.?';
 const YEAR = '(?:19[89]\\d|20\\d\\d)';
-const POINT = `(?:(?:0?[1-9]|1[0-2])[./]${YEAR}|${YEAR}-(?:0[1-9]|1[0-2])|${MONTH_WORD}\\s+${YEAR}|${YEAR})`;
+const POINT = `(?:(?:(?:0?[1-9]|[12]\\d|3[01])[./])?(?:0?[1-9]|1[0-2])[./]${YEAR}|${YEAR}-(?:0[1-9]|1[0-2])|${MONTH_WORD}\\s+${YEAR}|${YEAR})`;
 const OPEN_END = '(?:heute|jetzt|laufend|aktuell|dato|present|current|now|today|ongoing)';
 const RANGE_RE = new RegExp(
   `(?:(seit|since)\\s+(${POINT}))|(?:(?:von\\s+|from\\s+)?(${POINT})\\s*(?:-|–|—|bis|to|until)\\s*(${POINT}|${OPEN_END}))`,
@@ -145,14 +155,15 @@ const RANGE_RE = new RegExp(
 );
 
 function parsePoint(raw) {
-  const s = raw.trim().toLowerCase().replace(/\.$/, '');
+  const s = raw.trim().toLowerCase().replace(/\.$/, '').replace(/^\d{1,2}[./](?=\d{1,2}[./]\d{4}$)/, ''); // Tag bei 01.03.2024 fällt weg
   let m = s.match(/^(\d{1,2})[./](\d{4})$/);
   if (m) return { y: Number(m[2]), m: Number(m[1]) };
   m = s.match(/^(\d{4})-(\d{2})$/);
   if (m) return { y: Number(m[1]), m: Number(m[2]) };
   m = s.match(/^([a-zäöü]+)\.?\s+(\d{4})$/);
   if (m) {
-    const month = MONTHS[fold(m[1])] || MONTHS[fold(m[1]).slice(0, 3)];
+    const key = fold(m[1]);
+    const month = (Object.hasOwn(MONTHS, key) && MONTHS[key]) || (Object.hasOwn(MONTHS, key.slice(0, 3)) && MONTHS[key.slice(0, 3)]);
     return { y: Number(m[2]), m: month || null };
   }
   m = s.match(/^(\d{4})$/);
@@ -337,6 +348,8 @@ const levelOfText = (t) => SKILL_LEVEL_RULES.find(([, re]) => re.test(t))?.[0] ?
 const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 const termRe = (name) => new RegExp(`(?<![\\p{L}\\p{N}+#])${escapeRe(name)}(?![\\p{L}\\p{N}+#])`, 'iu');
 const CONTEXT_SET = new Set(CONTEXT_ONLY.map((s) => s.toLowerCase()));
+const TERM_RE = new Map(); // je Begriff einmal gebaut
+const termRegex = (name) => TERM_RE.get(name) ?? (TERM_RE.set(name, termRe(name)), TERM_RE.get(name));
 const ALL_TERMS = [...new Set([...SKILLS, ...CONTEXT_ONLY])].map((name) => ({ name, re: termRe(name), contextOnly: CONTEXT_SET.has(name.toLowerCase()) }));
 
 // Findet Begriffe der Liste; inSkillsSection erlaubt auch mehrdeutige Begriffe wie "R" oder "Go"
@@ -350,7 +363,7 @@ function makeSkillMatcher() {
     }
     // Längere Begriffe vor enthaltenen kürzeren ("Power BI" schluckt nicht "BI", "MS Office" vor "Office")
     return found
-      .filter((f) => !found.some((g) => g !== f && g.name.length > f.name.length && termRe(f.name).test(g.name)))
+      .filter((f) => !found.some((g) => g !== f && g.name.length > f.name.length && termRegex(f.name).test(g.name)))
       .sort((a, b) => a.index - b.index);
   };
 }

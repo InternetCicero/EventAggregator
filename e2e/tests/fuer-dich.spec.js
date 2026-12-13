@@ -119,6 +119,10 @@ test('AC-11: Datenschutzerklärung beschreibt das Profil', async ({ page }) => {
   await page.goto('/datenschutz');
   await expect(page.getByRole('heading', { name: /Persönliches Profil/ })).toBeVisible();
   await expect(page.locator('.legal-page')).toContainText('nie an unseren Server');
+  // Profil v2: CV-Import und der Weg über die eigene KI sind beschrieben
+  await expect(page.locator('.legal-page')).toContainText('CV einlesen (Beta)');
+  await expect(page.locator('.legal-page')).toContainText('nicht hochgeladen und nicht gespeichert');
+  await expect(page.locator('.legal-page')).toContainText('Anbieter dieses Dienstes');
 });
 
 test('Profil v2: Studium, Erfahrung, Fähigkeiten, Sprachen und Ziele anlegen, speichern, neu laden, entfernen', async ({ page }) => {
