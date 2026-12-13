@@ -98,7 +98,7 @@ function variantsOf(term) {
 export function matchTerm(haystack, term) {
   const { own, synonyms } = variantsOf(term);
   if (!own) return null;
-  const text = ` ${stemPhrase(haystack)} `;
+  const text = ` ${stemPhrase(String(haystack ?? '').slice(0, 4000))} `; // lange Beschreibungen werden gekappt
   if (text.includes(` ${own} `)) return 'exact';
   return synonyms.some((s) => text.includes(` ${s} `)) ? 'synonym' : null;
 }

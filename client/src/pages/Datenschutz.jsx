@@ -56,6 +56,21 @@ export default function Datenschutz() {
         oder indem Sie die Website-Daten in Ihrem Browser löschen.
       </p>
       <p>
+        <strong>CV einlesen (Beta):</strong> Auf „Profil“ können Sie einen Lebenslauf als PDF oder als eingefügten Text
+        einlesen lassen, um Ihr Profil schneller auszufüllen. Die Datei und der Text werden ausschließlich in Ihrem Browser
+        ausgewertet, nicht hochgeladen und nicht gespeichert; wir sehen weder die Datei noch den Text. Die Auswertung folgt
+        festen Regeln und kommt ohne künstliche Intelligenz aus, deshalb ist sie nicht immer genau. Übernommen werden nur
+        Studium, Erfahrung, Fähigkeiten, Sprachen und Interessen, und erst, wenn Sie die Vorschläge bestätigen und das Profil
+        speichern. Zeilen mit E-Mail-Adresse, Telefonnummer, Adresse oder Geburtsdatum werden übersprungen. Im Profil bleibt
+        nur, auf welchem Weg und an welchem Tag Sie importiert haben, nicht der Inhalt des Lebenslaufs.
+      </p>
+      <p>
+        Wenn Sie den Weg „Mit deiner eigenen KI“ wählen, kopieren Sie einen Text in einen KI-Dienst Ihrer Wahl und geben dort
+        Ihren Lebenslauf selbst ein. Er geht dann an den Anbieter dieses Dienstes. Das entscheiden und verantworten Sie; wir
+        sind daran nicht beteiligt und erhalten nichts davon. Die eingefügte Antwort wird nur in Ihrem Browser geprüft und
+        nicht aufbewahrt.
+      </p>
+      <p>
         Der „Arbeitsstil-Check“ stellt neun kurze Fragen zu Ihren Vorlieben bei Events. Ihre Antworten werden nur in dieser
         Seite im Arbeitsspeicher Ihres Browsers verarbeitet und weder gespeichert noch übertragen. In Ihrem Profil bleibt
         nur das Ergebnis (Ihr Typ, drei Achsenwerte und die von Ihnen übernommenen Vorschläge). Der Check trifft keine

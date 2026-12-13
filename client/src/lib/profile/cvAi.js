@@ -1,6 +1,7 @@
 // CV mit der eigenen KI auswerten (Spec 2026-12-11-profil-v2, 6.4): ein fester Prompt zum Kopieren und eine Prüfung der Antwort.
 // Wir rufen keine KI auf. Die Antwort wird nur als Text gelesen (JSON.parse), nie ausgeführt oder als HTML gezeigt.
 import { sanitizeProfile } from '../matching/profile.js';
+import { containsPii } from './cvParse.js';
 
 export const MAX_AI_CHARS = 60000;
 const MAX_TRIES = 20; // so viele Anfänge "{" werden höchstens probiert
@@ -78,7 +79,9 @@ export function parseAiJson(text, { categories } = {}) {
     { study: pick('study'), experience: pick('experience'), skills: pick('skills'), languages: pick('languages'), categories: pick('categories') },
     { categories },
   );
-  const result = { study: clean.study, experience: clean.experience, skills: clean.skills, languages: clean.languages, categories: clean.categories };
+  // Dieselbe Regel wie beim CV-Text: Einträge mit Kontaktdaten, Geburtsdatum oder Adresse in irgendeinem Textfeld fallen weg
+  const noPii = (list) => list.filter((item) => !Object.values(item).flat().some((v) => typeof v === 'string' && containsPii(v)));
+  const result = { study: noPii(clean.study), experience: noPii(clean.experience), skills: noPii(clean.skills), languages: noPii(clean.languages), categories: clean.categories };
   if (!Object.values(result).some((l) => l.length)) throw new AiJsonError('nothing-usable');
   return result;
 }

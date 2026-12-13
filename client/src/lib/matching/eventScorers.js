@@ -20,7 +20,7 @@ function keywordHit(event, keyword) {
     const m = matchTerm(text, keyword);
     return m ? { strength: m === 'exact' ? strength : strength * HIT.synonym, where } : null;
   };
-  const tagHits = (event.tags || []).map((t) => field(t, HIT.keywordStrong, 'als Tag')).filter(Boolean);
+  const tagHits = (Array.isArray(event.tags) ? event.tags : []).map((t) => field(t, HIT.keywordStrong, 'als Tag')).filter(Boolean);
   const hits = [...tagHits, field(event.title, HIT.keywordStrong, 'im Titel'), field(event.description, HIT.keywordWeak, 'in der Beschreibung')].filter(Boolean);
   return hits.sort((a, b) => b.strength - a.strength)[0] ?? null;
 }
