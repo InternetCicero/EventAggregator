@@ -12,6 +12,7 @@ export const WEIGHTS = {
 export const HIT = {
   keywordStrong: 1, // Treffer in Tag oder Titel
   keywordWeak: 0.6, // Treffer nur in der Beschreibung
+  synonym: 0.85, // Treffer über ein Synonym statt über das Wort selbst
   primaryCity: 1,
   secondaryCity: 0.7,
   online: 0.8,

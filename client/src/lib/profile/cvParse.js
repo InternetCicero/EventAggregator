@@ -11,29 +11,50 @@ const MAX_LINE = 400;
 
 // ---------- Vorbereitung ----------
 
-const PII_PATTERNS = [
-  /[\w.+-]+@[\w-]+(\.[\w-]+)+/, // E-Mail
-  /(\+\d{1,3}[\s/-]?)?(\(?0\d{2,5}\)?[\s/-]?)\d{3,}[\s/-]?\d{2,}/, // Telefon
+const HINT = '\u0001'; // Überschrift-Hinweis aus dem PDF (siehe pdfText.js)
+
+// Diese Angaben lassen die ganze Zeile wegfallen
+const PII_LINE_PATTERNS = [
   /\b(tel|telefon|phone|mobil|mobile|handy|fax)\b/i,
   /\b(geburtsdatum|geboren|geb\.|date of birth|born|staatsangehörigkeit|nationalität|nationality|familienstand|marital)\b/i,
   /\b\d{5}\s+[A-ZÄÖÜ][a-zäöüß]+/, // PLZ und Ort
   /\b[\wäöüß-]+(straße|strasse|str\.|weg|allee|platz|gasse|ring|damm)\s*\d+/i, // Straße und Hausnummer
-  /\b(https?:\/\/|www\.|linkedin\.com|xing\.com|github\.com)\S*/i,
   /\b(lebenslauf|curriculum vitae|resume|résumé)\b/i,
 ];
+// Diese Angaben werden nur herausgeschnitten, wenn die Zeile sonst ein Eintrag mit Zeitraum ist
+// (z. B. "2022 - 2024 Praktikant, Beispiel GmbH, www.beispiel.de"); sonst fällt die Zeile ganz weg
+const PII_CUT_PATTERNS = [
+  /[\w.+-]+@[\w-]+(\.[\w-]+)+/g, // E-Mail
+  /(\+\d{1,3}[\s/-]?)?(\(?0\d{2,5}\)?[\s/-]?)\d{3,}[\s/-]?\d{2,}/g, // Telefon
+  /\b(https?:\/\/|www\.|linkedin\.com|xing\.com|github\.com)\S*/gi,
+];
 
-const isPii = (line) => PII_PATTERNS.some((re) => re.test(line));
+const isPiiLine = (line) => PII_LINE_PATTERNS.some((re) => re.test(line));
+const hasPiiCut = (line) => PII_CUT_PATTERNS.some((re) => new RegExp(re.source, re.flags.replace('g', '')).test(line));
+
+// Gibt die bereinigte Zeile zurück oder null, wenn sie ganz wegfällt
+function cleanLine(line) {
+  const hint = line.startsWith(HINT);
+  const body = hint ? line.slice(1) : line;
+  if (isPiiLine(body)) return null;
+  if (!hasPiiCut(body)) return line;
+  if (!findRange(body)) return null;
+  const cut = PII_CUT_PATTERNS.reduce((t, re) => t.replace(re, ' '), body).replace(/\s{2,}/g, ' ').replace(/[\s,|;–-]+$/g, '').trim();
+  return cut && !hasPiiCut(cut) ? cut : null;
+}
 
 function prepareLines(text) {
   return String(text ?? '')
     .slice(0, MAX_CV_CHARS)
     .replace(/\r\n?/g, '\n')
-    .replace(/ /g, ' ')
+    .replace(/ /g, ' ')
     .split('\n')
     // Sehr lange Zeilen in Stücke teilen: hält die Muster unten schnell (kein Zeitfresser bei Unsinn-Eingaben)
     .flatMap((l) => (l.length > MAX_LINE ? (l.match(new RegExp(`[\\s\\S]{1,${MAX_LINE}}`, 'g')) ?? [l]) : [l]))
     .map((l) => l.replace(/\t/g, '   ').replace(/[ ]{2,}/g, (m) => (m.length >= 3 ? '   ' : ' ')).trim())
-    .filter((l) => l && !isPii(l));
+    .filter(Boolean)
+    .map(cleanLine)
+    .filter(Boolean);
 }
 
 // ---------- Abschnitte ----------
@@ -56,17 +77,49 @@ function sectionOf(label) {
   return hit ? hit[0] : null;
 }
 
+// Überschriften, die nicht genau in der Liste stehen ("Mein Weg", "Praktische Erfahrungen & Projekte"): Wortstämme.
+// Das gilt nur für kurze Zeilen, die als Überschrift auffallen (größer gesetzt oder nur Großbuchstaben).
+const HEADING_STEMS = [
+  ['experience', /\b(erfahr|werdegang|karriere|laufbahn|berufl|beruf|praxis|experience|career|employment)/],
+  ['education', /\b(ausbild|studi|bildung|akadem|education|hochschul)/],
+  ['volunteering', /\b(ehrenamt|engag|volunt)/],
+  ['projects', /\b(projekt|project)/],
+  ['skills', /\b(kenntnis|kompetenz|faehigkeit|skill|tool|software|methode)/],
+  ['languages', /\b(sprach|language)/],
+  ['interests', /\b(interess|hobb|freizeit)/],
+];
+const SKILL_NAMES = new Set([...SKILLS, ...CONTEXT_ONLY].map((n) => fold(n)));
+
+function isAllCaps(line) {
+  const letters = line.replace(/[^\p{L}]/gu, '');
+  return letters.length >= 4 && line.split(/\s+/).length <= 4 && letters === letters.toUpperCase() && !/\d/.test(line);
+}
+
+// Abschnitt, zu dem die Zeile als Überschrift gehört, oder null
+function headingOf(line) {
+  const hinted = line.startsWith(HINT);
+  const text = hinted ? line.slice(1) : line;
+  const label = text.replace(/[:|•·\-–]+\s*$/, '');
+  const exact = sectionOf(label);
+  if (exact) return exact;
+  if (!(hinted || isAllCaps(label)) || label.split(/\s+/).length > 5 || label.length > 40 || /[.!?]$/.test(label)) return null;
+  if (findRange(label) || SKILL_NAMES.has(fold(label))) return null;
+  const key = fold(label);
+  return HEADING_STEMS.find(([, re]) => re.test(key))?.[0] ?? null;
+}
+
 // Teilt die Zeilen in Abschnitte. Eine Zeile "Sprachen: Englisch C1" zählt zu "languages",
 // ohne den laufenden Abschnitt zu wechseln.
 function splitSections(lines) {
   const out = [];
   let current = 'none';
-  for (const line of lines) {
-    const heading = sectionOf(line.replace(/[:|•·\-–]+\s*$/, ''));
+  for (const raw of lines) {
+    const heading = headingOf(raw);
     if (heading) {
       current = heading;
       continue;
     }
+    const line = raw.startsWith(HINT) ? raw.slice(1) : raw;
     const inline = line.match(/^([^:]{2,40}):\s*(.+)$/);
     const inlineSection = inline && sectionOf(inline[1]);
     out.push({ text: inlineSection ? inline[2] : line, section: inlineSection || current, label: inline ? inline[1] : '' });
@@ -208,6 +261,8 @@ const KIND_RULES = [
   ['Projekt', /\b(projekt|project)\b/i],
 ];
 
+const ROLE_RE = /\b(praktikant(in)?|werkstudent(in)?|working student|intern|analyst|associate|assistant|assistent(in)?|manager(in)?|consultant|berater(in)?|engineer|ingenieur(in)?|entwickler(in)?|developer|hilfskraft|trainee|leiter(in)?|lead|head|director|mitarbeiter(in)?|tutor(in)?|hiwi|volunteer|sachbearbeiter(in)?|referent(in)?|koordinator(in)?|founder|gr(ü|ue)nder(in)?|vorstand|mitglied|researcher|student(in)?)\b/i;
+
 function roleAndOrg(head, next) {
   const parts = head.split(/\s+(?:bei|at|@|für|for)\s+|,|\||\s+[–—-]\s+|\s{3,}/i).map((p) => p.trim()).filter(Boolean);
   let orgIndex = parts.findIndex((p) => ORG_RE.test(p));
@@ -217,7 +272,12 @@ function roleAndOrg(head, next) {
     organization = parts[orgIndex];
     role = parts.find((p, i) => i !== orgIndex && i < 2 && !ORG_RE.test(p)) || '';
   } else if (parts.length >= 2) {
-    [role, organization] = parts;
+    // Welcher Teil die Rolle ist, sagen Rollenwörter ("Praktikant", "Analyst"); der andere ist die Organisation
+    const roleIndex = parts.findIndex((p) => ROLE_RE.test(p));
+    if (roleIndex >= 0) {
+      role = parts[roleIndex];
+      organization = parts.find((p, i) => i !== roleIndex) || '';
+    } else [role, organization] = parts;
   } else {
     role = parts[0] || '';
   }
