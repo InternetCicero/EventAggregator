@@ -2,7 +2,7 @@
 // Teilbewertung liefert null (nicht anwendbar, weil das Profilfeld leer ist)
 // oder { points, max, reason }. Die Reihenfolge der Liste ist zugleich die
 // Reihenfolge der Begründungen (AC-19).
-import { containsPhrase, matchesCity } from './normalize.js';
+import { containsPhrase, matchTerm, matchesCity } from './normalize.js';
 import { dayOf, daysBetween } from './dates.js';
 import { HIT, WEIGHTS } from './weights.js';
 
@@ -14,12 +14,15 @@ function categoryScorer(event, profile) {
   return { points: hit ? WEIGHTS.category : 0, max: WEIGHTS.category, reason: hit ? `Kategorie ${event.category}` : null };
 }
 
-// Trefferstärke eines Schlagworts: Tag oder Titel = stark, Beschreibung = schwach
+// Trefferstärke eines Schlagworts: Tag oder Titel = stark, Beschreibung = schwach; ein Synonym zählt etwas weniger als das Wort selbst
 function keywordHit(event, keyword) {
-  if ((event.tags || []).some((t) => containsPhrase(t, keyword))) return { strength: HIT.keywordStrong, where: 'als Tag' };
-  if (containsPhrase(event.title, keyword)) return { strength: HIT.keywordStrong, where: 'im Titel' };
-  if (containsPhrase(event.description, keyword)) return { strength: HIT.keywordWeak, where: 'in der Beschreibung' };
-  return null;
+  const field = (text, strength, where) => {
+    const m = matchTerm(text, keyword);
+    return m ? { strength: m === 'exact' ? strength : strength * HIT.synonym, where } : null;
+  };
+  const tagHits = (event.tags || []).map((t) => field(t, HIT.keywordStrong, 'als Tag')).filter(Boolean);
+  const hits = [...tagHits, field(event.title, HIT.keywordStrong, 'im Titel'), field(event.description, HIT.keywordWeak, 'in der Beschreibung')].filter(Boolean);
+  return hits.sort((a, b) => b.strength - a.strength)[0] ?? null;
 }
 
 function keywordScorer(event, profile) {
@@ -57,7 +60,8 @@ function profileScorer(event, profile) {
   let best = null;
   for (const t of terms) {
     let strength = 0;
-    if (containsPhrase(event.category, t.term)) strength = HIT.keywordStrong;
+    const cat = matchTerm(event.category, t.term);
+    if (cat) strength = cat === 'exact' ? HIT.keywordStrong : HIT.keywordStrong * HIT.synonym;
     else strength = keywordHit(event, t.term)?.strength ?? 0;
     if (!strength) continue;
     total += strength;

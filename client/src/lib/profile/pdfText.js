@@ -5,32 +5,82 @@ import { MAX_PDF_BYTES, MAX_PDF_PAGES, PdfError } from './pdfErrors.js';
 
 const READ_TIMEOUT_MS = 20000;
 
-// Textstücke einer Seite zu Zeilen zusammensetzen: neue Zeile bei Zeilenwechsel, Lücke bei Spaltenabstand
-export function itemsToText(items) {
-  let text = '';
-  let lastY = null;
-  let lastEnd = null;
-  for (const item of items) {
-    if (typeof item?.str !== 'string') continue;
-    const [, , , , x, y] = item.transform ?? [];
-    if (lastY !== null && Math.abs(y - lastY) > 2) {
-      text += '\n';
-      lastEnd = null;
-    } else if (lastEnd !== null && x - lastEnd > 8) {
-      text += '  ';
-    } else if (lastEnd !== null && item.str && !text.endsWith(' ') && !item.str.startsWith(' ')) {
-      text += ' ';
-    }
-    text += item.str;
-    lastY = y;
-    lastEnd = x + (item.width ?? 0);
-    if (item.hasEOL) {
-      text += '\n';
-      lastY = null;
-      lastEnd = null;
-    }
+// Zeilen-Hinweis für Überschriften: Das Zeichen vor einer Zeile sagt dem Parser, dass sie größer gesetzt war als der Fließtext
+export const HEADING_HINT = '\u0001';
+
+const median = (list) => {
+  const sorted = [...list].sort((a, b) => a - b);
+  return sorted.length ? sorted[Math.floor(sorted.length / 2)] : 0;
+};
+
+// Aus Textstücken (mit Position) Zeilen bauen: gleiche Höhe = eine Zeile, Lücke zwischen Spalten = zwei Leerzeichen
+function buildLines(parts, bodyHeight) {
+  const sorted = [...parts].sort((a, b) => b.y - a.y || a.x - b.x);
+  const lines = [];
+  for (const p of sorted) {
+    const last = lines[lines.length - 1];
+    if (last && Math.abs(last.y - p.y) <= 2) last.parts.push(p);
+    else lines.push({ y: p.y, parts: [p] });
   }
-  return text;
+  return lines.map((line) => {
+    line.parts.sort((a, b) => a.x - b.x);
+    let text = '';
+    let lastEnd = null;
+    for (const p of line.parts) {
+      if (lastEnd !== null && p.x - lastEnd > 8) text += '  ';
+      else if (lastEnd !== null && p.str && !text.endsWith(' ') && !p.str.startsWith(' ')) text += ' ';
+      text += p.str;
+      lastEnd = p.x + p.w;
+    }
+    text = text.trimEnd();
+    const height = Math.max(...line.parts.map((p) => p.h));
+    const words = text.trim().split(/\s+/).length;
+    const big = bodyHeight > 0 && height >= bodyHeight * 1.18 && words <= 5 && text.length <= 40;
+    return big ? HEADING_HINT + text : text;
+  });
+}
+
+// Eine Lücke von oben bis unten, in der kein Text steht, trennt zwei Spalten. Eine Tabelle mit Datumsspalte links
+// (Zeitraum | Beschreibung) bleibt dagegen Zeile für Zeile zusammen.
+function findGutter(parts) {
+  if (parts.length < 8) return null;
+  const left = Math.min(...parts.map((p) => p.x));
+  const right = Math.max(...parts.map((p) => p.x + p.w));
+  const span = right - left;
+  if (span <= 0) return null;
+  const narrow = parts.filter((p) => p.w < span * 0.5).sort((a, b) => a.x - b.x);
+  let edge = -Infinity;
+  let best = null;
+  for (const p of narrow) {
+    if (edge !== -Infinity && p.x - edge >= 14 && (!best || p.x - edge > best.width)) best = { from: edge, to: p.x, width: p.x - edge };
+    edge = Math.max(edge, p.x + p.w);
+  }
+  if (!best) return null;
+  const mid = (best.from + best.to) / 2;
+  const leftParts = narrow.filter((p) => p.x + p.w <= mid);
+  const rightParts = narrow.filter((p) => p.x >= mid);
+  if (leftParts.length < narrow.length * 0.15 || rightParts.length < narrow.length * 0.15) return null;
+  // Datumsspalte links? Dann ist es eine Tabelle, keine Spalten
+  const leftLines = buildLines(leftParts, 0).filter(Boolean);
+  const dates = leftLines.filter((l) => l.length <= 28 && /\d{4}|heute|present|seit\b/i.test(l)).length;
+  if (leftLines.length && dates / leftLines.length >= 0.4) return null;
+  return mid;
+}
+
+// Textstücke einer Seite zu Zeilen zusammensetzen (Spec 6.1). Zwei Spalten werden nacheinander gelesen (erst links,
+// dann rechts); größer gesetzte kurze Zeilen bekommen den Überschrift-Hinweis.
+export function itemsToText(items) {
+  const parts = [];
+  for (const item of items ?? []) {
+    if (typeof item?.str !== 'string' || !item.str) continue;
+    const [, , , d, x, y] = item.transform ?? [];
+    if (!Number.isFinite(x) || !Number.isFinite(y)) continue;
+    parts.push({ str: item.str, x, y, w: Number.isFinite(item.width) ? item.width : 0, h: Math.abs(Number.isFinite(item.height) && item.height ? item.height : d ?? 0) });
+  }
+  const bodyHeight = median(parts.filter((p) => p.str.trim().length >= 3 && p.h > 0).map((p) => p.h));
+  const gutter = findGutter(parts);
+  const streams = gutter === null ? [parts] : [parts.filter((p) => p.x < gutter), parts.filter((p) => p.x >= gutter)];
+  return streams.map((stream) => buildLines(stream, bodyHeight).filter((l) => l.trim()).join('\n')).join('\n');
 }
 
 async function withTimeout(promise, onTimeout) {
