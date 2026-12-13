@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import { MAX_CV_CHARS, parseCv } from '../lib/profile/cvParse';
+import { AI_ERRORS, MAX_AI_CHARS, buildPrompt, parseAiJson } from '../lib/profile/cvAi';
 import { SECTIONS, applySuggestions, buildSuggestions, describe, hasSuggestions } from '../lib/profile/cvSuggest';
 import { PDF_MESSAGES } from '../lib/profile/pdfErrors';
 
@@ -40,7 +41,10 @@ export default function CvImport({ draft, onChange, categories }) {
   const [info, setInfo] = useState(null); // { kind: 'ok' | 'warn', text }
   const [result, setResult] = useState(null); // { suggestions, method }
   const [selected, setSelected] = useState({});
+  const [aiText, setAiText] = useState('');
+  const [copied, setCopied] = useState(false);
   const fileRef = useRef(null);
+  const promptRef = useRef(null);
 
   function show(parsed, method) {
     const suggestions = buildSuggestions(parsed, draft);
@@ -63,6 +67,25 @@ export default function CvImport({ draft, onChange, categories }) {
     if (!text.trim()) return;
     show(parseCv(text, { categories }), 'text');
     setText(''); // der CV-Text wird nicht aufbewahrt
+  }
+
+  function evaluateAi() {
+    if (!aiText.trim()) return;
+    try {
+      show(parseAiJson(aiText, { categories }), 'ki');
+      setAiText(''); // die Antwort der KI wird nicht aufbewahrt
+    } catch (err) {
+      setInfo({ kind: 'warn', text: AI_ERRORS[err?.code] ?? AI_ERRORS['no-json'] });
+    }
+  }
+
+  async function copyPrompt() {
+    try {
+      await navigator.clipboard.writeText(buildPrompt(categories));
+      setCopied(true);
+    } catch {
+      promptRef.current?.select(); // ohne Zwischenablage: Text markieren, der Nutzer kopiert selbst
+    }
   }
 
   async function evaluateFile(file) {
@@ -120,10 +143,31 @@ export default function CvImport({ draft, onChange, categories }) {
                 <button type="button" disabled={busy || !text.trim()} onClick={evaluateText}>
                   Text auswerten
                 </button>
-                <button type="button" className="btn-ghost" onClick={() => { setOpen(false); setInfo(null); setText(''); }}>
+                <button type="button" className="btn-ghost" onClick={() => { setOpen(false); setInfo(null); setText(''); setAiText(''); }}>
                   Schließen
                 </button>
               </div>
+              <details className="cv-ai">
+                <summary>Mit deiner eigenen KI (z. B. ChatGPT oder Claude)</summary>
+                <p className="hint">
+                  1. Kopiere den Text unten. 2. Gib ihn in deine KI ein und hänge deinen CV an. 3. Füge die Antwort hier ein. Dein CV geht dabei an den Anbieter deiner KI. Das entscheidest du, wir sehen ihn nicht.
+                </p>
+                <textarea ref={promptRef} readOnly rows={5} value={buildPrompt(categories)} aria-label="Prompt für deine KI" />
+                <div className="profile-actions">
+                  <button type="button" className="btn-ghost" onClick={copyPrompt}>
+                    {copied ? 'Kopiert' : 'Prompt kopieren'}
+                  </button>
+                </div>
+                <label className="filter-field">
+                  <span className="filter-label">Antwort deiner KI einfügen</span>
+                  <textarea value={aiText} maxLength={MAX_AI_CHARS} rows={5} onChange={(e) => setAiText(e.target.value)} />
+                </label>
+                <div className="profile-actions">
+                  <button type="button" disabled={!aiText.trim()} onClick={evaluateAi}>
+                    Antwort auswerten
+                  </button>
+                </div>
+              </details>
               <p className="hint">Übernommen werden nur Studium, Erfahrung, Fähigkeiten, Sprachen und Interessen. Zeilen mit E-Mail, Telefon, Adresse oder Geburtsdatum werden übersprungen.</p>
             </>
           )}

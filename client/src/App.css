@@ -2333,3 +2333,19 @@ button.map-toggle {
 .cv-suggest-group .checkbox-label {
   overflow-wrap: anywhere;
 }
+
+.cv-ai {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cv-ai summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.cv-ai textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 0.85rem;
+}
