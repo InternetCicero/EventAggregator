@@ -136,3 +136,45 @@ test('Handy: Vorschläge laufen nicht über den Rand', async ({ page }) => {
   await expect(page.locator('.cv-suggest')).toBeVisible();
   await expectNoPageOverflow(page);
 });
+
+const AI_ANSWER = `Klar, hier ist das JSON:
+\`\`\`json
+{"study":[{"degree":"Bachelor","subject":"Informatik","university":"Uni Beispiel","startYear":2022,"current":true}],
+ "skills":[{"name":"${MARKER}Skill","level":2}],
+ "goals":[{"kind":"Gründen"}],"__proto__":{"x":1}}
+\`\`\``;
+
+test('Eigene KI: Prompt ohne Kontaktdaten, Antwort einfügen, Vorschläge prüfen; nichts geht ins Netz', async ({ page }) => {
+  const problems = watchPage(page);
+  const sent = [];
+  page.on('request', (r) => sent.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`));
+  await openImport(page);
+  await page.getByText('Mit deiner eigenen KI').click();
+  await expect(page.getByLabel('Prompt für deine KI')).toHaveValue(/Name, E-Mail, Telefon, Adresse, Geburtsdatum/);
+  await expect(page.getByText(/Dein CV geht dabei an den Anbieter deiner KI/)).toBeVisible();
+
+  await page.getByLabel('Antwort deiner KI einfügen').fill(AI_ANSWER);
+  await page.getByRole('button', { name: 'Antwort auswerten' }).click();
+  const suggest = page.locator('.cv-suggest');
+  await expect(suggest.getByText('Bachelor, Informatik, Uni Beispiel, 2022–heute')).toBeVisible();
+  await expect(suggest.getByText(`${MARKER}Skill (sicher)`)).toBeVisible();
+  await expect(suggest).not.toContainText('Gründen'); // Ziele werden nicht übernommen
+
+  await suggest.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(page.locator('.cv-info')).toContainText('2 Einträge übernommen');
+  expect(sent.filter((s) => s.includes(MARKER))).toEqual([]);
+  const stored = await page.evaluate(() => localStorage.getItem('studenthub.profile'));
+  expect(stored ?? '').not.toContain(MARKER); // erst Speichern legt etwas ab
+  expectClean(problems);
+});
+
+test('Eigene KI: ungültige Antwort ergibt eine verständliche Meldung', async ({ page }) => {
+  await openImport(page);
+  await page.getByText('Mit deiner eigenen KI').click();
+  await page.getByLabel('Antwort deiner KI einfügen').fill('Das ist leider kein JSON');
+  await page.getByRole('button', { name: 'Antwort auswerten' }).click();
+  await expect(page.locator('.cv-info')).toContainText('kein lesbares JSON');
+  await page.getByLabel('Antwort deiner KI einfügen').fill('{"a":1}');
+  await page.getByRole('button', { name: 'Antwort auswerten' }).click();
+  await expect(page.locator('.cv-info')).toContainText('keine Angaben');
+});
