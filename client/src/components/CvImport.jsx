@@ -119,7 +119,9 @@ export default function CvImport({ draft, onChange, categories }) {
 
   return (
     <section className="profile-section cv-import">
-      <h2>Schneller starten</h2>
+      <h2>
+        Schneller starten <span className="beta-badge">Beta</span>
+      </h2>
       {!open ? (
         <p>
           <button type="button" className="btn-ghost" aria-expanded="false" onClick={() => setOpen(true)}>
@@ -129,6 +131,9 @@ export default function CvImport({ draft, onChange, categories }) {
         </p>
       ) : (
         <div className="cv-panel">
+          <p className="hint cv-beta" role="note">
+            <strong>Beta:</strong> Das Einlesen läuft ohne KI, nur mit festen Regeln direkt in deinem Browser. Deshalb klappt es nicht bei jedem Layout und erkennt manches falsch. Prüfe die Vorschläge, bevor du sie übernimmst. Mit der eigenen KI (unten) wird es meist besser.
+          </p>
           {!result && (
             <>
               <label className="filter-field">

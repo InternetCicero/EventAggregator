@@ -39,6 +39,33 @@ function keywordScorer(event, profile) {
   };
 }
 
+// Profil-Bezug (Spec 2026-12-11-profil-v2, Abschnitt 7): Fähigkeiten, Ziel-Bereiche und Studienfach.
+// Treffer in Tag, Titel oder Kategorie zählen stark, in der Beschreibung schwächer. Ohne diese Felder
+// (z. B. ein v1-Profil) liefert die Teilbewertung null und die Rangfolge bleibt unverändert.
+function profileTerms(profile) {
+  const terms = [];
+  for (const g of profile.goals ?? []) if (g.field) terms.push({ term: g.field, reason: () => `passt zu deinem Ziel: ${g.kind} in ${g.field}`, rank: 0 });
+  for (const s of profile.skills ?? []) terms.push({ term: s.name, reason: () => `passt zu deiner Fähigkeit „${s.name}“`, rank: 1 });
+  for (const st of profile.study ?? []) if (st.subject) terms.push({ term: st.subject, reason: () => `passt zu deinem Studium: ${st.subject}`, rank: 2 });
+  return terms;
+}
+
+function profileScorer(event, profile) {
+  const terms = profileTerms(profile);
+  if (!terms.length) return null;
+  let total = 0;
+  let best = null;
+  for (const t of terms) {
+    let strength = 0;
+    if (containsPhrase(event.category, t.term)) strength = HIT.keywordStrong;
+    else strength = keywordHit(event, t.term)?.strength ?? 0;
+    if (!strength) continue;
+    total += strength;
+    if (!best || strength > best.strength || (strength === best.strength && t.rank < best.rank)) best = { strength, rank: t.rank, reason: t.reason() };
+  }
+  return { points: WEIGHTS.profile * Math.min(1, total), max: WEIGHTS.profile, reason: best ? best.reason : null };
+}
+
 // Ort zählt nur, wenn eine Stadt angegeben ist; "Online okay" verändert
 // dann nur die Wertung von Online- und Hybrid-Events.
 function locationScorer(event, profile) {
@@ -75,7 +102,7 @@ function timeScorer(event, profile, { today }) {
   return { points: WEIGHTS.time * share, max: WEIGHTS.time, reason };
 }
 
-export const EVENT_SCORERS = [categoryScorer, keywordScorer, locationScorer, formatScorer, timeScorer];
+export const EVENT_SCORERS = [categoryScorer, keywordScorer, profileScorer, locationScorer, formatScorer, timeScorer];
 
 // AC-13: ausgeschlossene Kategorie, schon vorbei, oder jenseits des Zeitraums
 export function excludeEvent(event, profile, { today }) {
