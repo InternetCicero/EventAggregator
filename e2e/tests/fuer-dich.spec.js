@@ -80,6 +80,7 @@ test('AC-5, AC-9, AC-10: Profil anlegen, Empfehlungen sehen, neu laden, löschen
   await page.getByRole('button', { name: 'Workshop & Case Study: neutral' }).click();
   await page.getByPlaceholder('Schlagwort eingeben').fill(MARKER);
   await page.getByPlaceholder('Schlagwort eingeben').press('Enter');
+  await page.getByRole('button', { name: 'Wo und wann' }).click(); // Karte aufklappen
   await page.getByPlaceholder('z. B. München').fill('Frankfurt');
   await page.getByRole('button', { name: 'Profil speichern' }).click();
   await expect(page.locator('.profile-status')).toContainText('Profil gespeichert');
@@ -170,7 +171,10 @@ test('Profil v2: Studium, Erfahrung, Fähigkeiten, Sprachen und Ziele anlegen, s
   expect(stored.goals).toEqual([{ kind: 'Praktikum finden', field: 'Consulting', horizon: 'dieses Jahr', note: '' }]);
 
   await page.reload();
+  await expect(page.getByRole('button', { name: /^Studium/ })).toContainText('Wirtschaftsinformatik'); // Kurzfassung der zugeklappten Karte
+  await page.getByRole('button', { name: /^Studium/ }).click();
   await expect(page.getByLabel('Fach')).toHaveValue('Wirtschaftsinformatik');
+  await page.getByRole('button', { name: /^Fähigkeiten/ }).click();
   await page.getByRole('button', { name: 'Fähigkeit SQL entfernen' }).click();
   await page.getByRole('button', { name: 'Profil speichern' }).click();
   expect((await page.evaluate(() => JSON.parse(localStorage.getItem('studenthub.profile')))).skills).toEqual([]);
@@ -186,4 +190,20 @@ test('Profil: auf dem Handy ohne Überlauf, Ziele auf drei begrenzt', async ({ p
   await page.getByRole('button', { name: '+ Station hinzufügen' }).click();
   await expectNoPageOverflow(page);
   await expectNoElementOverflow(page, '.profile-entry');
+});
+
+test('Profil-Redesign: Karten klappen auf und zu, Kurzfassung, Fortschritt und Speichern-Balken', async ({ page }) => {
+  await page.goto('/profil');
+  const bar = page.getByRole('progressbar', { name: 'Profil ausgefüllt' });
+  await expect(bar).toHaveAttribute('aria-valuenow', '0');
+  await expect(page.getByRole('button', { name: /^Interessen/ })).toHaveAttribute('aria-expanded', 'true'); // neues Profil: Interessen offen
+  await expect(page.getByRole('button', { name: /^Wo und wann/ })).toHaveAttribute('aria-expanded', 'false');
+
+  await page.getByRole('button', { name: 'Networking: neutral' }).click();
+  await expect(page.getByRole('button', { name: /^Interessen/ })).toContainText('Networking');
+  await expect(page.getByText('Ungespeicherte Änderungen')).toBeVisible();
+  await page.getByRole('button', { name: /^Interessen/ }).click(); // zuklappen
+  await expect(page.getByRole('button', { name: 'Networking: in' })).toHaveCount(0);
+  await expect(bar).toHaveAttribute('aria-valuenow', '1');
+  await expect(page.getByRole('button', { name: 'Profil speichern' })).toBeInViewport(); // Balken klebt unten
 });

@@ -1,5 +1,7 @@
 import { useState } from 'react';
 import { HORIZONS, cycleCategory, isActive } from '../lib/matching/profile';
+import { summarizeInterests, summarizeWhere } from '../lib/profile/summary';
+import ProfileCard from './ProfileCard';
 
 // Formular für das Profil: Interessen und Ort/Zeit, darunter weitere Abschnitte (children).
 // Arbeitet auf einem Entwurf; gespeichert wird erst über onSave (in den Browser-Speicher).
@@ -22,7 +24,7 @@ function KeywordInput({ keywords, suggestions, onChange }) {
 
   return (
     <div className="filter-field">
-      <span className="filter-label">Schlagwörter (z. B. case, m&a, private equity)</span>
+      <span className="filter-label">Schlagwörter, z. B. case, m&a</span>
       <div className="keyword-input">
         <input
           list="profile-keyword-suggestions"
@@ -65,7 +67,7 @@ function KeywordInput({ keywords, suggestions, onChange }) {
   );
 }
 
-export default function ProfileEditor({ draft, onChange, categories, tags, formats, onSave, onCancel, onDelete, saving, canSave, children }) {
+export default function ProfileEditor({ draft, onChange, categories, tags, formats, onSave, onCancel, onDelete, saving, canSave, open, setOpen, dirty, status, children }) {
   const saveable = canSave ?? isActive(draft);
   const set = (key, value) => onChange({ ...draft, [key]: value });
   const stateOf = (c) => (draft.categories.includes(c) ? 'in' : draft.excludedCategories.includes(c) ? 'out' : 'none');
@@ -82,9 +84,14 @@ export default function ProfileEditor({ draft, onChange, categories, tags, forma
         onSave();
       }}
     >
-      <fieldset className="profile-group">
-        <legend>Was interessiert dich?</legend>
-        <p className="hint">Antippen: einmal = interessiert mich, zweimal = interessiert mich nicht, dreimal = neutral.</p>
+      <ProfileCard
+        id="pc-interests"
+        title="Interessen"
+        summary={summarizeInterests(draft)}
+        open={open.interests === true}
+        onToggle={() => setOpen('interests', !open.interests)}
+      >
+        <p className="hint">Tippen: interessiert, nochmal: nicht interessiert, nochmal: neutral.</p>
         <div className="category-chips">
           {categories.map((c) => {
             const state = CATEGORY_STATE[stateOf(c)];
@@ -103,10 +110,15 @@ export default function ProfileEditor({ draft, onChange, categories, tags, forma
           })}
         </div>
         <KeywordInput keywords={draft.keywords} suggestions={tags} onChange={(k) => set('keywords', k)} />
-      </fieldset>
+      </ProfileCard>
 
-      <fieldset className="profile-group">
-        <legend>Wo und wann?</legend>
+      <ProfileCard
+        id="pc-where"
+        title="Wo und wann"
+        summary={summarizeWhere(draft)}
+        open={open.where === true}
+        onToggle={() => setOpen('where', !open.where)}
+      >
         <div className="form-row">
           <label className="filter-field">
             <span className="filter-label">Hauptstadt</span>
@@ -158,30 +170,32 @@ export default function ProfileEditor({ draft, onChange, categories, tags, forma
             ))}
           </div>
         </div>
-      </fieldset>
+      </ProfileCard>
 
       {children}
 
-      <div className="profile-actions">
-        <button type="submit" disabled={!saveable || saving}>
-          Profil speichern
-        </button>
+      {onDelete && (
+        <p className="profile-footer">
+          <button type="button" className="btn-danger profile-delete" onClick={onDelete}>
+            Profil löschen
+          </button>
+        </p>
+      )}
+
+      <div className="profile-savebar">
+        <p className={`profile-status ${status?.kind === 'ok' ? 'profile-message' : 'hint'}`} role="status">
+          {status?.text ?? (dirty ? 'Ungespeicherte Änderungen' : !saveable ? (canSave === undefined ? 'Wähle eine Kategorie, ein Schlagwort oder eine Hauptstadt.' : 'Füll mindestens einen Bereich aus.') : '')}{' '}
+          {status?.extra}
+        </p>
         {onCancel && (
           <button type="button" className="btn-ghost" onClick={onCancel}>
             Abbrechen
           </button>
         )}
-        {onDelete && (
-          <button type="button" className="btn-danger profile-delete" onClick={onDelete}>
-            Profil löschen
-          </button>
-        )}
+        <button type="submit" disabled={!saveable || saving}>
+          Profil speichern
+        </button>
       </div>
-      {!saveable && (
-        <p className="hint">
-          {canSave === undefined ? 'Wähle mindestens eine Kategorie, ein Schlagwort oder eine Hauptstadt.' : 'Füll mindestens einen Abschnitt aus.'}
-        </p>
-      )}
     </form>
   );
 }

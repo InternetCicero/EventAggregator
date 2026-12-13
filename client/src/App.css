@@ -2362,3 +2362,230 @@ button.map-toggle {
   text-transform: uppercase;
   vertical-align: middle;
 }
+
+/* ---------- Profilseite: ruhig und einheitlich (Redesign) ---------- */
+.profil-page .page-intro {
+  margin-bottom: 12px;
+}
+.profil-page .page-intro .hint {
+  margin: 4px 0 0;
+}
+
+.profile-progress {
+  margin-bottom: 14px;
+}
+.profile-progress-bar {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+  overflow: hidden;
+}
+.profile-progress-bar span {
+  display: block;
+  height: 100%;
+  background: var(--navy);
+  transition: width 0.2s;
+}
+.profile-progress .hint {
+  margin: 6px 0 0;
+  font-size: 0.85rem;
+}
+
+/* Der Editor ist nur noch ein Stapel von Karten */
+.profile-editor {
+  background: none;
+  border: none;
+  padding: 0;
+  margin-bottom: 0;
+  gap: 8px;
+}
+
+.cv-import {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+  gap: 10px;
+}
+.cv-import > h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.cv-import p {
+  margin: 0;
+}
+.cv-import .hint,
+.cv-panel .hint {
+  font-size: 0.85rem;
+  font-style: normal;
+}
+
+.pcard {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 0;
+  min-width: 0;
+}
+.pcard-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-right: 10px;
+}
+.pcard-head h2 {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.pcard-toggle {
+  all: unset;
+  box-sizing: border-box;
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  width: 100%;
+  padding: 12px 14px;
+  cursor: pointer;
+  min-width: 0;
+}
+.pcard-toggle:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: -2px;
+}
+.pcard-title {
+  color: var(--heading);
+  font-weight: 600;
+  white-space: nowrap;
+}
+.pcard-summary {
+  flex: 1;
+  min-width: 0;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 400;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pcard-chevron {
+  margin-left: auto;
+  width: 8px;
+  height: 8px;
+  flex: none;
+  border-right: 2px solid var(--text-muted);
+  border-bottom: 2px solid var(--text-muted);
+  transform: rotate(45deg) translateY(-2px);
+  transition: transform 0.15s;
+}
+.pcard.is-open .pcard-chevron {
+  transform: rotate(-135deg) translate(-2px, -2px);
+}
+.pcard-body {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 0 14px 14px;
+  min-width: 0;
+}
+.pcard-body[hidden] {
+  display: none;
+}
+.pcard-body .hint {
+  margin: 0;
+  font-size: 0.85rem;
+  font-style: normal;
+}
+.pcard-add {
+  flex: none;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+.pcard-static .pcard-head h2 {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  padding: 12px 14px;
+}
+.pcard-static a.pcard-add {
+  color: var(--navy);
+  text-decoration: underline;
+}
+
+/* Die Karten erben nicht mehr die alte Trennlinie */
+.profile-section.pcard {
+  border-top: 1px solid var(--border);
+  padding-top: 0;
+}
+.profile-style {
+  margin-bottom: 0;
+}
+
+.profile-footer {
+  margin: 8px 0 0;
+  text-align: right;
+}
+.profile-footer .profile-delete {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+/* Speichern-Balken: klebt unten, damit "Profil speichern" immer erreichbar ist */
+.profile-savebar {
+  position: sticky;
+  bottom: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  margin: 12px -4px 0;
+  padding: 10px 4px;
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+.profile-savebar .profile-status {
+  flex: 1;
+  margin: 0;
+  font-size: 0.85rem;
+  min-width: 0;
+}
+
+@media (max-width: 480px) {
+  .pcard-toggle {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    row-gap: 2px;
+  }
+  .pcard-summary {
+    grid-column: 1;
+    grid-row: 2;
+  }
+  .pcard-chevron {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+    align-self: center;
+  }
+  .pcard-head {
+    padding-right: 8px;
+  }
+  .cv-import > p .hint {
+    display: block;
+    margin-top: 6px;
+  }
+}
+.profile-footer .profile-delete {
+  background: none;
+  color: #9b3b2e;
+  border: none;
+  padding: 4px 0;
+  text-decoration: underline;
+  font-weight: 400;
+}
+.profile-footer .profile-delete:hover {
+  background: none;
+  color: #7f2f24;
+}
