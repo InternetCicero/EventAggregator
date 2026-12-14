@@ -151,7 +151,7 @@ Wenn ein Baustein offen ist, der von einem Event erfüllt werden kann (Events im
 
 - **AC-1:** Je Ziel zeigt die Karte „Ziele“ vier Segmente, den Stufennamen und genau einen nächsten Schritt.
 - **AC-2:** Ein Ziel ohne Bereich hat als nächsten Schritt „Bereich festlegen“ und höchstens Stufe 2.
-- **AC-3:** Die Stufe folgt aus der Zahl erfüllter Bausteine: 0 = Deckblatt-Autor, 1 bis 2 = Folienschmied, 3 bis 4 = Storyline-Stratege, 5 = Bereit.
+- **AC-3:** Die Stufe folgt aus der Zahl erfüllter Bausteine: 0 = Deckblatt-Autor, 1 bis 2 = Folienschmied, 3 bis 4 = Storyline-Stratege, 5 = Dirigent der Decks.
 - **AC-4:** Jeder Baustein wird nur aus gespeicherten Profilangaben und der Merkliste abgeleitet; ein leeres Profil erfüllt keinen Baustein.
 - **AC-5:** „Im Bereich“ erkennt Synonyme und Wortstämme wie die Event-Passung (z. B. „Beratung“ passt zu „Consulting“).
 - **AC-6:** Eine geänderte Angabe im Profil oder in der Merkliste ändert den Stand sofort, ohne erneutes Laden.
