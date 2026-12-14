@@ -51,7 +51,10 @@ function uniqueStrings(list) {
 }
 
 function cleanText(value, max) {
-  return typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : '';
+  if (typeof value !== 'string') return '';
+  // Steuer- und Formatzeichen (z. B. unsichtbare Umkehrzeichen) fallen weg; gekürzt wird nach Zeichen, nicht mitten im Emoji
+  const clean = value.replace(/[\p{Cc}\p{Cf}]/gu, (c) => (/\s/.test(c) ? ' ' : '')).replace(/\s+/g, ' ').trim();
+  return clean.length <= max ? clean : Array.from(clean).slice(0, max).join('');
 }
 
 function sanitizeStyle(raw) {

@@ -224,7 +224,7 @@ export default function PersonalSections({ draft, onChange, categories, open, se
                 Als Hauptziel festlegen
               </button>
             ))}
-            <GoalSteps goal={it} onChange={(patch) => update(i, patch)} />
+            <GoalSteps goal={it} profile={draft} onChange={(patch) => update(i, patch)} />
           </>
         )}
         renderItem={(it, set) => (
