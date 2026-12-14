@@ -29,6 +29,16 @@ Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten 
 | Löschfristen | Unbestätigte Registrierungen 24 Stunden; Einmal-Codes 10 Minuten (die Adresse in der Anfrage wird dann entfernt, der Suchwert ohne Klartext noch eine Stunde für die Drosselung); Sitzungen bis Ablauf (höchstens 90 Tage); Sicherheitsprotokoll 90 Tage; Konten ohne Anmeldung 24 Monate (Hinweis-Mail 30 Tage vorher); auf Wunsch sofort; Sicherungen enthalten Gelöschtes noch bis zu 14 Tage |
 | Technische und organisatorische Maßnahmen (Art. 32) | HTTPS mit HSTS, CSP, Anmeldung ohne Passwort per Einmal-Code, Sitzungen nur als Hash, Feldverschlüsselung der E-Mail (AES-256-GCM), Rate-Limits, Sperre nach Fehlversuchen, getrennte Admin-Anmeldung, Protokollierung ohne Geheimnisse, Sicherungen nur für root lesbar, SSH nur mit Schlüssel, automatische Sicherheitsupdates, Firewall (siehe `deploy/DEPLOY.md`, Abschnitt 10) |
 
+### 2a. Teilnahmen und XP (Vision Stufe C)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Zusagen und Teilnahmen festhalten, XP, Level und persönliche Statistik |
+| Daten | Event-Nummer, Titel, Datum, Kategorie, Status, optionaler Nachweistext (verschlüsselt), XP-Buchungen (Art, Bezug, Punkte, Zeit) |
+| Sichtbarkeit | nur das Mitglied selbst (bis zu einer eigenen Freigabe in Stufe E) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b |
+| Löschfristen | mit dem Konto; einzelne Teilnahmen jederzeit durch das Mitglied (XP dafür verfallen) |
+
 ## 3. Eingereichte Events und Stellen (besteht bereits)
 
 | Feld | Inhalt |

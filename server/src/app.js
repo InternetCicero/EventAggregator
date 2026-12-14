@@ -38,6 +38,7 @@ app.use('/api/stats', statsRouter);
 if (authEnabled()) {
   app.use('/api/auth', require('./routes/auth'));
   app.use('/api/me/data', require('./routes/userData'));
+  app.use('/api/me', require('./routes/me'));
 }
 
 app.get('/api/health', (req, res) => res.json({ ok: true, accounts: authEnabled() }));

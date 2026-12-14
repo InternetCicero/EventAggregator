@@ -15,6 +15,8 @@ import Nutzungsregeln from './pages/Nutzungsregeln';
 import Anmelden from './pages/Anmelden';
 import Konto from './pages/Konto';
 import Profil from './pages/Profil';
+import Zusagen from './pages/Zusagen';
+import Statistik from './pages/Statistik';
 import { AuthProvider, useAuth } from './lib/auth';
 import Materialien from './pages/Materialien';
 import MaterialDetail from './pages/MaterialDetail';
@@ -46,7 +48,7 @@ function useTracking() {
 function sectionOf(pathname) {
   if (['/', '/fuer-dich', '/fuer-dich/check', '/merkliste', '/einreichen'].includes(pathname)) return 'events';
   if (pathname === '/jobs' || pathname.startsWith('/jobs/')) return 'jobs';
-  if (['/profil', '/konto', '/anmelden'].includes(pathname)) return 'profil';
+  if (['/profil', '/konto', '/anmelden', '/zusagen', '/statistik'].includes(pathname)) return 'profil';
   return null;
 }
 
@@ -101,6 +103,8 @@ export default function App() {
           <Route path="/anmelden" element={<Anmelden />} />
           <Route path="/konto" element={<Konto />} />
           <Route path="/profil" element={<Profil />} />
+          <Route path="/zusagen" element={<Zusagen />} />
+          <Route path="/statistik" element={<Statistik />} />
           <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </main>

@@ -177,6 +177,11 @@ export default function Datenschutz() {
               „Persönliches Profil“ und „Merkliste“ liegen diese Daten dann auf unserem Server, verschlüsselt (wie die
               E-Mail-Adresse). Ohne Ihren Klick bleiben sie auf Ihrem Gerät.
             </li>
+            <li>
+              Teilnahmen und XP, nur wenn Sie sie selbst eintragen: Event-Nummer samt Titel, Datum und Kategorie, Status („ich gehe
+              hin“ oder „war dabei“), ein optionaler kurzer Nachweistext (verschlüsselt gespeichert) und die dafür gebuchten XP-Punkte.
+              XP berechnet allein der Server; sie sind privat und für niemanden sonst sichtbar.
+            </li>
             <li>Je Sitzung: gekürzte IP-Adresse, Gerätekategorie und Zeitpunkte. Sie sehen und beenden Ihre Sitzungen im Konto.</li>
             <li>Ein Sicherheitsprotokoll (z. B. fehlgeschlagene Anmeldungen, gekürzte IP-Adresse) zur Abwehr von Angriffen.</li>
           </ul>

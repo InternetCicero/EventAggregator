@@ -7,6 +7,7 @@ export const WEIGHTS = {
   location: 20,
   format: 10,
   time: 5,
+  linkedStep: 15, // Event ist mit einem offenen Schritt eines Ziels verknüpft
 };
 
 export const HIT = {

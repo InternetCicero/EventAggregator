@@ -59,7 +59,7 @@ test('Registrieren und Code bestätigen führt ins Konto', async ({ page }) => {
   await page.getByLabel('Code aus der E-Mail').fill('12345678');
   await page.getByRole('button', { name: 'Bestätigen' }).click();
   await expect(page.getByRole('heading', { name: 'Mein Konto' })).toBeVisible();
-  await expect(page.locator('.section-tabs a')).toHaveText(['Profil', 'Konto']);
+  await expect(page.locator('.section-tabs a')).toHaveText(['Profil', 'Zusagen', 'Statistik', 'Konto']);
   await expect(page.locator('.section-tabs a.is-active')).toHaveText('Konto');
   const register = state.calls.find((c) => c.startsWith('POST /register'));
   expect(register).toContain('"consent":true');

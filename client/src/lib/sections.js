@@ -14,7 +14,7 @@ export const JOB_TABS = [
 // Bereich "Profil": Profil für alle, dazu Konto (angemeldet) oder Anmelden (Konten an, nicht angemeldet)
 export function profileTabs(status) {
   const tabs = [{ to: '/profil', label: 'Profil' }];
-  if (status === 'user') tabs.push({ to: '/konto', label: 'Konto' });
+  if (status === 'user') tabs.push({ to: '/zusagen', label: 'Zusagen' }, { to: '/statistik', label: 'Statistik' }, { to: '/konto', label: 'Konto' });
   if (status === 'anon') tabs.push({ to: '/anmelden', label: 'Anmelden' });
   return tabs;
 }

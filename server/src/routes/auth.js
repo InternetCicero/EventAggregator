@@ -10,6 +10,8 @@ const { requireSameSite, requireUser } = require('../auth/middleware');
 const { SESSION_COOKIE, CHALLENGE_COOKIE, parseCookies, setCookie, clearCookie } = require('../auth/cookies');
 const { logSecurity } = require('../auth/securityLog');
 const userData = require('../auth/userData');
+const attendance = require('../attendance/service');
+const db = require('../db/index');
 
 const router = express.Router();
 const GENERIC = { ok: true, message: 'Wenn die Angaben stimmen, ist in Kürze ein Code unterwegs. Er gilt 10 Minuten.' };
@@ -135,6 +137,8 @@ router.get('/me/export', requireUser, (req, res) => {
     ageConfirmedAt: user.age_confirmed_at,
     sessions: sessions.listForUser(req.auth.userId).map((s) => ({ createdAt: s.created_at, lastSeenAt: s.last_seen_at, expiresAt: s.expires_at, device: s.device, ip: s.ip_trunc })),
     data,
+    attendances: attendance.list(req.auth.userId),
+    xp: db.prepare('SELECT kind, ref, points, created_at AS createdAt FROM xp_ledger WHERE user_id = ? ORDER BY id').all(req.auth.userId),
   });
 });
 

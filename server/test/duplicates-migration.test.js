@@ -82,7 +82,7 @@ test('Migration v10: BVK- und PE-Magazin-Quelle werden bei bestehendem Bestand e
 });
 
 test('Schema steht auf Version 7 und die Migration läuft nur einmal', () => {
-  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 10);
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version, db.schemaVersion);
 });
 
 test.after(() => {

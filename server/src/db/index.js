@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 10;
+const CURRENT_SCHEMA_VERSION = 11;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -525,8 +525,37 @@ if (schemaVersion > 0 && schemaVersion < 10) {
   })();
 }
 
+// Schema v11 (Vision Stufe C): Teilnahmen und XP-Ledger. Neue Tabellen, bestehende Daten bleiben unberührt.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS attendances (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    event_id INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('going', 'attended')),
+    proof_enc TEXT,
+    event_title TEXT NOT NULL,
+    event_start TEXT NOT NULL,
+    event_category TEXT,
+    created_at INTEGER NOT NULL,
+    attended_at INTEGER,
+    UNIQUE (user_id, event_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_attendances_event ON attendances(event_id, status);
+  CREATE TABLE IF NOT EXISTS xp_ledger (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    ref TEXT NOT NULL,
+    points INTEGER NOT NULL CHECK (points >= 0),
+    created_at INTEGER NOT NULL,
+    UNIQUE (user_id, kind, ref)
+  );
+  CREATE INDEX IF NOT EXISTS idx_xp_user ON xp_ledger(user_id, created_at);
+`);
+
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {
   db.pragma(`user_version = ${CURRENT_SCHEMA_VERSION}`);
 }
 
+db.schemaVersion = CURRENT_SCHEMA_VERSION; // für Tests und Diagnose
 module.exports = db;

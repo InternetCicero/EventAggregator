@@ -2,12 +2,13 @@ import { useRef, useState } from 'react';
 import { LIMITS } from '../lib/matching/profile';
 import { fold } from '../lib/matching/normalize';
 import { goalProgress } from '../lib/profile/goalProgress';
+import { linkStep } from '../lib/profile/linkedSteps';
 import { ideasFor } from '../lib/profile/goalIdeas';
 import { MAX_STEPS_AI_CHARS, STEPS_AI_ERRORS, buildStepsPrompt, parseStepsJson } from '../lib/profile/stepsAi';
 
 // Eigene Schritte eines Ziels mit Stand (Spec 2026-12-14-ziele-level, Abschnitt 7): abhaken ist die Hauptaktion,
 // Ändern und Ideen sind eingeklappt. Alles lebt im Entwurf des Profils und wird mit "Profil speichern" gesichert.
-export default function GoalSteps({ goal, onChange, profile = null }) {
+export default function GoalSteps({ goal, onChange, profile = null, linkableEvents = [] }) {
   const steps = Array.isArray(goal.steps) ? goal.steps : [];
   const [text, setText] = useState('');
   const [withProfile, setWithProfile] = useState(false); // Studienfach und Fähigkeiten nur auf Wunsch in den Prompt
@@ -92,6 +93,20 @@ export default function GoalSteps({ goal, onChange, profile = null }) {
                   <span>{s.text}</span>
                   {p.next?.index === i && <span className="goal-step-tag">nächster Schritt</span>}
                 </label>
+                {linkableEvents.length > 0 && (
+                  <label className="goal-step-link">
+                    <span className="hint">Event:</span>
+                    <select value={s.eventId ?? ''} aria-label={`Event verknüpfen: ${s.text}`} onChange={(e) => setSteps(linkStep(goal, i, Number(e.target.value) || null).steps)}>
+                      <option value="">keins</option>
+                      {linkableEvents.map((ev) => (
+                        <option key={ev.eventId} value={ev.eventId}>
+                          {ev.title}
+                        </option>
+                      ))}
+                      {s.eventId && !linkableEvents.some((ev) => ev.eventId === s.eventId) && <option value={s.eventId}>Event {s.eventId}</option>}
+                    </select>
+                  </label>
+                )}
               </li>
             ))}
           </ul>
