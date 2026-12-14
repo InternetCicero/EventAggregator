@@ -63,9 +63,11 @@ const projectRow = (id) => (Number.isInteger(id) && id > 0 ? db.prepare('SELECT 
 
 // Darf diese Person das Projekt sehen?
 function canSee(viewerId, p) {
+  if (p.owner_id === viewerId) return true;
+  if (p.hidden_by_admin) return false; // vom Betreiber ausgeblendet: für niemanden sonst sichtbar, auch nicht für Bewerber
   const m = memberRow(p.id, viewerId);
   if (m && ['accepted', 'applied'].includes(m.status)) return true;
-  if (p.hidden_by_admin || p.status === 'closed') return false;
+  if (p.status === 'closed') return false;
   if (p.owner_id !== viewerId && blocked(viewerId, p.owner_id)) return false;
   return isVisibleMember(p.owner_id);
 }
@@ -126,13 +128,15 @@ function detail(viewerId, id) {
   const base = shape(p, viewerId);
   const isOwner = p.owner_id === viewerId;
   const rows = db.prepare('SELECT m.*, pp.public_id, pp.display_name FROM project_members m LEFT JOIN public_profiles pp ON pp.user_id = m.user_id WHERE m.project_id = ? ORDER BY m.created_at').all(p.id);
-  const person = (r) => ({ publicId: r.public_id ?? null, displayName: r.display_name ?? 'Mitglied', role: r.role, confirmed: Boolean(r.completion_confirmed_at) });
+  // Namen nur, solange die Person ihr Profil freigegeben hat und niemand blockiert ist (sonst "Mitglied")
+  const shown = (r) => r.user_id === viewerId || (isVisibleMember(r.user_id) && !blocked(viewerId, r.user_id));
+  const person = (r) => ({ publicId: r.public_id && shown(r) ? r.public_id : null, displayName: r.display_name && shown(r) ? r.display_name : 'Mitglied', role: r.role, confirmed: Boolean(r.completion_confirmed_at) });
   const me = rows.find((r) => r.user_id === viewerId);
   const confirmedMe = Boolean(me?.completion_confirmed_at);
   return {
     ...base,
     team: rows.filter((r) => r.status === 'accepted').map(person),
-    applicants: isOwner ? rows.filter((r) => r.status === 'applied').map((r) => ({ publicId: r.public_id ?? null, displayName: r.display_name ?? 'Mitglied' })) : undefined,
+    applicants: isOwner ? rows.filter((r) => r.status === 'applied').map((r) => ({ publicId: r.public_id && shown(r) ? r.public_id : null, displayName: r.display_name && shown(r) ? r.display_name : 'Mitglied' })) : undefined,
     canConfirm: p.status === 'done' && me?.status === 'accepted' && !confirmedMe && now() - p.completed_at <= CONFIRM_WINDOW,
     confirmedByMe: confirmedMe,
     canApply: p.status === 'open' && !me && isVisibleMember(viewerId) && base.members < p.max_members,
@@ -250,7 +254,12 @@ function doneProjects(userId) {
     .map((r) => ({ id: r.id, title: r.title, category: r.category, skills: JSON.parse(r.skills || '[]') }));
 }
 
+// Darf diese Person von dem Projekt wissen? (für Meldungen, damit sie keine Existenz verraten)
+const visibleTo = (viewerId, id) => {
+  const p = projectRow(id);
+  return Boolean(p && canSee(viewerId, p));
+};
 const setHidden = (id, hidden) => db.prepare('UPDATE projects SET hidden_by_admin = ? WHERE id = ?').run(hidden ? 1 : 0, id).changes === 1;
 const exists = (id) => Boolean(projectRow(id));
 
-module.exports = { create, list, detail, apply, decide, leave, setStatus, confirmCompletion, doneProjects, setHidden, exists, projectRow, memberRow, CATEGORIES, FORMATS, LIMITS };
+module.exports = { create, list, detail, apply, decide, leave, setStatus, confirmCompletion, doneProjects, setHidden, exists, visibleTo, projectRow, memberRow, CATEGORIES, FORMATS, LIMITS };

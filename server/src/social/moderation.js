@@ -16,7 +16,7 @@ class ModerationError extends Error {
 
 function report(userId, kind, targetId, reason, now = Date.now()) {
   if (!KINDS.includes(kind) || !REASONS.includes(reason)) throw new ModerationError('Ungültige Meldung.');
-  if (kind === 'profile' ? !profiles.userIdOfPublicId(targetId) : !/^\d{1,9}$/.test(targetId) || !require('../projects/service').exists(Number(targetId))) throw new ModerationError('Nicht gefunden', 404);
+  if (kind === 'profile' ? !profiles.userIdOfPublicId(targetId) : !/^\d{1,9}$/.test(targetId) || !require('../projects/service').visibleTo(userId, Number(targetId))) throw new ModerationError('Nicht gefunden', 404);
   const recent = db.prepare('SELECT COUNT(*) AS n FROM reports WHERE reporter_user_id = ? AND created_at > ?').get(userId, now - DAY).n;
   if (recent >= MAX_REPORTS_PER_DAY) throw new ModerationError('Heute sind schon viele Meldungen eingegangen. Bitte morgen wieder.', 429);
   // doppelte Meldung derselben Person zum selben Ziel bleibt folgenlos (kein Hinweis darauf, was schon gemeldet wurde)

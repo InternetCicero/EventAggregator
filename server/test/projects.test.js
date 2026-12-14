@@ -184,3 +184,18 @@ test('Erfahrungssignal: nur eigene Daten, Projekte und Empfehlungen als Zahlen',
   const anon = await fetch(`${base}/me/signals`);
   assert.equal(anon.status, 401);
 });
+
+test('Sicherheit: Namen nur bei Freigabe, ausgeblendete Projekte für Bewerber unsichtbar, Meldung verrät keine fremden Projekte', async () => {
+  const id = (await u.Olga.post('/me/projects', input({ title: 'Namenstest' }))).json.id;
+  await u.Quint.post(`/me/projects/${id}/apply`, {});
+  await u.Olga.post(`/me/projects/${id}/members/${ids.Quint.pub}/accept`, {});
+  const names = async () => (await u.Olga.get(`/me/projects/${id}`)).json.team.map((m) => m.displayName);
+  assert.deepEqual(await names(), ['Olga', 'Quint']);
+  await u.Quint.put('/me/visibility', { showProfile: false });
+  assert.deepEqual(await names(), ['Olga', 'Mitglied'], 'zurückgenommene Freigabe zeigt keinen Namen mehr');
+  await u.Quint.put('/me/visibility', { showProfile: true });
+  projects.setHidden(id, true);
+  assert.equal((await u.Quint.get(`/me/projects/${id}`)).status, 404, 'Mitglied sieht ausgeblendetes Projekt nicht');
+  assert.equal((await u.Olga.get(`/me/projects/${id}`)).status, 200, 'Inhaberin schon (sie kann es noch beenden)');
+  assert.equal((await u.Rita.post('/me/reports', { kind: 'project', id: String(id), reason: 'spam' })).status, 404);
+});
