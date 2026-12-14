@@ -31,7 +31,7 @@ export default function Profil() {
   const [open, setOpenMap] = useState(() => {
     const p = loadProfile(browserStorage());
     if (!hasContent(p)) return { interests: true }; // neues Profil: Interessen gleich offen
-    return {};
+    return p.goals.length ? { goals: true } : {}; // mit Zielen: Schritte und Stand sind die Hauptsache
   });
   const setOpen = (id, value) => setOpenMap((o) => ({ ...o, [id]: value }));
 

@@ -70,3 +70,17 @@ test('AC-13: drei Ziele mit je 8 Schritten rechnen unter 50 ms', () => {
   for (let i = 0; i < 100; i++) goalsProgress(p);
   assert.ok(performance.now() - t < 50);
 });
+
+import { GOAL_IDEAS, ideasFor } from '../src/lib/profile/goalIdeas.js';
+import { GOAL_KINDS } from '../src/lib/matching/profile.js';
+
+test('AC-15: je Zielart drei Ideen, passend lang, ohne Doppelte; unbekannte Art fällt auf "Sonstiges"', () => {
+  for (const kind of GOAL_KINDS) {
+    const ideas = GOAL_IDEAS[kind];
+    assert.equal(ideas?.length, 3, kind);
+    assert.equal(new Set(ideas).size, 3, kind);
+    for (const t of ideas) assert.ok(t.length > 0 && t.length <= LIMITS.stepText, t);
+  }
+  assert.deepEqual(ideasFor('Unbekannt'), GOAL_IDEAS.Sonstiges);
+  assert.deepEqual(ideasFor(undefined), GOAL_IDEAS.Sonstiges);
+});
