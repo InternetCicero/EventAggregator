@@ -8,7 +8,6 @@ import {
   SKILL_LEVELS,
 } from '../lib/matching/profile';
 import { summarizeList } from '../lib/profile/summary';
-import GoalStands from './GoalStands';
 import ProfileCard from './ProfileCard';
 
 // Abschnitte von Profil v2 (Spec 2026-12-11-profil-v2, Abschnitt 5 und 8): Studium, Erfahrung,
@@ -214,7 +213,6 @@ export default function PersonalSections({ draft, onChange, categories, open, se
         field="goals"
         legend="Ziele"
         hint="Bis zu drei."
-        intro={<GoalStands draft={draft} setOpen={setOpen} />}
         addLabel="Ziel hinzufügen"
         itemLabel={(it, i) => `Ziel ${it.kind || i + 1}`}
         renderItem={(it, set) => (
