@@ -2598,3 +2598,78 @@ button.map-toggle {
   background: none;
   color: #7f2f24;
 }
+
+/* Stand je Ziel (Spec 2026-12-14-ziele-level) */
+.goal-stands {
+  list-style: none;
+  margin: 0 0 14px;
+  padding: 0;
+  display: grid;
+  gap: 12px;
+}
+.goal-stand {
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 10px 12px;
+  background: var(--surface);
+}
+.goal-stand-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.goal-stand-title {
+  font-weight: 600;
+  color: var(--heading);
+  font-size: 0.9rem;
+}
+.goal-stand-name {
+  font-size: 0.85rem;
+  font-style: italic;
+}
+.goal-stand-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+  margin: 8px 0;
+}
+.goal-stand-bar span {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+}
+.goal-stand-bar span.is-on {
+  background: var(--navy);
+}
+.goal-stand-next {
+  margin: 0 0 4px;
+  font-size: 0.85rem;
+}
+.goal-stand-link {
+  all: unset;
+  cursor: pointer;
+  color: var(--navy);
+  text-decoration: underline;
+}
+.goal-stand-link:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+.goal-stand-blocks summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--muted, #555);
+}
+.goal-stand-blocks ul {
+  list-style: none;
+  margin: 6px 0 0;
+  padding: 0;
+  font-size: 0.85rem;
+  display: grid;
+  gap: 2px;
+}
+.goal-stand-blocks li.is-met {
+  color: var(--heading);
+}
