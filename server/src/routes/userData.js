@@ -38,8 +38,8 @@ function profileProblem(data) {
     if (!Array.isArray(goal.steps) || goal.steps.length > 8) return 'profile.goals[].steps muss eine Liste mit höchstens 8 Einträgen sein';
     for (const step of goal.steps) {
       const ok =
-        step && typeof step === 'object' && !Array.isArray(step) && typeof step.text === 'string' && step.text.trim().length >= 1 && step.text.length <= 100 && typeof step.done === 'boolean';
-      if (!ok) return 'profile.goals[].steps braucht Einträge mit text (1 bis 100 Zeichen) und done (true oder false)';
+        step && typeof step === 'object' && !Array.isArray(step) && typeof step.text === 'string' && step.text.trim().length >= 1 && step.text.length <= 100 && typeof step.done === 'boolean' && Object.keys(step).every((k) => k === 'text' || k === 'done');
+      if (!ok) return 'profile.goals[].steps braucht Einträge mit text (1 bis 100 Zeichen) und done (true oder false) und sonst nichts';
     }
   }
   return null;

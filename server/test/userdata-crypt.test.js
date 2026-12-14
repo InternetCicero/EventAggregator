@@ -92,6 +92,7 @@ test('Profil: Schritte je Ziel werden streng geprüft (Spec 2026-12-14-ziele-lev
   assert.equal(await put([{ kind: 'Praktikum finden', steps: [{ text: 'x', done: 'ja' }] }]), 400, 'done kein Wahrheitswert');
   assert.equal(await put([{ kind: 'Praktikum finden', steps: [{ text: 5, done: true }] }]), 400, 'text kein String');
   assert.equal(await put([{ kind: 'Praktikum finden', steps: [null] }]), 400, 'null');
+  assert.equal(await put([{ kind: 'Praktikum finden', steps: [{ text: 'x', done: true, extra: 1 }] }]), 400, 'Zusatzschlüssel');
   assert.equal(await put(['x']), 400, 'Ziel ist kein Objekt');
   // Rundlauf: gespeichert und unverändert zurück
   await put([{ kind: 'Praktikum finden', steps: [ok] }]);
