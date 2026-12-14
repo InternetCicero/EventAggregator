@@ -95,6 +95,18 @@ router.get('/signals', (req, res) => {
   });
 });
 
+// Geschützte Ressourcen
+const resources = require('../resources/service');
+router.get('/resources', (req, res) => res.json(resources.list(req.auth.userId)));
+router.post('/resources/:rid/unlock', wrap((req, res) => res.json(resources.unlock(req.auth.userId, req.params.rid))));
+router.get('/resources/:rid/content', wrap((req, res) => {
+  const c = resources.content(req.auth.userId, req.params.rid);
+  if (c.type === 'link') return res.json(c);
+  res.setHeader('X-Content-Type-Options', 'nosniff');
+  res.setHeader('Cache-Control', 'private, no-store');
+  res.download(c.path, c.name);
+}));
+
 // Projekte und Empfehlungen
 const projectId = (req) => (/^\d{1,9}$/.test(req.params.id) ? Number(req.params.id) : 0);
 router.get('/projects', (req, res) => res.json(projects.list(req.auth.userId, { scope: req.query.scope, category: req.query.category, format: req.query.format })));

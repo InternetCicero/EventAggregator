@@ -1,0 +1,99 @@
+// Geschützte Ressourcen (Spec 2026-12-14-geschuetzte-ressourcen)
+process.env.EVENTS_DB_PATH = ':memory:';
+process.env.RATE_LIMIT = 'off';
+const { registerAndLogin } = require('./helpers/authHarness');
+const { test, before, after } = require('node:test');
+const assert = require('node:assert/strict');
+const app = require('../src/app');
+const db = require('../src/db/index');
+const accessCodes = require('../src/auth/accessCodes');
+const ledger = require('../src/xp/ledger');
+const resources = require('../src/resources/service');
+const { emailLookup } = require('../src/auth/crypto');
+
+let server;
+let base;
+let a;
+let b;
+let aId;
+const RID = 'bewerbungs-checkliste';
+
+before(async () => {
+  server = app.listen(0);
+  await new Promise((r) => server.once('listening', r));
+  base = `http://127.0.0.1:${server.address().port}/api`;
+  const code = accessCodes.createCode({ label: 'R', maxUses: 10 });
+  a = await registerAndLogin(base, 'ra@example.org', code.code);
+  b = await registerAndLogin(base, 'rb@example.org', code.code);
+  aId = db.prepare('SELECT id FROM users WHERE email_hmac = ?').get(emailLookup('ra@example.org')).id;
+});
+after(() => server.close());
+
+test('ohne Anmeldung kein Zugriff; Liste zeigt Kosten, aber keinen Inhalt', async () => {
+  assert.equal((await fetch(`${base}/me/resources`)).status, 401);
+  assert.equal((await fetch(`${base}/me/resources/${RID}/content`)).status, 401);
+  const l = (await a.get('/me/resources')).json;
+  assert.equal(l.balance, 0);
+  assert.deepEqual(Object.keys(l.items[0]).sort(), ['cost', 'description', 'id', 'title', 'type', 'unlocked']);
+  assert.equal(l.items[0].unlocked, false);
+});
+
+test('ohne Freischaltung gibt es keinen Inhalt; zu wenig Punkte: 402, Guthaben bleibt', async () => {
+  assert.equal((await a.get(`/me/resources/${RID}/content`)).status, 404);
+  assert.equal((await a.post(`/me/resources/${RID}/unlock`, {})).status, 402);
+  assert.equal((await a.get('/me/resources')).json.balance, 0);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM unlocks').get().n, 0);
+});
+
+test('Freischalten bucht einmal, Inhalt nur für die Käuferin, Level bleibt', async () => {
+  ledger.award(aId, 'attend', 'e1');
+  ledger.award(aId, 'attend', 'e2');
+  ledger.award(aId, 'attend_proof', 'e2');
+  ledger.award(aId, 'project_done', 'p1');
+  const before = ledger.summary(aId).level;
+  const total = ledger.total(aId);
+  const ok = await a.post(`/me/resources/${RID}/unlock`, {});
+  assert.equal(ok.status, 200, ok.text);
+  assert.equal(ok.json.balance, total - 25);
+  assert.equal((await a.post(`/me/resources/${RID}/unlock`, {})).status, 409, 'nicht doppelt');
+  assert.equal((await a.get('/me/resources')).json.balance, total - 25);
+  assert.equal(ledger.summary(aId).level, before, 'Ausgeben senkt das Level nicht');
+  const viaClient = await a.get(`/me/resources/${RID}/content`);
+  assert.equal(viaClient.status, 200);
+  assert.match(viaClient.text, /Checkliste: Bewerbung/);
+  assert.equal((await b.get(`/me/resources/${RID}/content`)).status, 404, 'andere Konten bekommen nichts');
+});
+
+test('viele gleichzeitige Freischaltungen buchen höchstens einmal und nie ins Minus', async () => {
+  const c = await registerAndLogin(base, 'rc@example.org', accessCodes.createCode({ label: 'R2', maxUses: 3 }).code);
+  const cId = db.prepare('SELECT id FROM users WHERE email_hmac = ?').get(emailLookup('rc@example.org')).id;
+  for (let i = 0; i < 3; i += 1) ledger.award(cId, 'attend', `x${i}`); // 30 Punkte
+  const results = await Promise.all(Array.from({ length: 6 }, () => c.post(`/me/resources/${RID}/unlock`, {})));
+  assert.equal(results.filter((r) => r.status === 200).length, 1);
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM unlocks WHERE user_id = ?').get(cId).n, 1);
+  assert.ok(resources.balance(cId) >= 0);
+});
+
+test('unbekannte und manipulierte Kennungen führen nirgendwohin', async () => {
+  for (const id of ['..', '..%2F..%2Fetc%2Fpasswd', 'nope', 'x'.repeat(200)]) {
+    assert.equal((await a.get(`/me/resources/${id}/content`)).status, 404, id);
+    assert.equal((await a.post(`/me/resources/${id}/unlock`, {})).status, 404, id);
+  }
+  assert.equal(resources.find('../resources'), undefined);
+});
+
+test('der Ordner protected ist nicht öffentlich erreichbar', async () => {
+  for (const p of ['/protected/bewerbungs-checkliste.md', '/protected/resources.json', '/api/protected/bewerbungs-checkliste.md']) {
+    const r = await fetch(`http://127.0.0.1:${server.address().port}${p}`);
+    assert.notEqual(r.status, 200, p);
+  }
+});
+
+test('Löschung entfernt Freischaltungen, Export enthält sie, Admin sieht nur Zahlen', async () => {
+  const exp = (await a.get('/auth/me/export')).json;
+  assert.equal(exp.unlocks[0].resourceId, RID);
+  const del = await a.delete('/auth/me');
+  assert.ok([200, 204].includes(del.status));
+  assert.equal(db.prepare('SELECT COUNT(*) AS n FROM unlocks WHERE user_id = ?').get(aId).n, 0);
+  assert.equal(typeof resources.stats()[0].unlocks, 'number');
+});

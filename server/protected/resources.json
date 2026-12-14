@@ -1,0 +1,10 @@
+[
+  {
+    "id": "bewerbungs-checkliste",
+    "title": "Checkliste: Bewerbung in 10 Schritten",
+    "description": "Eine kompakte Checkliste vom Lesen der Stelle bis zur Auswertung von Absagen.",
+    "cost": 25,
+    "type": "datei",
+    "file": "bewerbungs-checkliste.md"
+  }
+]

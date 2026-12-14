@@ -18,6 +18,7 @@ import Profil from './pages/Profil';
 import Zusagen from './pages/Zusagen';
 import Statistik from './pages/Statistik';
 import Sichtbarkeit from './pages/Sichtbarkeit';
+import Ressourcen from './pages/Ressourcen';
 import Kontakte from './pages/Kontakte';
 import Rangliste from './pages/Rangliste';
 import Projekte from './pages/Projekte';
@@ -119,6 +120,7 @@ export default function App() {
           <Route path="/profil" element={<Profil />} />
           <Route path="/zusagen" element={<Zusagen />} />
           <Route path="/statistik" element={<Statistik />} />
+          <Route path="/ressourcen" element={<Ressourcen />} />
           <Route path="/sichtbarkeit" element={<Sichtbarkeit />} />
           <Route path="/netzwerk" element={<Kontakte />} />
           <Route path="/netzwerk/rangliste" element={<Rangliste />} />

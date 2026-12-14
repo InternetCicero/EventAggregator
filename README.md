@@ -198,6 +198,10 @@ Spezifikation: [docs/specs/2026-12-14-projekte-empfehlungen.md](docs/specs/2026-
 
 Spezifikation: [docs/specs/2026-12-14-job-passung.md](docs/specs/2026-12-14-job-passung.md). Stellen werden im Browser nach dem eigenen Profil sortiert (Stellenart, Fähigkeiten, Ort, Abschluss, Sprache) mit Begründung; mit Konto kommt ein gedeckelter Aufschlag für belegte Erfahrung (abgeschlossene Projekte, Empfehlungen) dazu.
 
+## Geschützte Ressourcen (Vision Stufe I, nur mit Konto)
+
+Spezifikation: [docs/specs/2026-12-14-geschuetzte-ressourcen.md](docs/specs/2026-12-14-geschuetzte-ressourcen.md). Unter „Ich → Ressourcen“ schalten Mitglieder Inhalte mit Punkten (verdiente XP minus Ausgaben) frei; das Level sinkt dadurch nie. Neue Ressourcen legt der Betreiber in `server/protected/` ab und trägt sie in `server/protected/resources.json` ein (`id`, `title`, `description`, `cost`, `type`: `datei` mit `file` oder `link` mit `https`-URL). Der Ordner wird nie öffentlich ausgeliefert.
+
 ## Arbeitsstil-Check
 
 Auf "Für dich" startet "Check starten" (`/fuer-dich/check`) neun kurze Fragen zu Vorlieben bei Events. Daraus entstehen drei Achsen (Rahmen, Austausch, Tempo), einer von acht Typen (Dealmaker, Netzwerker, Case-Junkie, Strategie-Nerd, Pitch-Pirat, Kaffee-Connector, Techie, Tüftler) und ein Vorschlag fürs Profil, den man vor dem Übernehmen abwählen kann. Bestehende Profile werden zusammengeführt (Standard) oder ersetzt. Alles läuft im Browser: Die Antworten werden nicht gespeichert, im Profil (`localStorage`) bleiben nur Typ, Achsenwerte und die übernommenen Vorschläge. Es ist ein Vorlieben-Check, kein Persönlichkeitstest.

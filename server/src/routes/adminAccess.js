@@ -89,6 +89,8 @@ for (const action of ['hide', 'unhide']) {
   });
 }
 
+router.get('/resources', (req, res) => res.json(require('../resources/service').stats()));
+
 router.get('/log', (req, res) => {
   const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 100));
   res.json(db.prepare('SELECT id, at, kind, user_id, ip_trunc, detail FROM security_log ORDER BY id DESC LIMIT ?').all(limit));

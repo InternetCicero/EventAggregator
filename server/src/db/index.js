@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 14;
+const CURRENT_SCHEMA_VERSION = 15;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -656,6 +656,15 @@ db.exec(`
     UNIQUE (project_id, author_id, recipient_id)
   );
   CREATE INDEX IF NOT EXISTS idx_recommendations_recipient ON recommendations(recipient_id, status);
+  -- Stufe I: freigeschaltete geschützte Ressourcen (Punkte = verdiente XP minus ausgegebene Kosten)
+  CREATE TABLE IF NOT EXISTS unlocks (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    resource_id TEXT NOT NULL,
+    cost INTEGER NOT NULL CHECK (cost >= 0),
+    source TEXT NOT NULL DEFAULT 'points' CHECK (source IN ('points')),
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, resource_id)
+  );
 `);
 
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {

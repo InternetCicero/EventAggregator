@@ -70,6 +70,16 @@ Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten 
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b; Empfehlung auf dem Profil lit. a (Freigabe) |
 | Löschfristen | mit dem Konto; eigene Projekte/Empfehlungen jederzeit |
 
+### 2e. Freischaltungen (Vision Stufe I)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Punkte gegen redaktionelle Inhalte einlösen |
+| Daten | welche Ressource, Kosten, Zeitpunkt |
+| Sichtbarkeit | nur das Mitglied; Betreiber sieht Zählungen je Ressource |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b |
+| Löschfristen | mit dem Konto |
+
 ## 3. Eingereichte Events und Stellen (besteht bereits)
 
 | Feld | Inhalt |

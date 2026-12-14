@@ -5,9 +5,11 @@ import { api } from '../../api';
 export default function ModerationAdmin() {
   const [items, setItems] = useState(null);
   const [error, setError] = useState(null);
+  const [res, setRes] = useState([]);
   const load = useCallback(() => api.admin.getReports().then(setItems).catch((e) => setError(e.message)), []);
   useEffect(() => {
     load();
+    api.admin.getResourceStats().then(setRes).catch(() => {});
   }, [load]);
   const run = (fn) => fn().then(load).catch((e) => setError(e.message));
   if (!items) return <p className="hint">{error || 'Lädt …'}</p>;
@@ -54,6 +56,18 @@ export default function ModerationAdmin() {
           ))}
         </tbody>
       </table>
+      {res.length > 0 && (
+        <>
+          <h2>Freischaltungen</h2>
+          <ul>
+            {res.map((r) => (
+              <li key={r.id}>
+                {r.title} ({r.cost} Punkte): {r.unlocks}
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
     </section>
   );
 }
