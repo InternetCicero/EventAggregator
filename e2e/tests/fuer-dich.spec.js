@@ -124,6 +124,9 @@ test('AC-11: Datenschutzerklärung beschreibt das Profil', async ({ page }) => {
   await expect(page.locator('.legal-page')).toContainText('CV einlesen (Beta)');
   await expect(page.locator('.legal-page')).toContainText('nicht hochgeladen und nicht gespeichert');
   await expect(page.locator('.legal-page')).toContainText('Anbieter dieses Dienstes');
+  // Ziele und Schritte
+  await expect(page.locator('.legal-page')).toContainText('Ziele und Schritte:');
+  await expect(page.locator('.legal-page')).toContainText('nur aus Ihren abgehakten Schritten in Ihrem Browser berechnet');
 });
 
 test('Profil v2: Studium, Erfahrung, Fähigkeiten, Sprachen und Ziele anlegen, speichern, neu laden, entfernen', async ({ page }) => {
@@ -345,4 +348,41 @@ test('Schritte mit der eigenen KI: Prompt ohne Profildaten, Antwort prüfen, aus
   expect(requests.filter((r) => /Zz-Fachtest|Zz-Skilltest|Zz-Notiztest|Fallstudien/.test(r))).toEqual([]);
   await expectNoPageOverflow(page);
   expectClean(seen);
+});
+
+test('Für dich: Hinweis zum Hauptziel mit nächstem Schritt, Schritte festlegen, Ziel setzen (Stufe B, AC-3, AC-16)', async ({ page }) => {
+  const seen = watchPage(page);
+  const profile = (goals) => ({ version: 2, categories: ['Networking'], goals });
+  const g = (kind, steps) => ({ kind, field: 'Consulting', horizon: null, note: '', ...(steps ? { steps } : {}) });
+  const set = (p) => page.addInitScript((v) => localStorage.setItem('studenthub.profile', JSON.stringify(v)), p);
+  // Hauptziel (erstes Ziel) mit Schritten: Stufe und nächster offener Schritt
+  await set(profile([g('Gründen', [{ text: 'Idee aufschreiben', done: true }, { text: 'Mit drei Nutzern sprechen', done: false }, { text: 'Ein Start-up-Event besuchen', done: false }]), g('Praktikum finden')]));
+  await page.goto('/fuer-dich');
+  const hint = page.locator('.goal-hint');
+  await expect(hint).toContainText('Dein Ziel: Gründen');
+  await expect(hint).toContainText('Folienschmied');
+  await expect(hint.getByRole('link')).toHaveText('Nächster Schritt: Mit drei Nutzern sprechen ›');
+  await hint.getByRole('link').click();
+  await expect(page).toHaveURL(/\/profil$/);
+  expectClean(seen);
+});
+
+test('Für dich: Ziel ohne Schritte und Profil ohne Ziel', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('studenthub.profile')) localStorage.setItem('studenthub.profile', JSON.stringify({ version: 2, categories: ['Networking'], goals: [{ kind: 'Praktikum finden', field: 'Consulting', horizon: null, note: '' }] }));
+  });
+  await page.goto('/fuer-dich');
+  await expect(page.locator('.goal-hint')).toContainText('Dein Ziel: Praktikum finden');
+  await expect(page.locator('.goal-hint').getByRole('link', { name: /Schritte festlegen/ })).toBeVisible();
+  await page.evaluate(() => localStorage.setItem('studenthub.profile', JSON.stringify({ version: 2, categories: ['Networking'] })));
+  await page.reload();
+  await expect(page.locator('.goal-hint').getByRole('link', { name: /Ziel setzen/ })).toBeVisible();
+  await expectNoPageOverflow(page);
+});
+
+test('Für dich: alle Schritte erledigt', async ({ page }) => {
+  await page.addInitScript(() => localStorage.setItem('studenthub.profile', JSON.stringify({ version: 2, categories: ['Networking'], goals: [{ kind: 'Sonstiges', field: '', horizon: null, note: '', steps: [{ text: 'a', done: true }, { text: 'b', done: true }, { text: 'c', done: true }] }] })));
+  await page.goto('/fuer-dich');
+  await expect(page.locator('.goal-hint')).toContainText('Dirigent der Decks');
+  await expect(page.locator('.goal-hint')).toContainText('Alle Schritte erledigt');
 });

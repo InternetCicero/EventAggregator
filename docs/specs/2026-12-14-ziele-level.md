@@ -3,6 +3,7 @@
 - **Status:** Approved
 - **Approved:** 2026-12-14
 - **Version:** 1.0 (ersetzt die Fassung 0.1 mit festen Bausteinen)
+- **Umsetzung:** Schritte 1 bis 4 umgesetzt (2026-12-14)
 - **Autor:** Laurenz Polanski (mit Claude)
 - **Erstellt:** 2026-12-14
 - **Baut auf:** `docs/vision.md` (Stufe B), `2026-12-11-profil-v2.md` (Ziele im Profil, Prompt für die eigene KI), `2026-12-08-konten.md` (verschlüsselte Synchronisierung)

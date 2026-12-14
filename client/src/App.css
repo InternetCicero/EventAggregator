@@ -2751,3 +2751,15 @@ button.map-toggle {
   width: 100%;
   box-sizing: border-box;
 }
+
+/* Hinweis zum Hauptziel in "Für dich" (Spec 2026-12-14-ziele-level, Abschnitt 7) */
+.goal-hint {
+  margin: 0 0 12px;
+  padding: 8px 12px;
+  border: 1px solid var(--border);
+  border-left: 3px solid var(--navy);
+  border-radius: 4px;
+  background: var(--surface);
+  font-size: 0.85rem;
+  overflow-wrap: anywhere;
+}
