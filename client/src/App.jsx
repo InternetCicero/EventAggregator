@@ -98,8 +98,8 @@ export default function App() {
         </div>
       </header>
 
-      <VisibilityPrompt />
       <main className="app-main">
+        <VisibilityPrompt />
         <Routes>
           <Route path="/" element={<EventList />} />
           <Route path="/entdecken" element={<Entdecken />} />

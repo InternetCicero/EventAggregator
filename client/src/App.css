@@ -2783,7 +2783,7 @@ button.map-toggle {
 .stats-bar span { display: block; height: 100%; background: currentColor; border-radius: 0.3rem; }
 
 /* Stufe E: Sichtbarkeit */
-.visibility-prompt { background: var(--surface, #f6f7fb); border: 1px solid var(--border, #d8dce6); border-radius: 10px; padding: 0.75rem 1rem; margin: 0.75rem auto; max-width: 960px; }
+.visibility-prompt { background: var(--surface, #f6f7fb); border: 1px solid var(--border, #d8dce6); border-radius: 10px; padding: 0.75rem 1rem; margin: 0 0 20px; max-width: 680px; }
 .visibility-form, .visibility-flags { display: grid; gap: 0.75rem; max-width: 560px; }
 .check-row { display: flex; gap: 0.5rem; align-items: center; min-height: 44px; }
 .member-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
