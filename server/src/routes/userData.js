@@ -31,6 +31,17 @@ function profileProblem(data) {
     if (data[field] === undefined) continue;
     if (!Array.isArray(data[field]) || data[field].length > max) return `profile.${field} muss eine Liste mit höchstens ${max} Einträgen sein`;
   }
+  // Eigene Schritte je Ziel (Spec 2026-12-14-ziele-level, Abschnitt 5): höchstens 8, Text 1 bis 100 Zeichen, done ist ein Wahrheitswert
+  for (const goal of data.goals || []) {
+    if (!goal || typeof goal !== 'object' || Array.isArray(goal)) return 'profile.goals braucht Objekte';
+    if (goal.steps === undefined) continue;
+    if (!Array.isArray(goal.steps) || goal.steps.length > 8) return 'profile.goals[].steps muss eine Liste mit höchstens 8 Einträgen sein';
+    for (const step of goal.steps) {
+      const ok =
+        step && typeof step === 'object' && !Array.isArray(step) && typeof step.text === 'string' && step.text.trim().length >= 1 && step.text.length <= 100 && typeof step.done === 'boolean' && Object.keys(step).every((k) => k === 'text' || k === 'done');
+      if (!ok) return 'profile.goals[].steps braucht Einträge mit text (1 bis 100 Zeichen) und done (true oder false) und sonst nichts';
+    }
+  }
   return null;
 }
 
