@@ -21,4 +21,4 @@ Erfahrung lässt sich nur über bestätigte Projekte (Stufe G) aufbauen, ist ged
 
 ## 4. Akzeptanz
 
-`client/test/job-scorers.test.js` (Zielart, Abschluss/Sprache/Ort, Titel vs. Beschreibung, Frist, Deckelung, 500 Stellen unter 50 ms), `server/test/projects.test.js` (Signale), `e2e/tests/jobs-passung.spec.js`.
+`client/test/job-scorers.test.js` (Zielart, Abschluss/Sprache/Ort, Titel vs. Beschreibung, Frist, Deckelung, 500 Stellen unter 150 ms), `server/test/projects.test.js` (Signale), `e2e/tests/jobs-passung.spec.js`.
