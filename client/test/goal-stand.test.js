@@ -14,7 +14,7 @@ test('AC-4: ein leeres Profil erfüllt nichts, nächster Schritt ist der erste o
   const s = goalStand(goal({ field: '' }), prof(), []);
   assert.equal(s.done, 0);
   assert.equal(s.stage, 1);
-  assert.equal(s.stageName, 'Am Start');
+  assert.equal(s.stageName, 'Deckblatt-Autor');
   assert.deepEqual(s.next, { id: 'field', label: 'Bereich festlegen', to: 'goals' });
 });
 

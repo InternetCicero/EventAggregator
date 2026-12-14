@@ -3,7 +3,7 @@
 // Die Bausteine stehen als Daten in BLOCKS; Änderungen am Modell brauchen keine Änderung der Rechenlogik.
 import { fold, matchTerm } from '../matching/normalize.js';
 
-export const STAGES = ['Am Start', 'Auf dem Weg', 'Gut vorbereitet', 'Bereit'];
+export const STAGES = ['Deckblatt-Autor', 'Folienschmied', 'Storyline-Stratege', 'Dirigent der Decks'];
 const GOOD_LANGUAGE = ['B2', 'C1', 'C2', 'Muttersprache'];
 const MAX_SAVED_CHECKED = 200;
 

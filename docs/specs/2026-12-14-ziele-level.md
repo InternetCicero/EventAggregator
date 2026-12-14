@@ -51,7 +51,7 @@ Neue Zähler, die über die vorhandene anonyme Statistik hinausgehen, brauchen v
 | Risiko | Gegenmaßnahme |
 |---|---|
 | Scheingenauigkeit („Level 3 von 4“ wirkt wie ein Urteil über die Person) | Der Stand beschreibt **Vorbereitung**, nicht Wert. Wortwahl: „Vorbereitung“, nie „Bewertung“. Die Bausteine sind sichtbar und nachvollziehbar, keine versteckte Formel. |
-| Demotivation bei niedrigem Stand | Start gilt als Normalzustand; der erste Baustein ist immer klein und sofort machbar. Kein roter Balken, keine Warnung. |
+| Demotivation bei niedrigem Stand | Der Start („Deckblatt-Autor“) gilt als Normalzustand; der erste Baustein ist immer klein und sofort machbar. Kein roter Balken, keine Warnung. |
 | Druck durch Vergleich | Kein Vergleich mit anderen, kein Leaderboard in dieser Stufe (das ist Stufe F und bleibt freiwillig). |
 | Falsche Erkennung (CV-Import ist Beta) | Der Stand rechnet nur mit dem, was die Person bestätigt gespeichert hat. Fehlt ein Baustein wegen eines Erkennungsfehlers, korrigiert man ihn im Profil, der Stand folgt sofort. |
 
@@ -74,7 +74,7 @@ Neue Zähler, die über die vorhandene anonyme Statistik hinausgehen, brauchen v
 
 ## 4. Non-Goals
 
-- Keine XP, keine Teilnahme-Bestätigung (Stufe C). Bausteine daraus kommen erst mit Stufe C dazu.
+- Keine XP, keine Teilnahme-Bestätigung (Stufe C). **XP gibt es nur mit Konto** (Entscheidung 2026-12-14): Der Stand aus dieser Stufe bleibt ohne Konto nutzbar, XP und Verlauf brauchen dauerhafte Speicherung und sind der Grund, ein Konto anzulegen. Bausteine daraus kommen erst mit Stufe C dazu.
 - Kein Vergleich mit anderen, kein Leaderboard, keine öffentliche Anzeige (Stufen E und F)
 - Keine KI-Bewertung, keine Gehalts- oder Chancenprognose
 - Keine neuen Pflichtfelder; Ziele bleiben freiwillig
@@ -87,10 +87,10 @@ Neue Zähler, die über die vorhandene anonyme Statistik hinausgehen, brauchen v
 
 | Stufe | Name | Bedeutung |
 |---|---|---|
-| 1 | Am Start | Ziel gesetzt, noch kein Baustein erfüllt |
-| 2 | Auf dem Weg | 1 bis 2 Bausteine erfüllt |
-| 3 | Gut vorbereitet | 3 bis 4 Bausteine erfüllt |
-| 4 | Bereit | alle Bausteine erfüllt |
+| 1 | Deckblatt-Autor | Ziel gesetzt, noch kein Baustein erfüllt |
+| 2 | Folienschmied | 1 bis 2 Bausteine erfüllt |
+| 3 | Storyline-Stratege | 3 bis 4 Bausteine erfüllt |
+| 4 | Dirigent der Decks | alle Bausteine erfüllt |
 
 Die Stufe folgt aus der Zahl erfüllter Bausteine; der Balken hat vier Segmente. Es gibt je Ziel **fünf Bausteine**; die Schwellen gelten für fünf.
 
@@ -130,14 +130,14 @@ Mit Stufe C (Teilnahme) wird je Zielart ein Baustein „war bei einem Event im B
 **Karte „Ziele“ auf `/profil`**, je Ziel eine Zeile:
 
 ```
-Praktikum finden · Consulting          Auf dem Weg
+Praktikum finden · Consulting          Folienschmied
 [■■□□]                    Nächster Schritt: Fähigkeit hinzufügen ›
 ```
 
 - Vier Segmente, Stufenname rechts, darunter **ein** nächster Schritt als Link.
 - Der nächste Schritt springt dorthin, wo er erledigt wird: Karte „Fähigkeiten“ öffnet sich, oder „Für dich“ zeigt passende Events.
 - Antippen der Zeile klappt eine kurze Liste der fünf Bausteine auf (erfüllt mit Haken, offene ohne). Standardmäßig eingeklappt.
-- Bei Stufe „Bereit“ steht statt des nächsten Schritts: „Alles da. Schau dir passende Events an ›“.
+- Bei Stufe „Dirigent der Decks“ steht statt des nächsten Schritts: „Alles da. Schau dir passende Events an ›“.
 
 **„Für dich“:** Über der Liste ein schmaler Hinweis zum ersten Ziel: „Dein Ziel: Praktikum finden. Nächster Schritt: Fähigkeit hinzufügen ›“. Einklappbar, ein Zeile hoch. Ohne Ziel: ein Link „Ziel setzen“ statt des Hinweises.
 
@@ -145,13 +145,13 @@ Praktikum finden · Consulting          Auf dem Weg
 
 ## 7. Wirkung auf „Für dich“
 
-Wenn ein Baustein offen ist, der von einem Event erfüllt werden kann (Events im Bereich vorgemerkt, Start-up-Event, Workshop-Event), bekommt ein passendes Event in der Rangfolge einen **kleinen Bonus** (Gewicht 10 von aktuell 40 bis 20 für die anderen Teile) und den Grund „hilft bei deinem Ziel: …“. Der Bonus verdrängt keine starken Treffer aus Kategorie und Schlagwort; er sortiert nur gleich starke Events. Ohne Ziel oder mit „Bereit“ ändert sich die Rangfolge nicht.
+Wenn ein Baustein offen ist, der von einem Event erfüllt werden kann (Events im Bereich vorgemerkt, Start-up-Event, Workshop-Event), bekommt ein passendes Event in der Rangfolge einen **kleinen Bonus** (Gewicht 10 von aktuell 40 bis 20 für die anderen Teile) und den Grund „hilft bei deinem Ziel: …“. Der Bonus verdrängt keine starken Treffer aus Kategorie und Schlagwort; er sortiert nur gleich starke Events. Ohne Ziel oder mit „Dirigent der Decks“ ändert sich die Rangfolge nicht.
 
 ## 8. Akzeptanzkriterien
 
 - **AC-1:** Je Ziel zeigt die Karte „Ziele“ vier Segmente, den Stufennamen und genau einen nächsten Schritt.
 - **AC-2:** Ein Ziel ohne Bereich hat als nächsten Schritt „Bereich festlegen“ und höchstens Stufe 2.
-- **AC-3:** Die Stufe folgt aus der Zahl erfüllter Bausteine: 0 = Am Start, 1 bis 2 = Auf dem Weg, 3 bis 4 = Gut vorbereitet, 5 = Bereit.
+- **AC-3:** Die Stufe folgt aus der Zahl erfüllter Bausteine: 0 = Deckblatt-Autor, 1 bis 2 = Folienschmied, 3 bis 4 = Storyline-Stratege, 5 = Bereit.
 - **AC-4:** Jeder Baustein wird nur aus gespeicherten Profilangaben und der Merkliste abgeleitet; ein leeres Profil erfüllt keinen Baustein.
 - **AC-5:** „Im Bereich“ erkennt Synonyme und Wortstämme wie die Event-Passung (z. B. „Beratung“ passt zu „Consulting“).
 - **AC-6:** Eine geänderte Angabe im Profil oder in der Merkliste ändert den Stand sofort, ohne erneutes Laden.
@@ -160,7 +160,7 @@ Wenn ein Baustein offen ist, der von einem Event erfüllt werden kann (Events im
 - **AC-9:** „Für dich“ zeigt über der Liste einen einzeiligen, einklappbaren Hinweis zum ersten Ziel, ohne Ziel einen Link „Ziel setzen“.
 - **AC-10:** Events, die einen offenen Baustein füllen, rangieren bei gleichem Wert vor anderen und nennen den Grund; stärkere Treffer in Kategorie und Schlagwort bleiben davor.
 - **AC-11:** Der Stand wird nirgends gespeichert und löst keine Serveranfrage aus.
-- **AC-12:** Mit Tastatur bedienbar; der Fortschritt hat eine Textalternative („Stufe 2 von 4: Auf dem Weg“); Farbe ist nicht der einzige Hinweis.
+- **AC-12:** Mit Tastatur bedienbar; der Fortschritt hat eine Textalternative („Stufe 2 von 4: Folienschmied“); Farbe ist nicht der einzige Hinweis.
 - **AC-13:** Eine Seite mit drei Zielen und 30 Fähigkeiten rechnet unter 50 ms.
 - **AC-14:** Ohne Ziele, ohne Fähigkeiten, mit unvollständigen oder sehr langen Einträgen: kein Fehler, nichts erfunden.
 
@@ -184,6 +184,6 @@ Jeder Schritt geht einzeln live.
 ## 11. Offene Fragen
 
 1. **Bausteine und Schwellen** (Abschnitt 5) stimmen so? Das ist der inhaltlich wichtigste Punkt und der erste, den wir mit echten Nutzern prüfen.
-2. **Namen der vier Stufen** („Am Start“ bis „Bereit“) passend, oder lieber neutraler?
+2. **Namen der vier Stufen** („Deckblatt-Autor“ bis „Bereit“) passend, oder lieber neutraler?
 3. **Bonus in „Für dich“** (Abschnitt 7) schon in dieser Stufe, oder erst nachdem die Anzeige Rückmeldung bekommen hat?
 4. **Mehrere Ziele:** Genügt der Hinweis in „Für dich“ zum ersten Ziel, oder soll die Person das Ziel wählen können?

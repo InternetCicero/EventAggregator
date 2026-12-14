@@ -59,6 +59,7 @@ Die genaue Aufteilung wird weiter ausgearbeitet, bevor wir die Navigation umbaue
 ## 6. XP und Nachweise
 
 - **Grundhaltung:** vertrauensbasiert und positiv. Wir gehen davon aus, dass niemand betrügt, und bauen keine Kontrolle, die ehrliche Nutzer stört.
+- **XP gibt es nur mit Konto** (Entscheidung 2026-12-14). Der Stand je Ziel (Stufe B) bleibt ohne Konto nutzbar; XP, Verlauf und Statistik sind der Grund, ein Konto anzulegen.
 - **Zusage** („ich gehe hin“) bringt **keine XP**. XP gibt es erst nach dem Event mit „war dabei“.
 - **Gewichtung:** eigene Angabe < eigene Angabe mit Nachweis < von einem anderen Teilnehmer bestätigt.
 - **Nachweise (Ticket, Zusage-Mail):** Zunächst als **Textreferenz** (z. B. „Zusage per Mail vom …“), kein Datei-Upload. Begründung: Solange niemand Nachweise prüft, beweist ein Screenshot nichts, birgt aber Risiken. Tickets enthalten Namen, Bestellnummern und oft einen gültigen QR-Code, also personenbezogene und missbrauchbare Daten. Ein Upload kommt erst, wenn es einen Prüfprozess gibt, dann mit Schwärzungshinweis, Bildprüfung, Verschlüsselung und automatischer Löschung nach der Prüfung.
