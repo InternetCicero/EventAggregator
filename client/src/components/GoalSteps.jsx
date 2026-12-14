@@ -58,8 +58,12 @@ export default function GoalSteps({ goal, onChange, profile = null }) {
     }
   }
   function applyProposal() {
-    const chosen = proposal.items.filter((_, i) => proposal.selected.has(i));
-    setSteps([...steps, ...chosen].slice(0, LIMITS.goalSteps));
+    // gegen den aktuellen Stand prüfen: zwischen Auswerten und Übernehmen kann sich die Liste geändert haben
+    const have = new Set(steps.map((s) => fold(s.text)));
+    const chosen = proposal.items
+      .filter((item, i) => proposal.selected.has(i) && !have.has(fold(item.text)))
+      .slice(0, LIMITS.goalSteps - steps.length);
+    setSteps([...steps, ...chosen]);
     setProposal(null);
     setAiText('');
     setAiInfo(`${chosen.length} ${chosen.length === 1 ? 'Schritt' : 'Schritte'} übernommen.`);
@@ -204,7 +208,13 @@ export default function GoalSteps({ goal, onChange, profile = null }) {
           <summary>Schritte bearbeiten</summary>
           {steps.map((s, i) => (
             <div className="goal-edit-row" key={i}>
-              <input aria-label={`Schritt ${i + 1}`} value={s.text} maxLength={LIMITS.stepText} onChange={(e) => edit(i, e.target.value)} />
+              <input
+                aria-label={`Schritt ${i + 1}`}
+                value={s.text}
+                maxLength={LIMITS.stepText}
+                onChange={(e) => edit(i, e.target.value)}
+                onKeyDown={(e) => e.key === 'Enter' && e.preventDefault()} // Enter soll nicht das ganze Profil absenden
+              />
               <button type="button" className="btn-ghost" aria-label={`Schritt ${i + 1} nach oben`} disabled={i === 0} onClick={() => move(i, -1)}>
                 ↑
               </button>

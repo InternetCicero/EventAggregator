@@ -17,8 +17,8 @@ export function buildStepsPrompt(goal, profile = null) {
   const lines = [`- Ziel: ${q(goal?.kind)}`, `- Bereich: ${q(goal?.field) === '""' ? '(nicht angegeben)' : q(goal?.field)}`];
   if (goal?.horizon) lines.push(`- Bis wann: ${q(goal.horizon)}`);
   if (profile) {
-    const subjects = (profile.study ?? []).map((s) => s.subject).filter(Boolean).slice(0, MAX_HINT_STUDY);
-    const skills = (profile.skills ?? []).map((s) => s.name).filter(Boolean).slice(0, MAX_HINT_SKILLS);
+    const subjects = (profile.study ?? []).map((s) => s.subject).filter((t) => t && !containsContactData(t)).slice(0, MAX_HINT_STUDY);
+    const skills = (profile.skills ?? []).map((s) => s.name).filter((t) => t && !containsContactData(t)).slice(0, MAX_HINT_SKILLS);
     if (subjects.length) lines.push(`- Studienfach: ${subjects.map(q).join(', ')}`);
     if (skills.length) lines.push(`- Vorhandene Fähigkeiten: ${skills.map(q).join(', ')}`);
   }

@@ -110,3 +110,16 @@ test('AC-7: kein JSON, leer, zu lang, falsche Typen, sehr viele Einträge: Fehle
   assert.equal(code(() => parseStepsJson('{'.repeat(9000))), 'no-json');
   assert.ok(performance.now() - t < 200);
 });
+
+test('Sicherheitsprüfung: weitere Kontaktformen, Steuerzeichen, Emoji, Hinweise im Prompt', () => {
+  const r = parseStepsJson(JSON.stringify({ steps: [{ text: 'Ruf 01 51 23 45 67 an' }, { text: 'Besuche max-muster.de' }, { text: 'Schreib name(at)gmx.de' }, { text: 'Geburtstag 12.03.1999 notieren' }, { text: 'Drei Fallstudien üben' }] }));
+  assert.deepEqual(r.map((s) => s.text), ['Drei Fallstudien üben']);
+  const odd = parseStepsJson(JSON.stringify({ steps: [{ text: 'Plan‮ erstellen​' }, { text: '😀'.repeat(150) }] }));
+  assert.equal(odd[0].text, 'Plan erstellen');
+  assert.equal(Array.from(odd[1].text).length, 100);
+  assert.ok(!/[\ud800-\udbff](?![\udc00-\udfff])/.test(odd[1].text)); // kein halbes Surrogatpaar
+  const p = buildStepsPrompt({ kind: 'Sonstiges', field: 'X' }, { study: [{ subject: 'info@example.org' }, { subject: 'BWL' }], skills: [{ name: 'www.beispiel.de' }, { name: 'Excel' }] });
+  assert.match(p, /BWL/);
+  assert.match(p, /Excel/);
+  assert.doesNotMatch(p, /example|beispiel/);
+});

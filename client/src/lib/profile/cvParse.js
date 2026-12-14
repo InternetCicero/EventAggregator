@@ -38,9 +38,15 @@ const isPiiLine = (line) => isContactLine(line) || CV_WORD.test(line);
 const hasPiiCut = (line) => PII_CUT_PATTERNS.some((re) => new RegExp(re.source, re.flags.replace('g', '')).test(line));
 
 // Nur Kontaktdaten, Adresse und Geburtsangaben (ohne CV-Überschriftswörter und ohne Datumsprüfung): für freie Texte wie Schritte
+const EXTRA_CONTACT = [
+  /\b0\d(?:[\s/-]?\d){8,}\b/, // Telefonnummer mit Leerzeichen zwischen den Ziffern
+  /\b[\w-]+\.(?:de|com|net|org|io|eu|info|dev)\b/i, // Adresse ohne http oder www
+  /\(at\)|\[at\]/i, // verschleierte E-Mail
+  /\bgeburtstag\b.*\d{1,2}\.\s?\d{1,2}\./i, // "Geburtstag 12.03.1999"
+];
 export const containsContactData = (text) => {
   const t = String(text ?? '');
-  return isContactLine(t) || hasPiiCut(t);
+  return isContactLine(t) || hasPiiCut(t) || EXTRA_CONTACT.some((re) => re.test(t));
 };
 
 // Enthält der Text etwas, das nicht ins Profil gehört (Kontaktdaten, Geburtsdatum, Adresse)? Gilt auch für die KI-Antwort.
