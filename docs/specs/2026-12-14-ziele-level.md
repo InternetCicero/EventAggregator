@@ -1,7 +1,8 @@
 # Spec: Ziele mit eigenen Schritten und Fortschritt (Vision Stufe B)
 
-- **Status:** Entwurf (wartet auf Freigabe)
-- **Version:** 0.2 (ersetzt die Fassung 0.1 mit festen Bausteinen)
+- **Status:** Approved
+- **Approved:** 2026-12-14
+- **Version:** 1.0 (ersetzt die Fassung 0.1 mit festen Bausteinen)
 - **Autor:** Laurenz Polanski (mit Claude)
 - **Erstellt:** 2026-12-14
 - **Baut auf:** `docs/vision.md` (Stufe B), `2026-12-11-profil-v2.md` (Ziele im Profil, Prompt für die eigene KI), `2026-12-08-konten.md` (verschlüsselte Synchronisierung)
@@ -68,6 +69,8 @@ Ohne Tracking einzelner Personen: erstens Anteil der Ziele mit mindestens einem 
 
 - Je Ziel bis zu **8 Schritte** (Text, erledigt ja/nein), frei änderbar
 - Schritte von Hand anlegen, abhaken, bearbeiten, löschen, umsortieren (nach oben/unten)
+- **Ideen als Starthilfe:** je Zielart drei redaktionelle Beispielschritte zum Antippen und Anpassen, wie ein kleines Tutorial
+- **Hauptziel:** Ein Ziel lässt sich als Hauptziel festlegen; es erscheint in „Für dich“
 - **Prompt für die eigene KI** und Feld zum Einfügen der Antwort; Auswahl der Vorschläge
 - **Stand je Ziel** aus dem Anteil abgehakter Schritte, mit den vier Stufennamen
 - Anzeige in der Karte „Ziele“ (`/profil`) und als Hinweis in „Für dich“
@@ -82,7 +85,7 @@ Ohne Tracking einzelner Personen: erstens Anteil der Ziele mit mindestens einem 
 - Kein Vergleich mit anderen, kein Leaderboard, keine öffentliche Anzeige (Stufen E und F)
 - Keine KI-Bewertung des Plans auf unserer Seite
 - Keine Fristen, Erinnerungen oder Benachrichtigungen
-- Keine festen Vorlagen je Zielart (siehe offene Frage 2)
+- Keine Vorlagen, die automatisch Fortschritt zählen: Ideen werden nur auf Wunsch übernommen und erst nach dem Übernehmen gezählt
 
 ## 5. Datenmodell
 
@@ -127,11 +130,12 @@ Praktikum finden · Consulting            Folienschmied
 ```
 
 - Erledigte Schritte antippen oder per Checkbox abhaken; ein Fehlklick lässt sich zurücknehmen.
-- Ohne Schritte steht dort nur die Aufforderung „Schritte festlegen“ mit den beiden Wegen (von Hand, per KI).
+- Ohne Schritte steht dort die Aufforderung „Schritte festlegen“ mit drei Wegen: **Ideen** (drei Beispielschritte zur Zielart, je ein Tipp zum Übernehmen), von Hand, per KI. Die Ideen sind der Einstieg, weil sie keine Vorarbeit verlangen.
+- Mit mehr als einem Ziel steht je Ziel „Als Hauptziel festlegen“; das Hauptziel steht oben und mit Markierung.
 - Bearbeiten, Löschen und Umsortieren sind eingeklappt unter „Bearbeiten“; die Hauptaktion bleibt das Abhaken.
 - **„Schritte per KI vorschlagen“** öffnet das Einfügefeld aus dem CV-Import: Prompt kopieren, in der eigenen KI ausführen, Antwort einfügen, Vorschläge einzeln übernehmen.
 
-**„Für dich“:** über der Liste ein einzeiliger Hinweis zum ersten Ziel: „Dein Ziel: Praktikum finden · Folienschmied. Nächster Schritt: 3 Fallstudien üben ›“ (Link zum Profil). Ohne Ziel: „Ziel setzen ›“. Ohne Schritte: „Schritte festlegen ›“.
+**„Für dich“:** über der Liste ein einzeiliger Hinweis zum **Hauptziel** (ohne Auswahl das erste Ziel): „Dein Ziel: Praktikum finden · Folienschmied. Nächster Schritt: 3 Fallstudien üben ›“ (Link zum Profil). Ohne Ziel: „Ziel setzen ›“. Ohne Schritte: „Schritte festlegen ›“.
 
 ## 8. Prompt für die eigene KI
 
@@ -155,6 +159,8 @@ Praktikum finden · Consulting            Folienschmied
 - **AC-11:** Ohne Ziele, ohne Schritte, bei vorhandenen alten Profilen ohne `steps`: kein Fehler, nichts erfunden.
 - **AC-12:** Tastaturbedienung, Checkbox mit Beschriftung, Fortschritt mit Textalternative („Stufe 2 von 4: Folienschmied, 2 von 5 Schritten erledigt“), Farbe ist nicht der einzige Hinweis, Touch-Ziele mindestens 44 px.
 - **AC-13:** Die Seite mit drei Zielen und je 8 Schritten bleibt ohne Überlauf auf dem Handy; die Rechnung dauert unter 50 ms.
+- **AC-15:** Je Zielart gibt es drei Ideen; ein Tipp übernimmt sie als Schritt (änderbar), bereits vorhandene gleiche Schritte werden nicht doppelt angelegt, und nichts zählt, bevor es übernommen wurde.
+- **AC-16:** Ein Ziel lässt sich als Hauptziel festlegen. Technisch rückt es an die erste Stelle der Zielliste (kein neues Feld); „Für dich“ zeigt dieses Ziel.
 - **AC-14:** Die frühere Bausteinanzeige und der zugehörige Rechenkern sind entfernt; keine Funktion verlässt sich noch darauf.
 
 ## 10. Sicherheit und Datenschutz
@@ -171,7 +177,7 @@ Praktikum finden · Consulting            Folienschmied
 Jeder Schritt geht einzeln live.
 
 1. **Daten und Rechnung:** `steps` in Bereinigung und Server-Prüfung; Rechnung des Stands aus Schritten (`goalProgress.js`); die alte Bausteinrechnung und ihre Anzeige entfallen. Tests zu AC-2, AC-8, AC-11, AC-13, AC-14. Sicherheitsprüfung.
-2. **Anzeige und Bedienung auf `/profil`:** Schritte anlegen, abhaken, ändern, umsortieren; Stand je Ziel. Tests zu AC-1, AC-3, AC-4, AC-10, AC-12.
+2. **Anzeige und Bedienung auf `/profil`:** Schritte anlegen, abhaken, ändern, umsortieren; Ideen als Starthilfe; Hauptziel; Stand je Ziel. Tests zu AC-1, AC-3, AC-4, AC-10, AC-12, AC-15, AC-16.
 3. **Eigene KI:** Prompt, Einfügefeld, Auswertung, Vorschau und Auswahl. Tests zu AC-5 bis AC-7. Sicherheitsprüfung.
 4. **„Für dich“:** Hinweis zum ersten Ziel mit nächstem Schritt. Datenschutzerklärung ergänzen.
 
@@ -180,8 +186,10 @@ Jeder Schritt geht einzeln live.
 - **Stufe C:** „war dabei“ bei einem Event (nur mit Konto) kann einen verknüpften Schritt automatisch abhaken und gibt XP. Dafür bekommt ein Schritt optional einen Verweis auf ein Event; dort kommt auch der Bonus in der Rangfolge wieder, dann mit echter Grundlage.
 - **KI-Auswertung auf unserer Seite** (offen in der Vision): kann dieselben Schritte vorschlagen und die Lücke zum Ziel beurteilen.
 
-## 13. Offene Fragen
+## 13. Entscheidungen zu den früheren offenen Fragen (2026-12-14)
 
-1. **Vier Stufen nach Anteil** (Abschnitt 6) in Ordnung, oder soll jeder Schritt einzeln als kleines Level zählen?
-2. **Vorlagen:** Drei redaktionelle Beispielschritte je Zielart als Startpunkt, oder nur Hand und KI? (Vorlagen senken die Einstiegshürde, sind aber wieder statisch.)
-3. **Mehrere Ziele in „Für dich“:** genügt das erste Ziel, oder soll man ein Ziel als Hauptziel wählen können?
+1. **Vier Stufen nach Anteil:** so übernommen.
+2. **Ideen als Starthilfe:** ja, wie ein kleines Tutorial. Redaktionell, je Zielart drei, nur auf Wunsch übernommen.
+3. **Hauptziel:** ja. Umsetzung ohne neues Feld: Das Hauptziel steht an erster Stelle der Zielliste.
+
+Offen bleibt nur: Wortlaut der Ideen je Zielart; er entsteht mit Schritt 2 und wird im PR gezeigt.
