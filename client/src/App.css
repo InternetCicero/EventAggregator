@@ -2789,3 +2789,7 @@ button.map-toggle {
 .member-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
 .member-facts dt { color: var(--muted, #667); }
 .attendees { margin-top: 0.5rem; }
+
+/* Stufe F: Netzwerk */
+.leaderboard { padding-left: 2rem; display: grid; gap: 0.4rem; }
+.leaderboard .is-self { font-weight: 600; }

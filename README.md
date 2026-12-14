@@ -186,6 +186,10 @@ Spezifikation: [docs/specs/2026-12-14-teilnahme-xp.md](docs/specs/2026-12-14-tei
 
 Spezifikation: [docs/specs/2026-12-14-sichtbarkeit.md](docs/specs/2026-12-14-sichtbarkeit.md). Privat ist Standard: Nach der Anmeldung wird einmal gefragt, unter „Ich → Sichtbarkeit“ legt ein Mitglied ein eigenes, schlankes Profil an und gibt Profil, Teilnahmen und Rangliste getrennt frei. An Eventkarten zeigt „Wer ist dabei?“ freigegebene Mitglieder, Mitteilnehmer können Teilnahmen bestätigen (XP). Melden, Blockieren und der Admin-Reiter „Meldungen“ schützen vor Missbrauch. Schwellwertanalyse: [docs/dsfa-schwellwert.md](docs/dsfa-schwellwert.md).
 
+## Vernetzen und Rangliste (Vision Stufe F, nur mit Konto)
+
+Spezifikation: [docs/specs/2026-12-14-vernetzen-rangliste.md](docs/specs/2026-12-14-vernetzen-rangliste.md). Der Bereich „Netzwerk“ erscheint nur mit Konto: Kontakte (Anfragen, bestätigen, trennen; +5 XP je Seite) und eine freiwillige Rangliste (Woche/Gesamt, alle/Gruppe, Top 50, eigenen Rang sieht nur man selbst).
+
 ## Arbeitsstil-Check
 
 Auf "Für dich" startet "Check starten" (`/fuer-dich/check`) neun kurze Fragen zu Vorlieben bei Events. Daraus entstehen drei Achsen (Rahmen, Austausch, Tempo), einer von acht Typen (Dealmaker, Netzwerker, Case-Junkie, Strategie-Nerd, Pitch-Pirat, Kaffee-Connector, Techie, Tüftler) und ein Vorschlag fürs Profil, den man vor dem Übernehmen abwählen kann. Bestehende Profile werden zusammengeführt (Standard) oder ersetzt. Alles läuft im Browser: Die Antworten werden nicht gespeichert, im Profil (`localStorage`) bleiben nur Typ, Achsenwerte und die übernommenen Vorschläge. Es ist ein Vorlieben-Check, kein Persönlichkeitstest.

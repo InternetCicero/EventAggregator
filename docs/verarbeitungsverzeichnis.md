@@ -50,6 +50,16 @@ Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten 
 | Löschfristen | mit dem Konto; Profil jederzeit durch das Mitglied; Meldungen mit dem Konto des Melders (Verweis entfällt) |
 | Schwellwertanalyse DSFA | `docs/dsfa-schwellwert.md` |
 
+### 2c. Vernetzen und Rangliste (Vision Stufe F)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | gegenseitig bestätigte Kontakte, freiwillige Rangliste |
+| Daten | Verbindung (beide Nutzer, Anfragender, Status, Zeiten); für die Rangliste die XP-Summen (nur bei Freigabe) |
+| Sichtbarkeit | Verbindungen nur den Beteiligten; Rangliste nur Mitgliedern, die sie freigegeben haben (Name, Level, XP) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b (Kontakte), lit. a (Rangliste, Freigabe widerrufbar) |
+| Löschfristen | mit dem Konto; Kontakte jederzeit lösbar |
+
 ## 3. Eingereichte Events und Stellen (besteht bereits)
 
 | Feld | Inhalt |

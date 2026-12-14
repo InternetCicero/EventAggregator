@@ -19,13 +19,14 @@ export default function MitgliedProfil() {
   const [error, setError] = useState(null);
   const [msg, setMsg] = useState(null);
   const [reporting, setReporting] = useState(false);
+  const [conn, setConn] = useState(null);
 
   useEffect(() => {
     if (status !== 'user') return;
     let live = true;
     setP(null);
     setError(null);
-    api.auth.publicProfile(publicId).then((r) => live && setP(r)).catch(() => live && setError('Dieses Profil ist nicht verfügbar.'));
+    api.auth.publicProfile(publicId).then((r) => live && (setP(r), setConn(r.connection))).catch(() => live && setError('Dieses Profil ist nicht verfügbar.'));
     return () => {
       live = false;
     };
@@ -96,6 +97,18 @@ export default function MitgliedProfil() {
         </p>
       ) : (
         <div className="profile-actions">
+          {conn === 'none' && (
+            <button type="button" onClick={() => act(async () => { const r = await api.auth.connect(publicId); setConn(r.status); }, 'Anfrage gesendet')}>
+              Vernetzen
+            </button>
+          )}
+          {conn === 'pending_in' && (
+            <button type="button" onClick={() => act(async () => { await api.auth.acceptConnection(publicId); setConn('connected'); }, 'Vernetzt')}>
+              Anfrage annehmen
+            </button>
+          )}
+          {conn === 'pending_out' && <span className="hint">Anfrage gesendet</span>}
+          {conn === 'connected' && <span className="hint">✓ Vernetzt</span>}
           <button type="button" className="btn-ghost" onClick={() => setReporting((r) => !r)}>
             Melden
           </button>

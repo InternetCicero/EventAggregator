@@ -5,6 +5,8 @@ const visibility = require('../social/visibility');
 const profiles = require('../social/publicProfile');
 const attendees = require('../social/attendees');
 const moderation = require('../social/moderation');
+const connections = require('../social/connections');
+const leaderboard = require('../social/leaderboard');
 const { requireSameSite, requireUser } = require('../auth/middleware');
 const { createLimiter } = require('../middleware/rateLimit');
 
@@ -66,5 +68,18 @@ router.post('/reports', wrap((req, res) => {
 router.get('/blocks', (req, res) => res.json({ items: moderation.listBlocks(req.auth.userId) }));
 router.put('/blocks/:publicId', wrap((req, res) => res.json(moderation.block(req.auth.userId, req.params.publicId))));
 router.delete('/blocks/:publicId', wrap((req, res) => res.json(moderation.unblock(req.auth.userId, req.params.publicId))));
+
+// Vernetzen und Rangliste
+router.get('/connections', (req, res) => res.json(connections.list(req.auth.userId)));
+const idParam = (req) => (/^[a-z0-9]{12}$/.test(req.params.publicId) ? req.params.publicId : '');
+router.post('/connections/:publicId', wrap((req, res) => res.json(connections.request(req.auth.userId, idParam(req)))));
+router.post('/connections/:publicId/accept', wrap((req, res) => res.json(connections.accept(req.auth.userId, idParam(req)))));
+router.post('/connections/:publicId/decline', wrap((req, res) => res.json(connections.decline(req.auth.userId, idParam(req)))));
+router.delete('/connections/:publicId', wrap((req, res) => res.json(connections.remove(req.auth.userId, idParam(req)))));
+router.get('/leaderboard', (req, res) => {
+  const r = leaderboard.board(req.auth.userId, { scope: req.query.scope || 'alle', period: req.query.period || 'woche' });
+  if (!r) return res.status(400).json({ error: 'Ungültige Auswahl' });
+  res.json(r);
+});
 
 module.exports = router;

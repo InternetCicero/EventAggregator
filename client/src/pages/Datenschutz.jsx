@@ -188,6 +188,10 @@ export default function Datenschutz() {
               Mitglieder, nicht für Blockierte. Teilnahmen („Wer ist dabei“) und Rangliste geben Sie getrennt frei. Sie können alles
               jederzeit zurücknehmen. Wer ein Profil meldet, dessen Meldung wird gespeichert; der Betreiber kann Profile ausblenden.
             </li>
+            <li>
+              Kontakte und Rangliste, nur wenn Sie sich vernetzen oder die Rangliste freigeben: Wer mit wem vernetzt ist (nur für die
+              Beteiligten sichtbar) und, bei Freigabe, Ihr Name, Level und Ihre XP in der Rangliste für angemeldete Mitglieder.
+            </li>
             <li>Je Sitzung: gekürzte IP-Adresse, Gerätekategorie und Zeitpunkte. Sie sehen und beenden Ihre Sitzungen im Konto.</li>
             <li>Ein Sicherheitsprotokoll (z. B. fehlgeschlagene Anmeldungen, gekürzte IP-Adresse) zur Abwehr von Angriffen.</li>
           </ul>

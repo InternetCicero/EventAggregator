@@ -77,7 +77,7 @@ test('andere sehen das Profil nur angemeldet; Level kommt vom Server; Teilnahmen
   assert.equal(p.level, 1);
   assert.equal(p.self, false);
   assert.ok(!('email' in p) && !('userId' in p) && !('user_id' in p));
-  assert.equal(Object.keys(p).sort().join(), ['attended', 'bio', 'city', 'displayName', 'goalKinds', 'level', 'publicId', 'self', 'studySubject', 'styleType'].join());
+  assert.equal(Object.keys(p).sort().join(), ['attended', 'bio', 'city', 'connection', 'displayName', 'goalKinds', 'level', 'publicId', 'self', 'studySubject', 'styleType'].join());
   assert.equal((await b.get('/me/profiles/zzzzzzzzzzzz')).status, 404);
   assert.equal((await b.get('/me/profiles/x')).status, 404);
 });

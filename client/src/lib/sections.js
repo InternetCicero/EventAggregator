@@ -19,10 +19,16 @@ export function profileTabs(status) {
   return tabs;
 }
 
+// Bereich "Netzwerk" (nur mit Konto): Kontakte und Rangliste, Projekte und Empfehlungen folgen mit Stufe G
+export const NETWORK_TABS = [
+  { to: '/netzwerk', label: 'Kontakte' },
+  { to: '/netzwerk/rangliste', label: 'Rangliste' },
+];
+
 // Zu welchem Hauptbereich gehört eine Seite? (für die Markierung in der Navigation)
 export function sectionOf(pathname) {
   if (['/profil', '/konto', '/anmelden', '/zusagen', '/statistik', '/sichtbarkeit', '/merkliste'].includes(pathname)) return 'ich';
-  if (pathname.startsWith('/netzwerk')) return 'ich';
+  if (pathname === '/netzwerk' || pathname.startsWith('/netzwerk/')) return 'netzwerk';
   if (
     ['/', '/entdecken', '/fuer-dich', '/fuer-dich/check', '/einreichen', '/materialien'].includes(pathname) ||
     pathname === '/jobs' ||

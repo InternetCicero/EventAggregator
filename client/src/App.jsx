@@ -18,6 +18,8 @@ import Profil from './pages/Profil';
 import Zusagen from './pages/Zusagen';
 import Statistik from './pages/Statistik';
 import Sichtbarkeit from './pages/Sichtbarkeit';
+import Kontakte from './pages/Kontakte';
+import Rangliste from './pages/Rangliste';
 import MitgliedProfil from './pages/MitgliedProfil';
 import VisibilityPrompt from './components/VisibilityPrompt';
 import { AuthProvider, useAuth } from './lib/auth';
@@ -50,6 +52,17 @@ function useTracking() {
   }, [pathname]);
 }
 
+// Netzwerk gibt es nur mit Konto (Vision: Kern trägt allein, Netzwerk obendrauf)
+function NetworkLink({ sectionClass }) {
+  const { status } = useAuth();
+  if (status !== 'user') return null;
+  return (
+    <NavLink to="/netzwerk" end className={sectionClass('netzwerk')}>
+      Netzwerk
+    </NavLink>
+  );
+}
+
 function FooterRules() {
   const { status } = useAuth();
   return status === 'anon' || status === 'user' ? <Link to="/nutzungsregeln">Nutzungsregeln</Link> : null;
@@ -72,6 +85,7 @@ export default function App() {
             <NavLink to="/entdecken" className={sectionClass('entdecken')}>
               Entdecken
             </NavLink>
+            <NetworkLink sectionClass={sectionClass} />
             <NavLink to="/profil" end className={sectionClass('ich')}>
               Ich
               {saved > 0 && <span className="tab-count" aria-label={`, ${saved} gemerkt`}> ({saved})</span>}
@@ -103,6 +117,8 @@ export default function App() {
           <Route path="/zusagen" element={<Zusagen />} />
           <Route path="/statistik" element={<Statistik />} />
           <Route path="/sichtbarkeit" element={<Sichtbarkeit />} />
+          <Route path="/netzwerk" element={<Kontakte />} />
+          <Route path="/netzwerk/rangliste" element={<Rangliste />} />
           <Route path="/netzwerk/profil/:publicId" element={<MitgliedProfil />} />
           <Route path="/admin" element={<AdminDashboard />} />
         </Routes>

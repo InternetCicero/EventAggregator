@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 12;
+const CURRENT_SCHEMA_VERSION = 13;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -601,6 +601,20 @@ db.exec(`
     created_at INTEGER NOT NULL,
     PRIMARY KEY (user_id, blocked_user_id)
   );
+  -- Stufe F: Vernetzen. user_a ist immer die kleinere Nutzer-Nr., damit es je Paar genau eine Zeile gibt.
+  CREATE TABLE IF NOT EXISTS connections (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_a INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_b INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    requested_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'confirmed', 'declined')),
+    created_at INTEGER NOT NULL,
+    confirmed_at INTEGER,
+    UNIQUE (user_a, user_b),
+    CHECK (user_a < user_b)
+  );
+  CREATE INDEX IF NOT EXISTS idx_connections_b ON connections(user_b);
+  CREATE INDEX IF NOT EXISTS idx_connections_requested ON connections(requested_by, created_at);
 `);
 
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {
