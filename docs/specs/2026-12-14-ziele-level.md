@@ -1,6 +1,7 @@
 # Spec: Ziele und Stand (Vision Stufe B)
 
-- **Status:** Entwurf (wartet auf Freigabe)
+- **Status:** Approved
+- **Approved:** 2026-12-14 (offene Fragen mit den Vorschlägen der Spec beantwortet, Anpassung nach ersten Rückmeldungen)
 - **Version:** 0.1
 - **Autor:** Laurenz Polanski (mit Claude)
 - **Erstellt:** 2026-12-14
