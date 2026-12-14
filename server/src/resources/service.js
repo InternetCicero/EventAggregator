@@ -54,8 +54,13 @@ function content(userId, id) {
   const r = find(id);
   if (!r || !unlockedIds(userId).has(r.id)) throw new SocialError('Ressource nicht gefunden', 404);
   if (r.type === 'link') return { type: 'link', url: r.url };
-  const full = path.resolve(DIR, r.file);
-  if (!full.startsWith(DIR + path.sep)) throw new SocialError('Ressource nicht gefunden', 404);
+  let full;
+  try {
+    full = fs.realpathSync(path.resolve(DIR, r.file)); // Symlinks auflösen, dann erst prüfen
+  } catch {
+    throw new SocialError('Ressource nicht gefunden', 404);
+  }
+  if (!full.startsWith(fs.realpathSync(DIR) + path.sep)) throw new SocialError('Ressource nicht gefunden', 404);
   return { type: 'datei', path: full, name: r.file };
 }
 

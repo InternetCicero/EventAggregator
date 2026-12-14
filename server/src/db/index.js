@@ -615,6 +615,11 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_connections_b ON connections(user_b);
   CREATE INDEX IF NOT EXISTS idx_connections_requested ON connections(requested_by, created_at);
+  CREATE TABLE IF NOT EXISTS connection_log (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_connection_log ON connection_log(user_id, created_at);
   -- Stufe G: Projekte und Empfehlungen
   CREATE TABLE IF NOT EXISTS projects (
     id INTEGER PRIMARY KEY AUTOINCREMENT,

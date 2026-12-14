@@ -106,10 +106,11 @@ test('Empfehlungen: nur zwischen Bestätigten, sichtbar erst nach Freigabe, XP g
   const shown = (await u.Quint.get(`/me/profiles/${ids.Pia.pub}`)).json.recommendations;
   assert.equal(shown[0].authorName, 'Olga');
   assert.equal(shown[0].text, text);
-  // Zurückziehen macht sie unsichtbar und nimmt die XP wieder
+  // Zurückziehen macht sie unsichtbar; die XP bleiben (einmalig je Empfehlung), sonst wäre XP-Farmen möglich
+  const after = [ledger.total(ids.Pia.uid), ledger.total(ids.Olga.uid)];
   assert.equal((await u.Olga.delete(`/me/recommendations/${inbox[0].id}`)).status, 200);
   assert.deepEqual((await u.Quint.get(`/me/profiles/${ids.Pia.pub}`)).json.recommendations, []);
-  assert.deepEqual([ledger.total(ids.Pia.uid), ledger.total(ids.Olga.uid)], before);
+  assert.deepEqual([ledger.total(ids.Pia.uid), ledger.total(ids.Olga.uid)], after);
 });
 
 test('Empfehlung nur nach bestätigtem Abschluss beider', async () => {
@@ -196,6 +197,6 @@ test('Sicherheit: Namen nur bei Freigabe, ausgeblendete Projekte für Bewerber u
   await u.Quint.put('/me/visibility', { showProfile: true });
   projects.setHidden(id, true);
   assert.equal((await u.Quint.get(`/me/projects/${id}`)).status, 404, 'Mitglied sieht ausgeblendetes Projekt nicht');
-  assert.equal((await u.Olga.get(`/me/projects/${id}`)).status, 200, 'Inhaberin schon (sie kann es noch beenden)');
+  assert.equal((await u.Olga.get(`/me/projects/${id}`)).status, 404, 'auch die Inhaberin sieht es nicht mehr');
   assert.equal((await u.Rita.post('/me/reports', { kind: 'project', id: String(id), reason: 'spam' })).status, 404);
 });

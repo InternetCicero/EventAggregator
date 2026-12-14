@@ -46,19 +46,19 @@ function request(viewerId, publicId, now = Date.now()) {
       const got = confirmRow(existing, now); // die andere Seite hatte schon angefragt: gilt als Bestätigung
       return { status: 'connected', awarded: viewerId === existing.user_a ? got.a : got.b };
     }
-    if (db.prepare('SELECT COUNT(*) AS n FROM connections WHERE requested_by = ? AND created_at >= ?').get(viewerId, now - DAY).n >= MAX_REQUESTS_PER_DAY)
+    if (db.prepare('SELECT COUNT(*) AS n FROM connection_log WHERE user_id = ? AND created_at >= ?').get(viewerId, now - DAY).n >= MAX_REQUESTS_PER_DAY)
       throw new SocialError(`Höchstens ${MAX_REQUESTS_PER_DAY} Anfragen je Tag.`, 429);
     if (db.prepare("SELECT COUNT(*) AS n FROM connections WHERE requested_by = ? AND status = 'pending'").get(viewerId).n >= MAX_OPEN_REQUESTS)
       throw new SocialError('Zu viele offene Anfragen. Warte, bis jemand antwortet.', 429);
     const [a, b] = pair(viewerId, other);
     db.prepare("INSERT INTO connections (user_a, user_b, requested_by, status, created_at) VALUES (?, ?, ?, 'pending', ?)").run(a, b, viewerId, now);
+    db.prepare('INSERT INTO connection_log (user_id, created_at) VALUES (?, ?)').run(viewerId, now); // bleibt auch nach Zurückziehen, sonst ließe sich das Tageslimit umgehen
     return { status: 'pending_out', awarded: 0 };
   })();
 }
 
 function accept(viewerId, publicId, now = Date.now()) {
-  const other = profiles.userIdOfPublicId(publicId);
-  if (!other || profiles.isBlocked(viewerId, other)) throw notFound();
+  const other = target(viewerId, publicId); // Gegenüber muss noch sichtbar und nicht blockiert sein
   return db.transaction(() => {
     const row = rowFor(viewerId, other);
     if (!row || row.status !== 'pending' || row.requested_by === viewerId) throw notFound();

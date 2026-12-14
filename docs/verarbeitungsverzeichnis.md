@@ -37,7 +37,7 @@ Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten 
 | Daten | Event-Nummer, Titel, Datum, Kategorie, Status, optionaler Nachweistext (verschlüsselt), XP-Buchungen (Art, Bezug, Punkte, Zeit) |
 | Sichtbarkeit | nur das Mitglied selbst (bis zu einer eigenen Freigabe in Stufe E) |
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b |
-| Löschfristen | mit dem Konto; einzelne Teilnahmen jederzeit durch das Mitglied (XP dafür verfallen) |
+| Löschfristen | mit dem Konto; einzelne Teilnahmen jederzeit durch das Mitglied (die gebuchten XP bleiben bestehen, damit sie sich nicht vervielfachen lassen) |
 
 ### 2b. Öffentliches Profil und Sichtbarkeit (Vision Stufe E)
 

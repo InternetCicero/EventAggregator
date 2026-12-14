@@ -94,7 +94,7 @@ function set(userId, eventId, { status, proof } = {}, now = Date.now()) {
 function remove(userId, eventId) {
   return db.transaction(() => {
     const done = db.prepare('DELETE FROM attendances WHERE user_id = ? AND event_id = ?').run(userId, eventId).changes;
-    if (done) ledger.revoke(userId, ['attend', 'attend_proof', 'attend_confirmed'], eventId);
+    // Die XP-Buchungen bleiben bewusst bestehen: sie sind je Event einmalig, so lässt sich XP nicht durch Setzen und Entfernen vervielfachen
     return done > 0;
   })();
 }

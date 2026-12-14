@@ -20,7 +20,7 @@ Wer zu einem Event geht, soll das festhalten können und dafür einen sichtbaren
 - „War dabei“ nur für freigegebene Events, ab dem Tag des Events und bis 60 Tage danach; höchstens 3 Teilnahmen je Tag (Schutz gegen Massen-Eintragen, nicht gegen ehrliche Nutzer).
 - Nachweis: Text bis 120 Zeichen, **kein** Link, keine E-Mail, keine Telefonnummer, kein Upload (Vision Abschnitt 6). Verschlüsselt gespeichert, Kontext je Nutzer und Event.
 - Level aus den verdienten XP: Schwellen 0, 25, 75, 150, 250, 400, 600, 900, 1300, 1800, danach alle 600; sinkt nie. Neutral „Level n“.
-- XP-Ledger (`xp_ledger`): je (Nutzer, Art, Bezug) einmalig, nur der Server schreibt. Wer eine Teilnahme entfernt, verliert die dafür gebuchten XP.
+- XP-Ledger (`xp_ledger`): je (Nutzer, Art, Bezug) einmalig, nur der Server schreibt. Gebuchte XP bleiben beim Entfernen bestehen (je Event einmalig), damit sich XP nicht durch Setzen und Entfernen vervielfachen lassen.
 - Optionaler Verweis `eventId` an einem Ziel-Schritt: „war dabei“ hakt ihn im Profil ab, und „Für dich“ gibt Events mit offenem verknüpften Schritt einen Aufschlag.
 
 ## 3. Umsetzung
@@ -41,4 +41,4 @@ Wer zu einem Event geht, soll das festhalten können und dafür einen sichtbaren
 
 ## 5. Akzeptanzkriterien
 
-Alle durch `server/test/attendance.test.js`, `xp-rules.test.js`, `client/test/linked-steps.test.js` und `e2e/tests/teilnahme.spec.js` abgedeckt: Zusage 0 XP; 10/15 XP; keine Doppelbuchung; Regeln (Zukunft, zu alt, nicht freigegeben); Tageslimit; Nachweisfilter; Mandantentrennung; Entfernen nimmt XP zurück; CSRF; Export und vollständige Löschung; ohne Konto keine Anfragen.
+Alle durch `server/test/attendance.test.js`, `xp-rules.test.js`, `client/test/linked-steps.test.js` und `e2e/tests/teilnahme.spec.js` abgedeckt: Zusage 0 XP; 10/15 XP; keine Doppelbuchung; Regeln (Zukunft, zu alt, nicht freigegeben); Tageslimit; Nachweisfilter; Mandantentrennung; Entfernen und Neueintragen vervielfacht XP nicht; CSRF; Export und vollständige Löschung; ohne Konto keine Anfragen.

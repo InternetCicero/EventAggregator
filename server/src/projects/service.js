@@ -63,12 +63,12 @@ const projectRow = (id) => (Number.isInteger(id) && id > 0 ? db.prepare('SELECT 
 
 // Darf diese Person das Projekt sehen?
 function canSee(viewerId, p) {
+  if (p.hidden_by_admin) return false; // vom Betreiber ausgeblendet: für niemanden sichtbar, auch nicht für den Inhaber
+  if (p.owner_id !== viewerId && blocked(viewerId, p.owner_id)) return false;
   if (p.owner_id === viewerId) return true;
-  if (p.hidden_by_admin) return false; // vom Betreiber ausgeblendet: für niemanden sonst sichtbar, auch nicht für Bewerber
   const m = memberRow(p.id, viewerId);
   if (m && ['accepted', 'applied'].includes(m.status)) return true;
   if (p.status === 'closed') return false;
-  if (p.owner_id !== viewerId && blocked(viewerId, p.owner_id)) return false;
   return isVisibleMember(p.owner_id);
 }
 
@@ -86,7 +86,7 @@ function shape(p, viewerId) {
     maxMembers: p.max_members,
     status: p.status,
     members: acceptedCount(p.id),
-    owner: owner ? { publicId: owner.public_id, displayName: owner.display_name } : null,
+    owner: owner && (p.owner_id === viewerId || (isVisibleMember(p.owner_id) && !blocked(viewerId, p.owner_id))) ? { publicId: owner.public_id, displayName: owner.display_name } : null,
     createdAt: p.created_at,
     completedAt: p.completed_at,
     mine: p.owner_id === viewerId ? 'owner' : mine?.status ?? null,
@@ -97,7 +97,7 @@ function shape(p, viewerId) {
 function list(viewerId, { scope = 'offen', category, format } = {}) {
   if (scope === 'meine') {
     const rows = db
-      .prepare(`SELECT p.* FROM projects p JOIN project_members m ON m.project_id = p.id WHERE m.user_id = ? AND m.status IN ('applied','accepted') ORDER BY p.id DESC LIMIT 100`)
+      .prepare(`SELECT p.* FROM projects p JOIN project_members m ON m.project_id = p.id WHERE m.user_id = ? AND m.status IN ('applied','accepted') AND p.hidden_by_admin = 0 ORDER BY p.id DESC LIMIT 100`)
       .all(viewerId);
     return { items: rows.map((p) => shape(p, viewerId)) };
   }
@@ -161,7 +161,7 @@ function apply(userId, id, at = Date.now()) {
 
 function ownerProject(ownerId, id) {
   const p = projectRow(id);
-  if (!p || p.owner_id !== ownerId) throw notFound();
+  if (!p || p.owner_id !== ownerId || p.hidden_by_admin) throw notFound();
   return p;
 }
 
@@ -176,6 +176,7 @@ function decide(ownerId, id, publicId, accept, at = Date.now()) {
       db.prepare("UPDATE project_members SET status = 'declined' WHERE project_id = ? AND user_id = ?").run(id, target);
       return { ok: true };
     }
+    if (!isVisibleMember(target) || blocked(ownerId, target)) throw notFound();
     if (p.status !== 'open') throw bad('Das Projekt nimmt niemanden mehr auf.', 409);
     if (acceptedCount(id) >= p.max_members) throw bad('Das Projekt ist voll.', 409);
     db.prepare("UPDATE project_members SET status = 'accepted', joined_at = ? WHERE project_id = ? AND user_id = ?").run(at, id, target);
@@ -231,7 +232,7 @@ function settle(id, at) {
 function confirmCompletion(userId, id, at = Date.now()) {
   const p = projectRow(id);
   const m = p && memberRow(id, userId);
-  if (!m || m.status !== 'accepted' || p.status !== 'done') throw notFound();
+  if (!m || m.status !== 'accepted' || p.status !== 'done' || p.hidden_by_admin) throw notFound();
   if (at - p.completed_at > CONFIRM_WINDOW) throw bad('Die Frist zum Bestätigen (30 Tage) ist abgelaufen.', 409);
   if (m.completion_confirmed_at) throw bad('Schon bestätigt.', 409);
   return db.transaction(() => {
@@ -262,4 +263,4 @@ const visibleTo = (viewerId, id) => {
 const setHidden = (id, hidden) => db.prepare('UPDATE projects SET hidden_by_admin = ? WHERE id = ?').run(hidden ? 1 : 0, id).changes === 1;
 const exists = (id) => Boolean(projectRow(id));
 
-module.exports = { create, list, detail, apply, decide, leave, setStatus, confirmCompletion, doneProjects, setHidden, exists, visibleTo, projectRow, memberRow, CATEGORIES, FORMATS, LIMITS };
+module.exports = { isVisibleMember, create, list, detail, apply, decide, leave, setStatus, confirmCompletion, doneProjects, setHidden, exists, visibleTo, projectRow, memberRow, CATEGORIES, FORMATS, LIMITS };

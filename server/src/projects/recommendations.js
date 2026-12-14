@@ -21,7 +21,7 @@ function write(authorId, projectId, recipientPublicId, rawText, now = Date.now()
   const p = projects.projectRow(projectId);
   if (!recipientId || !p || p.status !== 'done' || p.hidden_by_admin) throw bad('Nicht gefunden', 404);
   if (recipientId === authorId) throw bad('Du kannst dich nicht selbst empfehlen.');
-  if (profiles.isBlocked(authorId, recipientId)) throw bad('Nicht gefunden', 404);
+  if (profiles.isBlocked(authorId, recipientId) || !projects.isVisibleMember(recipientId)) throw bad('Nicht gefunden', 404);
   if (!confirmed(projectId, authorId) || !confirmed(projectId, recipientId)) throw bad('Empfehlungen gibt es nur zwischen Beteiligten, die den Abschluss bestätigt haben.', 403);
   const text = cleanText(rawText, TEXT[1] + 50);
   if (text.length < TEXT[0] || text.length > TEXT[1]) throw bad(`Der Text braucht ${TEXT[0]} bis ${TEXT[1]} Zeichen.`);
@@ -43,11 +43,11 @@ function read(row) {
 
 function list(userId) {
   const received = db
-    .prepare("SELECT r.*, p.title, a.display_name AS author_name FROM recommendations r JOIN projects p ON p.id = r.project_id LEFT JOIN public_profiles a ON a.user_id = r.author_id WHERE r.recipient_id = ? AND r.status IN ('pending','approved') ORDER BY r.id DESC LIMIT 100")
+    .prepare("SELECT r.*, p.title, a.display_name AS author_name FROM recommendations r JOIN projects p ON p.id = r.project_id AND p.hidden_by_admin = 0 LEFT JOIN public_profiles a ON a.user_id = r.author_id AND a.hidden_by_admin = 0 AND EXISTS (SELECT 1 FROM member_visibility v WHERE v.user_id = a.user_id AND v.show_profile = 1) WHERE r.recipient_id = ? AND r.status IN ('pending','approved') ORDER BY r.id DESC LIMIT 100")
     .all(userId)
     .map((r) => ({ id: r.id, projectId: r.project_id, projectTitle: r.title, authorName: r.author_name ?? 'Mitglied', text: read(r), status: r.status }));
   const written = db
-    .prepare("SELECT r.*, p.title, a.display_name AS recipient_name FROM recommendations r JOIN projects p ON p.id = r.project_id LEFT JOIN public_profiles a ON a.user_id = r.recipient_id WHERE r.author_id = ? AND r.status <> 'withdrawn' ORDER BY r.id DESC LIMIT 100")
+    .prepare("SELECT r.*, p.title, a.display_name AS recipient_name FROM recommendations r JOIN projects p ON p.id = r.project_id AND p.hidden_by_admin = 0 LEFT JOIN public_profiles a ON a.user_id = r.recipient_id AND a.hidden_by_admin = 0 AND EXISTS (SELECT 1 FROM member_visibility v WHERE v.user_id = a.user_id AND v.show_profile = 1) WHERE r.author_id = ? AND r.status <> 'withdrawn' ORDER BY r.id DESC LIMIT 100")
     .all(userId)
     .map((r) => ({ id: r.id, projectId: r.project_id, projectTitle: r.title, recipientName: r.recipient_name ?? 'Mitglied', text: read(r), status: r.status }));
   return { received, written };
@@ -65,12 +65,10 @@ function respond(userId, id, approve, now = Date.now()) {
       return { ok: true };
     })();
   }
-  // Ablehnen (oder eine freigegebene wieder verbergen): nicht mehr sichtbar, XP verfallen
+  // Ablehnen (oder eine freigegebene wieder verbergen): nicht mehr sichtbar. Die XP-Buchungen bleiben (je Empfehlung einmalig), sonst ließe sich mit Zurückziehen und Neuschreiben XP erzeugen.
   if (!['pending', 'approved'].includes(r.status)) throw bad('Schon bearbeitet.', 409);
   db.transaction(() => {
     db.prepare("UPDATE recommendations SET status = 'declined' WHERE id = ?").run(r.id);
-    ledger.revoke(userId, ['recommendation_received'], r.id);
-    ledger.revoke(r.author_id, ['recommendation_given'], r.id);
   })();
   return { ok: true };
 }
@@ -80,8 +78,6 @@ function withdraw(userId, id) {
   if (!r || r.status === 'withdrawn') throw bad('Nicht gefunden', 404);
   db.transaction(() => {
     db.prepare("UPDATE recommendations SET status = 'withdrawn' WHERE id = ?").run(r.id);
-    ledger.revoke(r.recipient_id, ['recommendation_received'], r.id);
-    ledger.revoke(userId, ['recommendation_given'], r.id);
   })();
   return { ok: true };
 }
@@ -107,7 +103,7 @@ function candidates(userId, projectId) {
   return db
     .prepare("SELECT m.user_id, pp.public_id, pp.display_name FROM project_members m JOIN public_profiles pp ON pp.user_id = m.user_id WHERE m.project_id = ? AND m.user_id <> ? AND m.status = 'accepted' AND m.completion_confirmed_at IS NOT NULL")
     .all(projectId, userId)
-    .filter((r) => !given.has(r.user_id) && !profiles.isBlocked(userId, r.user_id))
+    .filter((r) => !given.has(r.user_id) && !profiles.isBlocked(userId, r.user_id) && projects.isVisibleMember(r.user_id))
     .map((r) => ({ publicId: r.public_id, displayName: r.display_name }));
 }
 

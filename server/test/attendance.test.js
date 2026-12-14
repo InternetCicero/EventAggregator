@@ -110,10 +110,13 @@ test('Statistik: Themen, Monate, Level; Mandantentrennung', async () => {
   assert.equal((await a.get('/me/stats')).json.attended, 3, 'Löschen bei b ändert a nicht');
 });
 
-test('Entfernen nimmt die XP zurück', async () => {
+test('Entfernen und erneutes Eintragen vervielfacht die XP nicht', async () => {
   const before = (await a.get('/me/stats')).json.xp;
   assert.equal((await a.delete(`/me/attendance/${ids.t2}`)).status, 204);
-  assert.equal((await a.get('/me/stats')).json.xp, before - 10);
+  assert.equal((await a.get('/me/stats')).json.xp, before, 'XP bleiben');
+  const again = await a.put(`/me/attendance/${ids.t2}`, { status: 'attended' });
+  assert.equal(again.status, 200);
+  assert.equal((await a.get('/me/stats')).json.xp, before, 'kein zweites Mal');
 });
 
 test('CSRF: fremder Ursprung wird abgewiesen', async () => {

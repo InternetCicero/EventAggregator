@@ -95,6 +95,7 @@ test('Grenzen: Anfragen je Tag und offene Anfragen', () => {
     const o = mk(i);
     const [x, y] = me < o ? [me, o] : [o, me];
     db.prepare("INSERT INTO connections (user_a, user_b, requested_by, status, created_at) VALUES (?, ?, ?, 'pending', ?)").run(x, y, me, now - 1000);
+    db.prepare('INSERT INTO connection_log (user_id, created_at) VALUES (?, ?)').run(me, now - 1000);
   }
   assert.throws(() => connections.request(me, ids.Dora.pub, now), /Höchstens 10 Anfragen/);
   assert.equal(connections.request(me, ids.Dora.pub, now + 2 * 86_400_000).status, 'pending_out', 'am Folgetag wieder möglich');
