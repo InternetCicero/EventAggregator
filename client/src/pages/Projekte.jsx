@@ -104,28 +104,28 @@ export default function Projekte() {
         <h1>Projekte</h1>
         <p className="hint">Gemeinsam etwas bauen, auswerten, gründen. Mitmachen und Posten geht mit freigegebenem Profil. Ein Abschluss zählt erst, wenn mindestens zwei Beteiligte ihn bestätigen.</p>
       </div>
-      <div className="mode-switch" role="group" aria-label="Ansicht">
-        <button type="button" className={scope === 'offen' ? 'mode-btn active' : 'mode-btn'} aria-pressed={scope === 'offen'} onClick={() => setScope('offen')}>
-          Offene Projekte
-        </button>
-        <button type="button" className={scope === 'meine' ? 'mode-btn active' : 'mode-btn'} aria-pressed={scope === 'meine'} onClick={() => setScope('meine')}>
-          Meine Projekte
-        </button>
-      </div>
-      <div className="profile-actions">
+      <div className="toolbar">
+        <div className="segmented" role="group" aria-label="Ansicht">
+          <button type="button" className={scope === 'offen' ? 'seg is-active' : 'seg'} aria-pressed={scope === 'offen'} onClick={() => setScope('offen')}>
+            Offene Projekte
+          </button>
+          <button type="button" className={scope === 'meine' ? 'seg is-active' : 'seg'} aria-pressed={scope === 'meine'} onClick={() => setScope('meine')}>
+            Meine Projekte
+          </button>
+        </div>
         {scope === 'offen' && (
-          <label className="filter-field">
+          <label className="toolbar-field">
             <span className="filter-label">Kategorie</span>
             <select value={category} onChange={(e) => setCategory(e.target.value)}>
-              <option value="">alle</option>
+              <option value="">Alle</option>
               {PROJECT_CATEGORIES.map((c) => (
                 <option key={c}>{c}</option>
               ))}
             </select>
           </label>
         )}
-        <button type="button" onClick={() => setCreating((c) => !c)} aria-expanded={creating}>
-          Projekt starten
+        <button type="button" className="toolbar-main" onClick={() => setCreating((c) => !c)} aria-expanded={creating}>
+          {creating ? 'Abbrechen' : 'Projekt starten'}
         </button>
       </div>
       {creating && <NewProject onDone={() => setTick((t) => t + 1)} />}
