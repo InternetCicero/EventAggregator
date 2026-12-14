@@ -26,7 +26,7 @@ Bei "skills" ist level 1 = Grundlagen, 2 = sicher, 3 = sehr gut.`;
 }
 
 // Sucht von jedem "{" an ein ausgeglichenes Objekt, das sich als JSON lesen lässt; das erste gilt.
-function firstJsonObject(text) {
+export function firstJsonObject(text) {
   let tries = 0;
   for (let start = text.indexOf('{'); start !== -1 && tries < MAX_TRIES; start = text.indexOf('{', start + 1), tries++) {
     let depth = 0;

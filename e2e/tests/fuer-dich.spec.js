@@ -301,3 +301,48 @@ test('Ziele mit Schritten: bearbeiten, umsortieren, entfernen, Obergrenze 8', as
   for (let i = 0; i < 8; i++) await boxes.nth(i).check();
   await expect(entry.locator('.goal-stand-name')).toHaveText('Dirigent der Decks');
 });
+
+test('Schritte mit der eigenen KI: Prompt ohne Profildaten, Antwort prüfen, auswählen, übernehmen, nichts geht an den Server (Stufe B, AC-5 bis AC-7)', async ({ page }) => {
+  const seen = watchPage(page);
+  const requests = [];
+  page.on('request', (r) => requests.push(`${r.method()} ${r.url()} ${r.postData() ?? ''}`));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('studenthub.profile')) {
+      localStorage.setItem('studenthub.profile', JSON.stringify({ version: 2, categories: ['Networking'], study: [{ degree: 'Bachelor', subject: 'Zz-Fachtest', university: 'Uni X', startYear: 2024, endYear: null, current: true }], skills: [{ name: 'Zz-Skilltest', level: 2 }], goals: [{ kind: 'Praktikum finden', field: 'Consulting', horizon: null, note: 'Zz-Notiztest' }] }));
+    }
+  });
+  await page.goto('/profil');
+  const entry = page.locator('section', { has: page.locator('#pc-goals-body') }).locator('.profile-entry').first();
+  await entry.locator('.goal-ai summary').click();
+  const prompt = entry.getByLabel('Prompt für deine KI');
+  await expect(prompt).toHaveValue(/Ziel: "Praktikum finden"/);
+  await expect(prompt).toHaveValue(/Bereich: "Consulting"/);
+  await expect(prompt).not.toHaveValue(/Zz-Fachtest|Zz-Skilltest|Zz-Notiztest/);
+  // Profil mitgeben: nur auf Wunsch, nie die Notiz
+  await entry.getByLabel(/Mein Profil mitgeben/).check();
+  await expect(prompt).toHaveValue(/Zz-Fachtest/);
+  await expect(prompt).toHaveValue(/Zz-Skilltest/);
+  await expect(prompt).not.toHaveValue(/Zz-Notiztest/);
+  // kaputte Antwort
+  const answer = entry.getByLabel('Antwort deiner KI einfügen');
+  await answer.fill('Das kann ich leider nicht.');
+  await entry.getByRole('button', { name: 'Antwort auswerten' }).click();
+  await expect(entry.getByRole('status').filter({ hasText: 'kein lesbares JSON' })).toBeVisible();
+  // gute Antwort mit Fremdem: nur Schritte, Kontaktdaten raus, done wird ignoriert
+  await answer.fill('Gern:\n{"steps":[{"text":"Drei Fallstudien üben","done":true},{"text":"Schreibe an chef@example.org"},"Lebenslauf zuschneiden",{"text":"Zwei Beratungen anschreiben"}],"andere":[{"text":"Fremd"}]}');
+  await entry.getByRole('button', { name: 'Antwort auswerten' }).click();
+  const boxes = entry.locator('.goal-ai .cv-suggest input[type=checkbox]');
+  await expect(boxes).toHaveCount(3);
+  await expect(entry.locator('.goal-ai .cv-suggest')).not.toContainText('example.org');
+  await expect(entry.locator('.goal-ai .cv-suggest')).not.toContainText('Fremd');
+  await boxes.nth(1).uncheck(); // "Lebenslauf zuschneiden" abwählen
+  await entry.getByRole('button', { name: 'Übernehmen' }).click();
+  await expect(entry.locator('.goal-step-list li')).toHaveText([/Drei Fallstudien üben/, /Zwei Beratungen anschreiben/]);
+  await expect(entry.locator('.goal-step-list input:checked')).toHaveCount(0); // done aus der Antwort zählt nie
+  await expect(entry.locator('.goal-stand-name')).toHaveText('Deckblatt-Autor');
+  // nichts davon geht an den Server
+  expect(requests.filter((r) => /^(POST|PUT|PATCH|DELETE)/.test(r) && !r.includes('/api/stats/view'))).toEqual([]);
+  expect(requests.filter((r) => /Zz-Fachtest|Zz-Skilltest|Zz-Notiztest|Fallstudien/.test(r))).toEqual([]);
+  await expectNoPageOverflow(page);
+  expectClean(seen);
+});

@@ -1,14 +1,21 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { LIMITS } from '../lib/matching/profile';
 import { fold } from '../lib/matching/normalize';
 import { goalProgress } from '../lib/profile/goalProgress';
 import { ideasFor } from '../lib/profile/goalIdeas';
+import { MAX_STEPS_AI_CHARS, STEPS_AI_ERRORS, buildStepsPrompt, parseStepsJson } from '../lib/profile/stepsAi';
 
 // Eigene Schritte eines Ziels mit Stand (Spec 2026-12-14-ziele-level, Abschnitt 7): abhaken ist die Hauptaktion,
 // Ändern und Ideen sind eingeklappt. Alles lebt im Entwurf des Profils und wird mit "Profil speichern" gesichert.
-export default function GoalSteps({ goal, onChange }) {
+export default function GoalSteps({ goal, onChange, profile = null }) {
   const steps = Array.isArray(goal.steps) ? goal.steps : [];
   const [text, setText] = useState('');
+  const [withProfile, setWithProfile] = useState(false); // Studienfach und Fähigkeiten nur auf Wunsch in den Prompt
+  const [aiText, setAiText] = useState('');
+  const [proposal, setProposal] = useState(null); // { items, selected: Set } nach "Antwort auswerten"
+  const [aiInfo, setAiInfo] = useState(null);
+  const [copied, setCopied] = useState(false);
+  const promptRef = useRef(null);
   const p = goalProgress(goal);
   const full = steps.length >= LIMITS.goalSteps;
   const setSteps = (next) => onChange({ steps: next });
@@ -30,6 +37,33 @@ export default function GoalSteps({ goal, onChange }) {
     return true;
   };
   const ideas = ideasFor(goal.kind).filter((t) => !exists(t));
+  const prompt = buildStepsPrompt(goal, withProfile ? profile : null);
+
+  async function copyPrompt() {
+    try {
+      await navigator.clipboard.writeText(prompt);
+      setCopied(true);
+    } catch {
+      promptRef.current?.select(); // ohne Zwischenablage: Text markieren, der Nutzer kopiert selbst
+    }
+  }
+  function evaluate() {
+    try {
+      const items = parseStepsJson(aiText, steps);
+      setProposal({ items, selected: new Set(items.map((_, i) => i)) });
+      setAiInfo(null);
+    } catch (err) {
+      setProposal(null);
+      setAiInfo(STEPS_AI_ERRORS[err?.code] ?? STEPS_AI_ERRORS['no-json']);
+    }
+  }
+  function applyProposal() {
+    const chosen = proposal.items.filter((_, i) => proposal.selected.has(i));
+    setSteps([...steps, ...chosen].slice(0, LIMITS.goalSteps));
+    setProposal(null);
+    setAiText('');
+    setAiInfo(`${chosen.length} ${chosen.length === 1 ? 'Schritt' : 'Schritte'} übernommen.`);
+  }
 
   return (
     <div className="goal-steps">
@@ -105,6 +139,65 @@ export default function GoalSteps({ goal, onChange }) {
         </button>
       </div>
       {full && <p className="hint">Höchstens {LIMITS.goalSteps} Schritte.</p>}
+
+      <details className="goal-ai">
+        <summary>Schritte mit deiner eigenen KI vorschlagen</summary>
+        <p className="hint">Kopiere den Text, gib ihn in deine KI ein (z. B. ChatGPT oder Claude) und füge die Antwort hier ein. Der Text geht dabei an den Anbieter deiner KI, nicht an uns.</p>
+        {profile && (
+          <label className="checkbox-label">
+            <input type="checkbox" checked={withProfile} onChange={(e) => { setWithProfile(e.target.checked); setCopied(false); }} />
+            Mein Profil mitgeben: Studienrichtung und Skills (für persönlichere Vorschläge)
+          </label>
+        )}
+        <textarea ref={promptRef} readOnly rows={6} value={prompt} aria-label="Prompt für deine KI" />
+        <div className="profile-actions">
+          <button type="button" className="btn-ghost" onClick={copyPrompt}>
+            {copied ? 'Kopiert' : 'Prompt kopieren'}
+          </button>
+        </div>
+        <label className="filter-field">
+          <span className="filter-label">Antwort deiner KI einfügen</span>
+          <textarea value={aiText} maxLength={MAX_STEPS_AI_CHARS} rows={4} onChange={(e) => setAiText(e.target.value)} />
+        </label>
+        <div className="profile-actions">
+          <button type="button" disabled={!aiText.trim()} onClick={evaluate}>
+            Antwort auswerten
+          </button>
+        </div>
+        {aiInfo && (
+          <p className="hint" role="status">
+            {aiInfo}
+          </p>
+        )}
+        {proposal && (
+          <div className="cv-suggest">
+            <p className="hint">Das hat deine KI vorgeschlagen. Hake ab, was nicht passt.</p>
+            {proposal.items.map((item, i) => (
+              <label key={i} className="checkbox-label">
+                <input
+                  type="checkbox"
+                  checked={proposal.selected.has(i)}
+                  onChange={() => {
+                    const next = new Set(proposal.selected);
+                    if (next.has(i)) next.delete(i);
+                    else next.add(i);
+                    setProposal({ ...proposal, selected: next });
+                  }}
+                />
+                <span>{item.text}</span>
+              </label>
+            ))}
+            <div className="profile-actions">
+              <button type="button" disabled={proposal.selected.size === 0} onClick={applyProposal}>
+                Übernehmen
+              </button>
+              <button type="button" className="btn-ghost" onClick={() => setProposal(null)}>
+                Verwerfen
+              </button>
+            </div>
+          </div>
+        )}
+      </details>
 
       {steps.length > 0 && (
         <details className="goal-edit">

@@ -20,8 +20,9 @@ const PII_LINE_PATTERNS = [
   /\b(geburtsdatum|geboren|date of birth|born|staatsangehörigkeit|nationalität|nationality|familienstand|marital)\b/i,
   /\b\d{5}\s+[A-ZÄÖÜ][a-zäöüß]+/, // PLZ und Ort
   /\b[\wäöüß-]+(straße|strasse|str\.|weg|allee|platz|gasse|ring|damm)\s*\d+/i, // Straße und Hausnummer
-  /\b(lebenslauf|curriculum vitae|resume|résumé)\b/i,
 ];
+// Überschriftswort eines CVs: fällt als Zeile weg, ist aber kein Datenschutzproblem (z. B. in "Lebenslauf aktualisieren")
+const CV_WORD = /\b(lebenslauf|curriculum vitae|resume|résumé)\b/i;
 // Diese Angaben werden nur herausgeschnitten, wenn die Zeile sonst ein Eintrag mit Zeitraum ist
 // (z. B. "2022 - 2024 Praktikant, Beispiel GmbH, www.beispiel.de"); sonst fällt die Zeile ganz weg
 const PII_CUT_PATTERNS = [
@@ -32,8 +33,15 @@ const PII_CUT_PATTERNS = [
 ];
 
 const FULL_DATE = /\b\d{1,2}[./]\d{1,2}[./](19|20)\d{2}\b/; // vollständiges Datum: nur als Zeitraum sinnvoll, sonst z. B. Geburtstag
-const isPiiLine = (line) => PII_LINE_PATTERNS.some((re) => re.test(line));
+const isContactLine = (line) => PII_LINE_PATTERNS.some((re) => re.test(line));
+const isPiiLine = (line) => isContactLine(line) || CV_WORD.test(line);
 const hasPiiCut = (line) => PII_CUT_PATTERNS.some((re) => new RegExp(re.source, re.flags.replace('g', '')).test(line));
+
+// Nur Kontaktdaten, Adresse und Geburtsangaben (ohne CV-Überschriftswörter und ohne Datumsprüfung): für freie Texte wie Schritte
+export const containsContactData = (text) => {
+  const t = String(text ?? '');
+  return isContactLine(t) || hasPiiCut(t);
+};
 
 // Enthält der Text etwas, das nicht ins Profil gehört (Kontaktdaten, Geburtsdatum, Adresse)? Gilt auch für die KI-Antwort.
 export const containsPii = (text) => {

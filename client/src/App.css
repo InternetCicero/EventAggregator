@@ -2738,3 +2738,16 @@ button.map-toggle {
   min-width: 44px;
   min-height: 44px;
 }
+
+.goal-ai summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--navy);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+.goal-ai textarea {
+  width: 100%;
+  box-sizing: border-box;
+}
