@@ -182,6 +182,12 @@ export default function Datenschutz() {
               hin“ oder „war dabei“), ein optionaler kurzer Nachweistext (verschlüsselt gespeichert) und die dafür gebuchten XP-Punkte.
               XP berechnet allein der Server; sie sind privat und für niemanden sonst sichtbar.
             </li>
+            <li>
+              Öffentliches Profil, nur wenn Sie es selbst anlegen und freigeben: Anzeigename (ein Pseudonym genügt), Kurztext,
+              Arbeitstyp, optional Studienfach, Stadt und Zielarten sowie Ihr Level. Sichtbar ist es dann für angemeldete
+              Mitglieder, nicht für Blockierte. Teilnahmen („Wer ist dabei“) und Rangliste geben Sie getrennt frei. Sie können alles
+              jederzeit zurücknehmen. Wer ein Profil meldet, dessen Meldung wird gespeichert; der Betreiber kann Profile ausblenden.
+            </li>
             <li>Je Sitzung: gekürzte IP-Adresse, Gerätekategorie und Zeitpunkte. Sie sehen und beenden Ihre Sitzungen im Konto.</li>
             <li>Ein Sicherheitsprotokoll (z. B. fehlgeschlagene Anmeldungen, gekürzte IP-Adresse) zur Abwehr von Angriffen.</li>
           </ul>

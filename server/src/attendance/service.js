@@ -33,7 +33,11 @@ function view(row) {
   return { eventId: row.event_id, status: row.status, proof, title: row.event_title, start: row.event_start, category: row.event_category, attendedAt: row.attended_at };
 }
 
-const list = (userId) => db.prepare('SELECT * FROM attendances WHERE user_id = ? ORDER BY event_start DESC, id DESC').all(userId).map(view);
+const list = (userId) =>
+  db
+    .prepare('SELECT a.*, (SELECT COUNT(*) FROM attendance_confirmations c WHERE c.attendance_id = a.id) AS confirmations FROM attendances a WHERE a.user_id = ? ORDER BY a.event_start DESC, a.id DESC')
+    .all(userId)
+    .map((row) => ({ ...view(row), confirmations: row.confirmations }));
 const get = (userId, eventId) => db.prepare('SELECT * FROM attendances WHERE user_id = ? AND event_id = ?').get(userId, eventId);
 
 function cleanProof(raw) {

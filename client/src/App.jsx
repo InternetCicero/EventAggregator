@@ -17,6 +17,9 @@ import Konto from './pages/Konto';
 import Profil from './pages/Profil';
 import Zusagen from './pages/Zusagen';
 import Statistik from './pages/Statistik';
+import Sichtbarkeit from './pages/Sichtbarkeit';
+import MitgliedProfil from './pages/MitgliedProfil';
+import VisibilityPrompt from './components/VisibilityPrompt';
 import { AuthProvider, useAuth } from './lib/auth';
 import { useSavedCount } from './lib/useSaved';
 import Materialien from './pages/Materialien';
@@ -77,6 +80,7 @@ export default function App() {
         </div>
       </header>
 
+      <VisibilityPrompt />
       <main className="app-main">
         <Routes>
           <Route path="/" element={<EventList />} />
@@ -98,6 +102,8 @@ export default function App() {
           <Route path="/profil" element={<Profil />} />
           <Route path="/zusagen" element={<Zusagen />} />
           <Route path="/statistik" element={<Statistik />} />
+          <Route path="/sichtbarkeit" element={<Sichtbarkeit />} />
+          <Route path="/netzwerk/profil/:publicId" element={<MitgliedProfil />} />
           <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </main>

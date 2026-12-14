@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 11;
+const CURRENT_SCHEMA_VERSION = 12;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -551,6 +551,56 @@ db.exec(`
     UNIQUE (user_id, kind, ref)
   );
   CREATE INDEX IF NOT EXISTS idx_xp_user ON xp_ledger(user_id, created_at);
+`);
+
+// Schema v12 (Vision Stufe E): Sichtbarkeit, öffentliches Profil, Bestätigungen, Meldungen, Sperren.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS member_visibility (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    asked_at INTEGER,
+    show_profile INTEGER NOT NULL DEFAULT 0,
+    show_attendance INTEGER NOT NULL DEFAULT 0,
+    show_leaderboard INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS public_profiles (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    public_id TEXT NOT NULL UNIQUE,
+    display_name TEXT NOT NULL,
+    display_name_key TEXT NOT NULL UNIQUE,
+    bio TEXT NOT NULL DEFAULT '',
+    style_type TEXT,
+    study_subject TEXT NOT NULL DEFAULT '',
+    city TEXT NOT NULL DEFAULT '',
+    goal_kinds TEXT NOT NULL DEFAULT '[]',
+    hidden_by_admin INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS attendance_confirmations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    attendance_id INTEGER NOT NULL REFERENCES attendances(id) ON DELETE CASCADE,
+    confirmer_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    event_id INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    UNIQUE (attendance_id, confirmer_user_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_confirmations_confirmer ON attendance_confirmations(confirmer_user_id, event_id);
+  CREATE TABLE IF NOT EXISTS reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reporter_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    target_kind TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    handled_at INTEGER
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_reports_once ON reports(reporter_user_id, target_kind, target_id) WHERE reporter_user_id IS NOT NULL;
+  CREATE TABLE IF NOT EXISTS blocks (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    blocked_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, blocked_user_id)
+  );
 `);
 
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {

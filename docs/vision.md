@@ -83,7 +83,7 @@ Jede Stufe geht einzeln live und bringt für sich Nutzen.
 | B | Ziele mit eigenen Schritten und Fortschritt (Spec 2026-12-14-ziele-level) (umgesetzt) | 1 |
 | C | Zusage und „war dabei“, XP, persönliche Statistik (umgesetzt) | 1 |
 | D | Navigation auf drei Bereiche umbauen (umgesetzt: Entdecken und Ich, Netzwerk ab Stufe E) | 1 |
-| E | Sichtbarkeit (Abfrage beim Login), öffentliches Profil, „wer ist dabei“, gegenseitige Teilnahme-Bestätigung | 2 |
+| E | Sichtbarkeit (Abfrage beim Login), öffentliches Profil, „wer ist dabei“, gegenseitige Teilnahme-Bestätigung (umgesetzt) | 2 |
 | F | Vernetzen mit gegenseitiger Bestätigung, Leaderboard | 2 |
 | G | Projekte (posten, mitmachen, abschließen), Empfehlungen | 3 |
 | H | Job-Passung mit XP, Projekten und Empfehlungen | 3 |

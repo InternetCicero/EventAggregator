@@ -1,0 +1,59 @@
+import { useCallback, useEffect, useState } from 'react';
+import { api } from '../../api';
+
+// Admin: Meldungen zu öffentlichen Profilen, Ausblenden und Wiedereinblenden
+export default function ModerationAdmin() {
+  const [items, setItems] = useState(null);
+  const [error, setError] = useState(null);
+  const load = useCallback(() => api.admin.getReports().then(setItems).catch((e) => setError(e.message)), []);
+  useEffect(() => {
+    load();
+  }, [load]);
+  const run = (fn) => fn().then(load).catch((e) => setError(e.message));
+  if (!items) return <p className="hint">{error || 'Lädt …'}</p>;
+  return (
+    <section>
+      <h2>Meldungen</h2>
+      {error && <p role="alert">{error}</p>}
+      {items.length === 0 && <p className="hint">Keine Meldungen.</p>}
+      <table className="admin-table">
+        <thead>
+          <tr>
+            <th>Profil</th>
+            <th>Grund</th>
+            <th>Meldungen</th>
+            <th>Status</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {items.map((r) => (
+            <tr key={r.id}>
+              <td>{r.displayName || '(gelöscht)'}</td>
+              <td>{r.reason}</td>
+              <td>{r.total}</td>
+              <td>{r.hidden ? 'ausgeblendet' : r.handledAt ? 'erledigt' : 'offen'}</td>
+              <td>
+                {!r.handledAt && (
+                  <button type="button" className="btn-ghost" onClick={() => run(() => api.admin.handleReport(r.id))}>
+                    Erledigt
+                  </button>
+                )}
+                {r.displayName &&
+                  (r.hidden ? (
+                    <button type="button" className="btn-ghost" onClick={() => run(() => api.admin.unhideProfile(r.targetId))}>
+                      Einblenden
+                    </button>
+                  ) : (
+                    <button type="button" className="btn-ghost btn-danger" onClick={() => run(() => api.admin.hideProfile(r.targetId))}>
+                      Ausblenden
+                    </button>
+                  ))}
+              </td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  );
+}

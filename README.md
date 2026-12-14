@@ -182,6 +182,10 @@ Kopfzeile mit **Entdecken** (Feed, Events, Jobs, Für dich, Materialien, Einreic
 
 Spezifikation: [docs/specs/2026-12-14-teilnahme-xp.md](docs/specs/2026-12-14-teilnahme-xp.md). Auf jeder Eventkarte gibt es mit Konto „Ich gehe hin“ (0 XP) und „War dabei“ (10 XP, mit Textnachweis 15 XP, erst ab dem Eventtag). XP, Level und Statistik (`/statistik`) rechnet allein der Server (`server/src/xp/`); Teilnahmen stehen unter `/zusagen`. Ein Ziel-Schritt kann mit einem Event verknüpft werden, „war dabei“ hakt ihn ab. Ohne Konto bleibt alles wie bisher.
 
+## Sichtbarkeit und öffentliches Profil (Vision Stufe E, nur mit Konto)
+
+Spezifikation: [docs/specs/2026-12-14-sichtbarkeit.md](docs/specs/2026-12-14-sichtbarkeit.md). Privat ist Standard: Nach der Anmeldung wird einmal gefragt, unter „Ich → Sichtbarkeit“ legt ein Mitglied ein eigenes, schlankes Profil an und gibt Profil, Teilnahmen und Rangliste getrennt frei. An Eventkarten zeigt „Wer ist dabei?“ freigegebene Mitglieder, Mitteilnehmer können Teilnahmen bestätigen (XP). Melden, Blockieren und der Admin-Reiter „Meldungen“ schützen vor Missbrauch. Schwellwertanalyse: [docs/dsfa-schwellwert.md](docs/dsfa-schwellwert.md).
+
 ## Arbeitsstil-Check
 
 Auf "Für dich" startet "Check starten" (`/fuer-dich/check`) neun kurze Fragen zu Vorlieben bei Events. Daraus entstehen drei Achsen (Rahmen, Austausch, Tempo), einer von acht Typen (Dealmaker, Netzwerker, Case-Junkie, Strategie-Nerd, Pitch-Pirat, Kaffee-Connector, Techie, Tüftler) und ein Vorschlag fürs Profil, den man vor dem Übernehmen abwählen kann. Bestehende Profile werden zusammengeführt (Standard) oder ersetzt. Alles läuft im Browser: Die Antworten werden nicht gespeichert, im Profil (`localStorage`) bleiben nur Typ, Achsenwerte und die übernommenen Vorschläge. Es ist ein Vorlieben-Check, kein Persönlichkeitstest.

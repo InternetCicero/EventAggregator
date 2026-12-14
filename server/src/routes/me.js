@@ -1,6 +1,10 @@
 // Eigene Teilnahmen und Statistik (Spec 2026-12-14-teilnahme-xp). Nutzer-Nr. nur aus der Sitzung.
 const express = require('express');
 const attendance = require('../attendance/service');
+const visibility = require('../social/visibility');
+const profiles = require('../social/publicProfile');
+const attendees = require('../social/attendees');
+const moderation = require('../social/moderation');
 const { requireSameSite, requireUser } = require('../auth/middleware');
 const { createLimiter } = require('../middleware/rateLimit');
 
@@ -11,7 +15,7 @@ const wrap = (fn) => (req, res) => {
   try {
     fn(req, res);
   } catch (err) {
-    if (err instanceof attendance.RuleError) return res.status(err.status).json({ error: err.message });
+    if (err instanceof attendance.RuleError || err instanceof profiles.ProfileError || err instanceof attendees.SocialError || err instanceof moderation.ModerationError || err.status === 400) return res.status(err.status).json({ error: err.message });
     throw err;
   }
 };
@@ -28,5 +32,39 @@ router.delete('/attendance/:eventId', wrap((req, res) => {
   res.status(204).end();
 }));
 router.get('/stats', (req, res) => res.json(attendance.stats(req.auth.userId)));
+
+const eventIdOf = (req) => (/^\d{1,9}$/.test(req.params.eventId) ? Number(req.params.eventId) : 0);
+const idRe = /^[a-z0-9]{12}$/;
+
+// Sichtbarkeit und öffentliches Profil (alles privat, bis ausdrücklich freigegeben)
+router.get('/visibility', (req, res) => res.json({ ...visibility.get(req.auth.userId), profile: profiles.getOwn(req.auth.userId) }));
+router.put('/visibility', wrap((req, res) => res.json(visibility.set(req.auth.userId, req.body || {}))));
+router.post('/visibility/asked', (req, res) => res.json(visibility.markAsked(req.auth.userId)));
+router.put('/public-profile', wrap((req, res) => res.json({ profile: profiles.upsert(req.auth.userId, req.body || {}), visibility: visibility.get(req.auth.userId) })));
+router.delete('/public-profile', (req, res) => {
+  profiles.remove(req.auth.userId);
+  res.status(204).end();
+});
+router.get('/profiles/:publicId', (req, res) => {
+  const p = profiles.viewByPublicId(req.auth.userId, req.params.publicId);
+  if (!p) return res.status(404).json({ error: 'Profil nicht gefunden' });
+  res.json(p);
+});
+
+// Wer ist dabei, Bestätigung
+router.get('/events/:eventId/attendees', wrap((req, res) => res.json(attendees.list(req.auth.userId, eventIdOf(req)))));
+router.post('/events/:eventId/attendees/:publicId/confirm', wrap((req, res) => {
+  if (!idRe.test(req.params.publicId)) return res.status(404).json({ error: 'Mitglied nicht gefunden' });
+  res.json({ ...attendees.confirm(req.auth.userId, eventIdOf(req), req.params.publicId), stats: attendance.stats(req.auth.userId) });
+}));
+
+// Melden und Blockieren
+router.post('/reports', wrap((req, res) => {
+  const { kind, id, reason } = req.body || {};
+  res.json(moderation.report(req.auth.userId, kind, typeof id === 'string' ? id : '', reason));
+}));
+router.get('/blocks', (req, res) => res.json({ items: moderation.listBlocks(req.auth.userId) }));
+router.put('/blocks/:publicId', wrap((req, res) => res.json(moderation.block(req.auth.userId, req.params.publicId))));
+router.delete('/blocks/:publicId', wrap((req, res) => res.json(moderation.unblock(req.auth.userId, req.params.publicId))));
 
 module.exports = router;

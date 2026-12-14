@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { api } from '../api';
 import { Link } from 'react-router-dom';
 import { clearAttendance, setAttendance, useAttendance } from '../lib/attendance';
 import { dayOf, todayIso } from '../lib/matching/dates';
@@ -10,6 +11,7 @@ export default function AttendanceButton({ event }) {
   const [message, setMessage] = useState(null);
   const [proof, setProof] = useState('');
   const [askProof, setAskProof] = useState(false);
+  const [who, setWho] = useState(null); // Antwort von "Wer ist dabei" (erst auf Klick geladen)
   if (!accountsOn) return null;
   if (!enabled) {
     return (
@@ -34,6 +36,24 @@ export default function AttendanceButton({ event }) {
       setMessage(e.message);
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function toggleWho() {
+    if (who) return setWho(null);
+    try {
+      setWho(await api.auth.attendees(event.id));
+    } catch (e) {
+      setMessage(e.message);
+    }
+  }
+  async function confirmMember(publicId) {
+    try {
+      const r = await api.auth.confirmAttendee(event.id, publicId);
+      setMessage(r.awarded ? `Bestätigt · +${r.awarded} XP` : 'Bestätigt');
+      setWho(await api.auth.attendees(event.id));
+    } catch (e) {
+      setMessage(e.message);
     }
   }
 
@@ -68,6 +88,30 @@ export default function AttendanceButton({ event }) {
               Abbrechen
             </button>
           </div>
+        </div>
+      )}
+      {mine && (
+        <button type="button" className="btn-ghost" aria-expanded={Boolean(who)} onClick={toggleWho}>
+          Wer ist dabei?
+        </button>
+      )}
+      {who && (
+        <div className="attendees">
+          {who.count !== null && <p className="hint">{who.count} Mitglieder sichtbar</p>}
+          {who.members.length === 0 && <p className="hint">Noch niemand sichtbar. Mitglieder zeigen sich nur nach eigener Freigabe.</p>}
+          <ul className="attendance-list">
+            {who.members.map((m) => (
+              <li key={m.publicId}>
+                <Link to={`/netzwerk/profil/${m.publicId}`}>{m.displayName}</Link> <span className="hint">{m.status === 'attended' ? 'war dabei' : 'geht hin'}</span>
+                {m.canConfirm && (
+                  <button type="button" className="btn-ghost" onClick={() => confirmMember(m.publicId)}>
+                    Teilnahme bestätigen
+                  </button>
+                )}
+                {m.confirmedByMe && <span className="hint"> · von dir bestätigt</span>}
+              </li>
+            ))}
+          </ul>
         </div>
       )}
       {message && (

@@ -138,6 +138,10 @@ router.get('/me/export', requireUser, (req, res) => {
     sessions: sessions.listForUser(req.auth.userId).map((s) => ({ createdAt: s.created_at, lastSeenAt: s.last_seen_at, expiresAt: s.expires_at, device: s.device, ip: s.ip_trunc })),
     data,
     attendances: attendance.list(req.auth.userId),
+    visibility: require('../social/visibility').get(req.auth.userId),
+    publicProfile: require('../social/publicProfile').getOwn(req.auth.userId),
+    blocks: require('../social/moderation').listBlocks(req.auth.userId),
+    confirmationsGiven: db.prepare('SELECT event_id AS eventId, created_at AS createdAt FROM attendance_confirmations WHERE confirmer_user_id = ?').all(req.auth.userId),
     xp: db.prepare('SELECT kind, ref, points, created_at AS createdAt FROM xp_ledger WHERE user_id = ? ORDER BY id').all(req.auth.userId),
   });
 });

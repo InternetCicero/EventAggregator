@@ -8,6 +8,7 @@ const json = (route, body, status = 200) => route.fulfill({ status, contentType:
 async function mockAccounts(page, { loggedIn = false } = {}) {
   const state = { loggedIn, calls: [] };
   await page.route('**/api/health', (r) => json(r, { ok: true, accounts: true }));
+  await page.route('**/api/me/visibility', (r) => json(r, { askedAt: 1, showProfile: false, showAttendance: false, showLeaderboard: false, hasProfile: false, profile: null }));
   await page.route('**/api/auth/**', async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname.replace('/api/auth', '');
@@ -59,7 +60,7 @@ test('Registrieren und Code bestätigen führt ins Konto', async ({ page }) => {
   await page.getByLabel('Code aus der E-Mail').fill('12345678');
   await page.getByRole('button', { name: 'Bestätigen' }).click();
   await expect(page.getByRole('heading', { name: 'Mein Konto' })).toBeVisible();
-  await expect(page.locator('.section-tabs a')).toHaveText(['Profil', 'Merkliste', 'Zusagen', 'Statistik', 'Konto']);
+  await expect(page.locator('.section-tabs a')).toHaveText(['Profil', 'Merkliste', 'Zusagen', 'Statistik', 'Sichtbarkeit', 'Konto']);
   await expect(page.locator('.section-tabs a.is-active')).toHaveText('Konto');
   const register = state.calls.find((c) => c.startsWith('POST /register'));
   expect(register).toContain('"consent":true');

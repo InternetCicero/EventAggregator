@@ -5,6 +5,7 @@ const accessCodes = require('../auth/accessCodes');
 const users = require('../auth/users');
 const sessions = require('../auth/sessions');
 const { logSecurity } = require('../auth/securityLog');
+const moderation = require('../social/moderation');
 
 const router = express.Router();
 const DAY = 86_400_000;
@@ -60,6 +61,23 @@ router.delete('/users/:id', (req, res) => {
   if (!id || !users.deleteUser(id)) return res.status(404).json({ error: 'Konto nicht gefunden' });
   logSecurity('user_deleted', { ip: req.ip, detail: `Konto ${id}` });
   res.status(204).end();
+});
+
+router.get('/reports', (req, res) => res.json(moderation.listReports()));
+router.post('/reports/:id/handle', (req, res) => {
+  const id = idOf(req);
+  if (!id || !moderation.handleReport(id)) return res.status(404).json({ error: 'Meldung nicht gefunden oder schon bearbeitet' });
+  res.json({ ok: true });
+});
+router.post('/profiles/:publicId/hide', (req, res) => {
+  if (!moderation.setHidden(req.params.publicId, true)) return res.status(404).json({ error: 'Profil nicht gefunden' });
+  logSecurity('profile_hidden', { ip: req.ip, detail: 'Profil ausgeblendet' });
+  res.json({ ok: true });
+});
+router.post('/profiles/:publicId/unhide', (req, res) => {
+  if (!moderation.setHidden(req.params.publicId, false)) return res.status(404).json({ error: 'Profil nicht gefunden' });
+  logSecurity('profile_unhidden', { ip: req.ip, detail: 'Profil wieder sichtbar' });
+  res.json({ ok: true });
 });
 
 router.get('/log', (req, res) => {

@@ -39,6 +39,17 @@ Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten 
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b |
 | Löschfristen | mit dem Konto; einzelne Teilnahmen jederzeit durch das Mitglied (XP dafür verfallen) |
 
+### 2b. Öffentliches Profil und Sichtbarkeit (Vision Stufe E)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | freiwillige Selbstdarstellung gegenüber angemeldeten Mitgliedern, „Wer ist dabei“, gegenseitige Teilnahme-Bestätigung, Melden und Blockieren |
+| Daten | Anzeigename (Pseudonym erlaubt), Kurztext, Arbeitstyp, optional Studienfach, Stadt, Zielarten; zufällige öffentliche Kennung; Freigaben (Profil, Teilnahmen, Rangliste); Bestätigungen; Meldungen (Melder, Ziel, Grund); Blockierungen |
+| Sichtbarkeit | nur angemeldete Mitglieder, nur nach ausdrücklicher Freigabe, nicht für Blockierte; Betreiber sieht Meldungen und kann Profile ausblenden |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. a (Einwilligung durch die Freigabe, jederzeit widerrufbar); Meldungen lit. f (Schutz der Mitglieder) |
+| Löschfristen | mit dem Konto; Profil jederzeit durch das Mitglied; Meldungen mit dem Konto des Melders (Verweis entfällt) |
+| Schwellwertanalyse DSFA | `docs/dsfa-schwellwert.md` |
+
 ## 3. Eingereichte Events und Stellen (besteht bereits)
 
 | Feld | Inhalt |

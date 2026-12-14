@@ -1,0 +1,191 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import { api } from '../api';
+import ProfileTabs from '../components/ProfileTabs';
+import { useAuth } from '../lib/auth';
+import { GOAL_KINDS, loadProfile } from '../lib/matching/profile';
+import { TYPES } from '../lib/check/types';
+
+const EMPTY = { displayName: '', bio: '', studySubject: '', city: '', styleType: '', goalKinds: [] };
+
+// "Ich" -> Sichtbarkeit: öffentliches Profil und getrennte Freigaben. Alles ist privat, bis du es ausdrücklich freigibst.
+export default function Sichtbarkeit() {
+  const { status } = useAuth();
+  const [vis, setVis] = useState(null);
+  const [form, setForm] = useState(EMPTY);
+  const [blocks, setBlocks] = useState([]);
+  const [msg, setMsg] = useState(null);
+  const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    if (status !== 'user') return;
+    let live = true;
+    Promise.all([api.auth.visibility(), api.auth.blocks()])
+      .then(([v, b]) => {
+        if (!live) return;
+        setVis(v);
+        setBlocks(b.items);
+        if (v.profile) setForm({ ...EMPTY, ...v.profile, styleType: v.profile.styleType || '' });
+        else {
+          const local = loadProfile(window.localStorage);
+          setForm({ ...EMPTY, styleType: local?.style?.type || '', studySubject: local?.study?.[0]?.subject || '' });
+        }
+      })
+      .catch((e) => live && setMsg(e.message));
+    return () => {
+      live = false;
+    };
+  }, [status]);
+
+  if (status !== 'user')
+    return (
+      <div className="event-list-page">
+        <ProfileTabs />
+        <h1>Sichtbarkeit</h1>
+        <p>
+          <Link to="/anmelden">Anmelden</Link>, um ein öffentliches Profil anzulegen. Ohne Konto bleibt alles auf deinem Gerät.
+        </p>
+      </div>
+    );
+
+  const set = (k) => (e) => setForm((f) => ({ ...f, [k]: e.target.value }));
+  const toggleKind = (k) => setForm((f) => ({ ...f, goalKinds: f.goalKinds.includes(k) ? f.goalKinds.filter((x) => x !== k) : f.goalKinds.length < 3 ? [...f.goalKinds, k] : f.goalKinds }));
+
+  async function run(fn, ok) {
+    setBusy(true);
+    setMsg(null);
+    try {
+      await fn();
+      setMsg(ok);
+    } catch (e) {
+      setMsg(e.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const reload = async () => setVis(await api.auth.visibility());
+  const saveProfile = (e) => {
+    e.preventDefault();
+    return run(async () => {
+      const r = await api.auth.savePublicProfile({ ...form, styleType: form.styleType || null });
+      setVis({ ...r.visibility, profile: r.profile });
+    }, 'Profil gespeichert. Sichtbar wird es erst, wenn du es unten freigibst.');
+  };
+  const setFlag = (flag) => (e) =>
+    run(async () => {
+      const next = { showProfile: vis.showProfile, showAttendance: vis.showAttendance, showLeaderboard: vis.showLeaderboard, [flag]: e.target.checked };
+      setVis({ ...(await api.auth.setVisibility(next)), profile: vis.profile });
+    }, 'Gespeichert.');
+  const remove = () =>
+    run(async () => {
+      await api.auth.deletePublicProfile();
+      setForm(EMPTY);
+      await reload();
+    }, 'Öffentliches Profil gelöscht, alles ist wieder privat.');
+  const unblock = (publicId) => run(async () => {
+      await api.auth.unblock(publicId);
+      setBlocks((await api.auth.blocks()).items);
+    }, 'Blockierung aufgehoben.');
+
+  return (
+    <div className="event-list-page">
+      <ProfileTabs />
+      <div className="page-intro">
+        <h1>Sichtbarkeit</h1>
+        <p className="hint">Dein Konto und dein Profil in diesem Gerät bleiben privat. Veröffentlicht wird nur, was du hier eingibst, und nur nach deiner Freigabe.</p>
+      </div>
+      <form onSubmit={saveProfile} className="visibility-form">
+        <h2 className="day-heading">Öffentliches Profil</h2>
+        <label className="filter-field">
+          <span className="filter-label">Anzeigename (2–30 Zeichen, gern ein Pseudonym)</span>
+          <input value={form.displayName} maxLength={30} required onChange={set('displayName')} />
+        </label>
+        <label className="filter-field">
+          <span className="filter-label">Kurztext (höchstens 160 Zeichen)</span>
+          <textarea value={form.bio} maxLength={160} rows={3} onChange={set('bio')} />
+        </label>
+        <label className="filter-field">
+          <span className="filter-label">Studienfach (optional)</span>
+          <input value={form.studySubject} maxLength={60} onChange={set('studySubject')} />
+        </label>
+        <label className="filter-field">
+          <span className="filter-label">Stadt (optional)</span>
+          <input value={form.city} maxLength={60} onChange={set('city')} />
+        </label>
+        <label className="filter-field">
+          <span className="filter-label">Arbeitstyp (optional)</span>
+          <select value={form.styleType} onChange={set('styleType')}>
+            <option value="">keiner</option>
+            {TYPES.map((t) => (
+              <option key={t.id} value={t.id}>
+                {t.name}
+              </option>
+            ))}
+          </select>
+        </label>
+        <fieldset className="filter-field">
+          <legend className="filter-label">Was suchst du? (höchstens 3, optional)</legend>
+          {GOAL_KINDS.map((k) => (
+            <label key={k} className="check-row">
+              <input type="checkbox" checked={form.goalKinds.includes(k)} onChange={() => toggleKind(k)} /> {k}
+            </label>
+          ))}
+        </fieldset>
+        <p className="hint">Keine E-Mail-Adressen, Telefonnummern oder Links. Andere sehen zusätzlich dein Level.</p>
+        <div className="profile-actions">
+          <button type="submit" disabled={busy}>
+            Profil speichern
+          </button>
+          {vis?.hasProfile && (
+            <button type="button" className="btn-ghost" disabled={busy} onClick={remove}>
+              Profil löschen
+            </button>
+          )}
+        </div>
+      </form>
+
+      {vis && (
+        <section className="visibility-flags">
+          <h2 className="day-heading">Wer darf was sehen?</h2>
+          {!vis.hasProfile && <p className="hint">Speichere zuerst dein Profil, dann kannst du es freigeben.</p>}
+          <label className="check-row">
+            <input type="checkbox" checked={vis.showProfile} disabled={!vis.hasProfile || busy} onChange={setFlag('showProfile')} /> Mein Profil ist für angemeldete Mitglieder sichtbar
+          </label>
+          <label className="check-row">
+            <input type="checkbox" checked={vis.showAttendance} disabled={!vis.showProfile || busy} onChange={setFlag('showAttendance')} /> Ich erscheine bei Events unter „Wer ist dabei“
+          </label>
+          <label className="check-row">
+            <input type="checkbox" checked={vis.showLeaderboard} disabled={!vis.showProfile || busy} onChange={setFlag('showLeaderboard')} /> Ich erscheine in der Rangliste
+          </label>
+          {vis.profile?.hiddenByAdmin && <p className="hint">Dein Profil wurde vom Betreiber ausgeblendet.</p>}
+          {vis.profile?.publicId && vis.showProfile && (
+            <p>
+              <Link to={`/netzwerk/profil/${vis.profile.publicId}`}>So sehen andere dein Profil</Link>
+            </p>
+          )}
+        </section>
+      )}
+
+      <section>
+        <h2 className="day-heading">Blockierte Mitglieder ({blocks.length})</h2>
+        {blocks.length === 0 && <p className="hint">Niemand blockiert.</p>}
+        <ul className="attendance-list">
+          {blocks.map((b) => (
+            <li key={b.publicId}>
+              <strong>{b.displayName || 'Mitglied'}</strong>
+              <button type="button" className="btn-ghost" onClick={() => unblock(b.publicId)}>
+                Aufheben
+              </button>
+            </li>
+          ))}
+        </ul>
+      </section>
+      {msg && (
+        <p className="hint" role="status">
+          {msg}
+        </p>
+      )}
+    </div>
+  );
+}

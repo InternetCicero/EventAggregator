@@ -14,14 +14,15 @@ export const JOB_TABS = DISCOVER_TABS;
 // Bereich "Ich": Profil und Merkliste für alle, dazu Zusagen, Statistik, Konto (angemeldet) oder Anmelden (Konten an, nicht angemeldet)
 export function profileTabs(status) {
   const tabs = [{ to: '/profil', label: 'Profil' }, { to: '/merkliste', label: 'Merkliste', badge: 'saved' }];
-  if (status === 'user') tabs.push({ to: '/zusagen', label: 'Zusagen' }, { to: '/statistik', label: 'Statistik' }, { to: '/konto', label: 'Konto' });
+  if (status === 'user') tabs.push({ to: '/zusagen', label: 'Zusagen' }, { to: '/statistik', label: 'Statistik' }, { to: '/sichtbarkeit', label: 'Sichtbarkeit' }, { to: '/konto', label: 'Konto' });
   if (status === 'anon') tabs.push({ to: '/anmelden', label: 'Anmelden' });
   return tabs;
 }
 
 // Zu welchem Hauptbereich gehört eine Seite? (für die Markierung in der Navigation)
 export function sectionOf(pathname) {
-  if (['/profil', '/konto', '/anmelden', '/zusagen', '/statistik', '/merkliste'].includes(pathname)) return 'ich';
+  if (['/profil', '/konto', '/anmelden', '/zusagen', '/statistik', '/sichtbarkeit', '/merkliste'].includes(pathname)) return 'ich';
+  if (pathname.startsWith('/netzwerk')) return 'ich';
   if (
     ['/', '/entdecken', '/fuer-dich', '/fuer-dich/check', '/einreichen', '/materialien'].includes(pathname) ||
     pathname === '/jobs' ||
