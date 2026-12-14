@@ -200,7 +200,7 @@ Spezifikation: [docs/specs/2026-12-14-job-passung.md](docs/specs/2026-12-14-job-
 
 ## Geschützte Ressourcen (Vision Stufe I, nur mit Konto)
 
-Spezifikation: [docs/specs/2026-12-14-geschuetzte-ressourcen.md](docs/specs/2026-12-14-geschuetzte-ressourcen.md). Unter „Ich → Ressourcen“ schalten Mitglieder Inhalte mit Punkten (verdiente XP minus Ausgaben) frei; das Level sinkt dadurch nie. Neue Ressourcen legt der Betreiber in `server/protected/` ab und trägt sie in `server/protected/resources.json` ein (`id`, `title`, `description`, `cost`, `type`: `datei` mit `file` oder `link` mit `https`-URL). Der Ordner wird nie öffentlich ausgeliefert.
+Spezifikation: [docs/specs/2026-12-14-geschuetzte-ressourcen.md](docs/specs/2026-12-14-geschuetzte-ressourcen.md). Unter „Entdecken → Materialien“ (Abschnitt „Mit Punkten freischalten“) schalten Mitglieder Inhalte mit Punkten (verdiente XP minus Ausgaben) frei; das Level sinkt dadurch nie. Neue Ressourcen legt der Betreiber in `server/protected/` ab und trägt sie in `server/protected/resources.json` ein (`id`, `title`, `description`, `cost`, `type`: `datei` mit `file` oder `link` mit `https`-URL). Der Ordner wird nie öffentlich ausgeliefert.
 
 ## Arbeitsstil-Check
 

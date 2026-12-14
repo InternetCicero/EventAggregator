@@ -4,7 +4,7 @@ const { watchPage, expectClean, expectNoPageOverflow } = require('./helpers');
 
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
-test('Ressourcen: zu wenig Punkte gesperrt, dann freischalten und herunterladen', async ({ page }) => {
+test('Materialien: zu wenig Punkte gesperrt, dann freischalten und herunterladen', async ({ page }) => {
   const problems = watchPage(page);
   const st = { balance: 40, unlocked: false, calls: 0 };
   await page.route('**/api/health', (r) => json(r, { ok: true, accounts: true }));
@@ -17,7 +17,7 @@ test('Ressourcen: zu wenig Punkte gesperrt, dann freischalten und herunterladen'
     st.unlocked = true;
     return json(r, { ok: true, balance: st.balance });
   });
-  await page.goto('/ressourcen');
+  await page.goto('/materialien');
   await expect(page.getByText('40 Punkte')).toBeVisible();
   await expect(page.getByRole('button', { name: 'Für 500 Punkte freischalten' })).toBeDisabled();
   await expect(page.getByText('Dir fehlen noch 460 Punkte.')).toBeVisible();
