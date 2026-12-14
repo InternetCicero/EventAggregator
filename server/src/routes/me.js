@@ -84,6 +84,17 @@ router.get('/leaderboard', (req, res) => {
   res.json(r);
 });
 
+// Erfahrungssignal für die Job-Passung (nur die eigenen Daten, nur an die eigene Sitzung)
+router.get('/signals', (req, res) => {
+  const userId = req.auth.userId;
+  const done = projects.doneProjects(userId);
+  res.json({
+    level: require('../xp/ledger').summary(userId).level,
+    doneProjects: done.map(({ category, skills }) => ({ category, skills })),
+    recommendations: recommendations.approvedFor(userId).length,
+  });
+});
+
 // Projekte und Empfehlungen
 const projectId = (req) => (/^\d{1,9}$/.test(req.params.id) ? Number(req.params.id) : 0);
 router.get('/projects', (req, res) => res.json(projects.list(req.auth.userId, { scope: req.query.scope, category: req.query.category, format: req.query.format })));

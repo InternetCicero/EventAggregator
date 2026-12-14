@@ -172,3 +172,15 @@ test('Bewerbungs-Grenzen', async () => {
   const pid = (await u.Olga.post('/me/projects', input({ title: 'Noch ein Projekt' }))).json.id;
   assert.equal((await u.Rita.post(`/me/projects/${pid}/apply`, {})).status, 429);
 });
+
+test('Erfahrungssignal: nur eigene Daten, Projekte und Empfehlungen als Zahlen', async () => {
+  const kid = db.prepare("SELECT id FROM projects WHERE title = 'Kleines Projekt'").get().id;
+  projects.confirmCompletion(ids.Rita.uid, kid); // Rita bestätigt, Quint hat als Inhaber schon bestätigt
+  const s = (await u.Quint.get('/me/signals')).json;
+  assert.deepEqual(Object.keys(s).sort(), ['doneProjects', 'level', 'recommendations']);
+  assert.ok(s.doneProjects.every((p) => Object.keys(p).sort().join() === 'category,skills'));
+  assert.ok(s.doneProjects.length >= 1);
+  assert.equal(typeof s.level, 'number');
+  const anon = await fetch(`${base}/me/signals`);
+  assert.equal(anon.status, 401);
+});

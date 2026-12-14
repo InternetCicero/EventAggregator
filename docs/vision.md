@@ -86,7 +86,7 @@ Jede Stufe geht einzeln live und bringt für sich Nutzen.
 | E | Sichtbarkeit (Abfrage beim Login), öffentliches Profil, „wer ist dabei“, gegenseitige Teilnahme-Bestätigung (umgesetzt) | 2 |
 | F | Vernetzen mit gegenseitiger Bestätigung, Leaderboard (umgesetzt) | 2 |
 | G | Projekte (posten, mitmachen, abschließen), Empfehlungen (umgesetzt) | 3 |
-| H | Job-Passung mit XP, Projekten und Empfehlungen | 3 |
+| H | Job-Passung mit XP, Projekten und Empfehlungen (umgesetzt) | 3 |
 | I | Geschützte Ressourcen, später Monetarisierung | 3 |
 
 Die Konten-Spec nennt als Stufe 3 einen Check-in per Code oder QR. Das ist durch Abschnitt 6 ersetzt.

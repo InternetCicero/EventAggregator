@@ -5,7 +5,8 @@ import EventCard from '../components/EventCard';
 import JobCard from '../components/JobCard';
 import SectionTabs from '../components/SectionTabs';
 import { DISCOVER_TABS } from '../lib/sections';
-import { rankEvents } from '../lib/matching';
+import { rankEvents, rankJobs } from '../lib/matching';
+import { useSignals } from '../lib/signals';
 import { todayIso } from '../lib/matching/dates';
 import { isActive, loadProfile } from '../lib/matching/profile';
 
@@ -49,6 +50,15 @@ export default function Entdecken() {
     const ids = new Set(ranked.map((x) => x.item.id));
     return [...ranked, ...events.filter((e) => !ids.has(e.id)).map((item) => ({ item, reasons: [] }))];
   }, [events, profile, active]);
+
+  const signals = useSignals();
+  const orderedJobs = useMemo(() => {
+    if (!active) return jobs.map((item) => ({ item, reasons: [] }));
+    const r = rankJobs(jobs, profile, { today: todayIso(), signals });
+    const ranked = [...r.top, ...r.maybe];
+    const ids = new Set(ranked.map((x) => x.item.id));
+    return [...ranked, ...jobs.filter((j) => !ids.has(j.id)).map((item) => ({ item, reasons: [] }))];
+  }, [jobs, profile, active, signals]);
 
   const limit = (list) => (chip === 'alle' ? list.slice(0, SHORT) : list);
   const showEvents = chip !== 'jobs';
@@ -99,14 +109,14 @@ export default function Entdecken() {
             </p>
           )}
           <div className="event-grid">
-            {limit(jobs).map((job) => (
-              <JobCard key={job.id} job={job} meta={meta} />
+            {limit(orderedJobs).map((r) => (
+              <JobCard key={r.item.id} job={r.item} meta={meta} reasons={r.reasons} />
             ))}
           </div>
-          {chip === 'alle' && jobs.length > SHORT && (
+          {chip === 'alle' && orderedJobs.length > SHORT && (
             <p className="hint">
               <button type="button" className="link-button" onClick={() => setChip('jobs')}>
-                Alle {jobs.length} Stellen zeigen
+                Alle {orderedJobs.length} Stellen zeigen
               </button>
             </p>
           )}

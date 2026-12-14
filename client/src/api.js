@@ -73,6 +73,7 @@ export const api = {
     recommendations: () => fetch(`${BASE}/me/recommendations`).then(handle),
     respondRecommendation: (id, action) => fetch(`${BASE}/me/recommendations/${id}/${action}`, jsonRequest('POST', {})).then(handle),
     withdrawRecommendation: (id) => fetch(`${BASE}/me/recommendations/${id}`, { method: 'DELETE' }).then(handle),
+    signals: () => fetch(`${BASE}/me/signals`).then(handle),
     leaderboard: (scope, period) => fetch(`${BASE}/me/leaderboard?scope=${scope}&period=${period}`).then(handle),
     blocks: () => fetch(`${BASE}/me/blocks`).then(handle),
     block: (publicId) => fetch(`${BASE}/me/blocks/${encodeURIComponent(publicId)}`, jsonRequest('PUT', {})).then(handle),

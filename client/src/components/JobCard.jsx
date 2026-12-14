@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { DEGREE_LABELS, factChips, formatDate, jobTypeLabel } from '../lib/jobLabels';
 
-export default function JobCard({ job, meta }) {
+export default function JobCard({ job, meta, reasons }) {
   const chips = factChips(job);
   return (
     <article className="event-card job-card">
@@ -26,6 +26,7 @@ export default function JobCard({ job, meta }) {
           ))}
         </div>
       )}
+      {reasons?.length > 0 && <p className="event-card-reasons">Warum: {reasons.join(' · ')}</p>}
       {job.referrer_name && (
         <div className="event-card-source">Empfohlen von {job.referrer_name}</div>
       )}

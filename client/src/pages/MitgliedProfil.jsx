@@ -57,7 +57,11 @@ export default function MitgliedProfil() {
   return (
     <div className="event-list-page member-profile">
       <h1>{p.displayName}</h1>
-      <p className="hint">Level {p.level}</p>
+      <p className="hint">
+        Level {p.level}
+        {p.projects?.length > 0 && ` · ${p.projects.length} abgeschlossene${p.projects.length === 1 ? 's' : ''} Projekt${p.projects.length === 1 ? '' : 'e'}`}
+        {p.recommendations?.length > 0 && ` · ${p.recommendations.length} Empfehlung${p.recommendations.length === 1 ? '' : 'en'}`}
+      </p>
       {p.bio && <p>{p.bio}</p>}
       <dl className="member-facts">
         {type && (

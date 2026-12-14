@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import JobCard from '../components/JobCard';
@@ -6,6 +6,18 @@ import SectionTabs from '../components/SectionTabs';
 import { JOB_TABS } from '../lib/sections';
 import JobFilters from '../components/JobFilters';
 import { emptyJobFilters } from '../lib/jobForm';
+import { rankJobs } from '../lib/matching';
+import { todayIso } from '../lib/matching/dates';
+import { isActive, loadProfile } from '../lib/matching/profile';
+import { useSignals } from '../lib/signals';
+
+function browserStorage() {
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
+}
 
 export default function JobList() {
   const [meta, setMeta] = useState(null);
@@ -13,6 +25,9 @@ export default function JobList() {
   const [filters, setFilters] = useState(emptyJobFilters);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const [profile] = useState(() => loadProfile(browserStorage()));
+  const [onlyFitting, setOnlyFitting] = useState(false);
+  const signals = useSignals();
 
   useEffect(() => {
     api.getJobsMeta().then(setMeta).catch(() => {});
@@ -27,6 +42,17 @@ export default function JobList() {
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
   }, [filters]);
+
+  const active = isActive(profile);
+  // Nach Passung sortiert; das Profil bleibt im Browser, mit Konto kommt nur das Erfahrungssignal dazu
+  const shown = useMemo(() => {
+    if (!active) return jobs.map((item) => ({ item, reasons: [] }));
+    const r = rankJobs(jobs, profile, { today: todayIso(), signals });
+    const fitting = [...r.top, ...r.maybe];
+    if (onlyFitting) return fitting;
+    const ids = new Set(fitting.map((x) => x.item.id));
+    return [...fitting, ...jobs.filter((j) => !ids.has(j.id)).map((item) => ({ item, reasons: [] }))];
+  }, [jobs, profile, active, signals, onlyFitting]);
 
   const anyFilter = Object.values(filters).some(Boolean);
 
@@ -61,9 +87,15 @@ export default function JobList() {
         </p>
       )}
 
+      {active && (
+        <label className="check-row">
+          <input type="checkbox" checked={onlyFitting} onChange={(e) => setOnlyFitting(e.target.checked)} /> Nur passende Stellen zeigen
+        </label>
+      )}
+      {active && <p className="hint">Nach Passung zu deinem Profil sortiert.</p>}
       <div className="event-grid">
-        {jobs.map((job) => (
-          <JobCard key={job.id} job={job} meta={meta} />
+        {shown.map((r) => (
+          <JobCard key={r.item.id} job={r.item} meta={meta} reasons={r.reasons} />
         ))}
       </div>
     </div>

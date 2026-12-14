@@ -26,3 +26,15 @@ export const THRESHOLDS = { top: 60, maybe: 30 };
 export const DIVERSITY_FACTOR = 0.9;
 
 export const MAX_REASONS = 3;
+
+// Gewichte der Job-Passung (Spec 2026-12-14-job-passung). Die Erfahrung aus Konto-Daten ist nur ein gedeckelter Aufschlag.
+export const JOB_WEIGHTS = {
+  type: 30, // Stellenart passt zu einem Ziel
+  profile: 25, // Fähigkeiten, Studienfach, Ziel-Bereiche, Erfahrung in Titel und Beschreibung
+  keyword: 15,
+  location: 20,
+  workMode: 10,
+  degree: 15,
+  language: 10,
+  experienceBonus: 10, // höchstens so viele Punkte zusätzlich
+};
