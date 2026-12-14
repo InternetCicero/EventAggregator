@@ -18,9 +18,12 @@ import Profil from './pages/Profil';
 import Zusagen from './pages/Zusagen';
 import Statistik from './pages/Statistik';
 import { AuthProvider, useAuth } from './lib/auth';
+import { useSavedCount } from './lib/useSaved';
 import Materialien from './pages/Materialien';
 import MaterialDetail from './pages/MaterialDetail';
 import { browserTracker, isTrackedPath, trackingAllowed } from './lib/stats';
+import { sectionOf } from './lib/sections';
+import Entdecken from './pages/Entdecken';
 import './App.css';
 
 // Der Check lädt erst beim Öffnen
@@ -44,14 +47,6 @@ function useTracking() {
   }, [pathname]);
 }
 
-// Zu welchem Hauptbereich gehört eine Seite? (für die Markierung in der Navigation)
-function sectionOf(pathname) {
-  if (['/', '/fuer-dich', '/fuer-dich/check', '/merkliste', '/einreichen'].includes(pathname)) return 'events';
-  if (pathname === '/jobs' || pathname.startsWith('/jobs/')) return 'jobs';
-  if (['/profil', '/konto', '/anmelden', '/zusagen', '/statistik'].includes(pathname)) return 'profil';
-  return null;
-}
-
 function FooterRules() {
   const { status } = useAuth();
   return status === 'anon' || status === 'user' ? <Link to="/nutzungsregeln">Nutzungsregeln</Link> : null;
@@ -60,6 +55,7 @@ function FooterRules() {
 export default function App() {
   useTracking();
   const section = sectionOf(useLocation().pathname);
+  const saved = useSavedCount();
   const sectionClass = (name) => ({ isActive }) => (isActive || section === name ? 'active' : undefined);
   return (
     <div className="app">
@@ -69,18 +65,14 @@ export default function App() {
             <img className="brand-logo" src="/logo.png" alt="" width="44" height="44" />
             <span className="brand-word">Student Hub</span>
           </NavLink>
-          <nav className="app-nav">
-            <NavLink to="/" end className={sectionClass('events')}>
-              Events
+          <nav className="app-nav" aria-label="Hauptmenü">
+            <NavLink to="/entdecken" className={sectionClass('entdecken')}>
+              Entdecken
             </NavLink>
-            <NavLink to="/jobs" end className={sectionClass('jobs')}>
-              Jobs & Praktika
+            <NavLink to="/profil" end className={sectionClass('ich')}>
+              Ich
+              {saved > 0 && <span className="tab-count" aria-label={`, ${saved} gemerkt`}> ({saved})</span>}
             </NavLink>
-            <NavLink to="/materialien">Materialien</NavLink>
-            <NavLink to="/profil" end className={sectionClass('profil')}>
-              Profil
-            </NavLink>
-            <NavLink to="/admin">Admin</NavLink>
           </nav>
         </div>
       </header>
@@ -88,6 +80,7 @@ export default function App() {
       <main className="app-main">
         <Routes>
           <Route path="/" element={<EventList />} />
+          <Route path="/entdecken" element={<Entdecken />} />
           <Route path="/fuer-dich" element={<ForYou />} />
           <Route path="/merkliste" element={<Saved />} />
           <Route path="/fuer-dich/check" element={<Suspense fallback={<p className="hint">Lädt …</p>}><Check /></Suspense>} />
@@ -115,6 +108,7 @@ export default function App() {
         Events und Stellen aus manuellen Einsendungen und automatisch konfigurierten Quellen, ohne KI.{' '}
         <Link to="/datenschutz">Datenschutz</Link>
         <Link to="/impressum">Impressum</Link>
+        <Link to="/admin">Admin</Link>
         <FooterRules />
       </footer>
     </div>

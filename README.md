@@ -174,6 +174,10 @@ Gemeinsame Bausteine (Spec `docs/specs/2026-12-07-security-haertung.md`):
 
 Spezifikation: [docs/specs/2026-12-08-konten.md](docs/specs/2026-12-08-konten.md) (mit Bedrohungsmodell). Mit `AUTH_ENABLED=true` (und vollständiger Konfiguration, sonst startet der Server nicht) gibt es unter `/api/auth` Registrierung mit Zugangscode, Anmeldung ohne Passwort per Einmal-Code aus der E-Mail, Sitzungen als `HttpOnly`-Cookie sowie unter `/api/me/data/:kind` die Synchronisation von Merkliste und Profil. Zugangscodes und Konten verwaltet der Admin unter `/api/admin/access/…`. Nutzerdaten liegen in der SQLite-Datenbank, die E-Mail-Adresse **verschlüsselt** (`DATA_KEY`); Codes und Sitzungen nur als Hash. Ohne Konto bleibt alles wie bisher: Profil und Merkliste verlassen den Browser nicht. Einrichtung: `deploy/DEPLOY.md`, Abschnitt 10; Datenschutz-Unterlagen: `docs/verarbeitungsverzeichnis.md`, `docs/datenpanne.md`.
 
+## Navigation
+
+Kopfzeile mit **Entdecken** (Feed, Events, Jobs, Für dich, Materialien, Einreichen) und **Ich** (Profil, Merkliste, mit Konto Zusagen, Statistik, Konto); Admin im Footer. Spec: [docs/specs/2026-12-14-navigation.md](docs/specs/2026-12-14-navigation.md). Alte Adressen bleiben gültig.
+
 ## Teilnahme, XP und Statistik (Vision Stufe C, nur mit Konto)
 
 Spezifikation: [docs/specs/2026-12-14-teilnahme-xp.md](docs/specs/2026-12-14-teilnahme-xp.md). Auf jeder Eventkarte gibt es mit Konto „Ich gehe hin“ (0 XP) und „War dabei“ (10 XP, mit Textnachweis 15 XP, erst ab dem Eventtag). XP, Level und Statistik (`/statistik`) rechnet allein der Server (`server/src/xp/`); Teilnahmen stehen unter `/zusagen`. Ein Ziel-Schritt kann mit einem Event verknüpft werden, „war dabei“ hakt ihn ab. Ohne Konto bleibt alles wie bisher.

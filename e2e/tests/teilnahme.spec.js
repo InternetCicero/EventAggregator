@@ -74,7 +74,7 @@ test('Seiten Zusagen und Statistik zeigen Level und Themen ohne Überlauf', asyn
   state.xp = 10;
   await page.goto('/zusagen');
   await expect(page.getByRole('heading', { name: 'War dabei (1)' })).toBeVisible();
-  await expect(page.locator('.app-nav a.active')).toHaveText('Profil');
+  await expect(page.locator('.app-nav a.active')).toHaveText('Ich');
   await expectNoPageOverflow(page);
   await page.goto('/statistik');
   await expect(page.getByRole('heading', { name: 'Level 1' })).toBeVisible();

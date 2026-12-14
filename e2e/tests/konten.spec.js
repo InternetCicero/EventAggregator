@@ -34,7 +34,7 @@ test('Konten aus: kein Konto-Eintrag, keine Konten-Anfragen', async ({ page }) =
   page.on('request', (r) => r.url().includes('/api/auth/') && calls.push(r.url()));
   const problems = watchPage(page);
   await page.goto('/');
-  await expect(page.locator('.app-nav')).toContainText('Materialien');
+  await expect(page.locator('.app-nav')).toContainText('Entdecken');
   await expect(page.getByRole('link', { name: 'Anmelden' })).toHaveCount(0);
   expect(calls).toEqual([]);
   await page.goto('/anmelden');
@@ -45,10 +45,10 @@ test('Konten aus: kein Konto-Eintrag, keine Konten-Anfragen', async ({ page }) =
 test('Registrieren und Code bestätigen führt ins Konto', async ({ page }) => {
   const state = await mockAccounts(page);
   await page.goto('/');
-  await page.locator('.app-nav').getByRole('link', { name: 'Profil' }).click();
-  await expect(page.locator('.section-tabs a')).toHaveText(['Profil', 'Anmelden']);
+  await page.locator('.app-nav').getByRole('link', { name: 'Ich' }).click();
+  await expect(page.locator('.section-tabs a')).toHaveText(['Profil', 'Merkliste', 'Anmelden']);
   await page.locator('.section-tabs').getByRole('link', { name: 'Anmelden' }).click();
-  await expect(page.locator('.app-nav a.active')).toHaveText('Profil');
+  await expect(page.locator('.app-nav a.active')).toHaveText('Ich');
   await page.getByRole('button', { name: 'Registrieren' }).click();
   await page.getByLabel('E-Mail-Adresse').fill('a@example.com');
   await page.getByLabel('Zugangscode').fill('ABCD-EFGH-JKLM');
@@ -59,7 +59,7 @@ test('Registrieren und Code bestätigen führt ins Konto', async ({ page }) => {
   await page.getByLabel('Code aus der E-Mail').fill('12345678');
   await page.getByRole('button', { name: 'Bestätigen' }).click();
   await expect(page.getByRole('heading', { name: 'Mein Konto' })).toBeVisible();
-  await expect(page.locator('.section-tabs a')).toHaveText(['Profil', 'Zusagen', 'Statistik', 'Konto']);
+  await expect(page.locator('.section-tabs a')).toHaveText(['Profil', 'Merkliste', 'Zusagen', 'Statistik', 'Konto']);
   await expect(page.locator('.section-tabs a.is-active')).toHaveText('Konto');
   const register = state.calls.find((c) => c.startsWith('POST /register'));
   expect(register).toContain('"consent":true');

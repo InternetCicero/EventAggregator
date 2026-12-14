@@ -1,4 +1,6 @@
 import { Link, useLocation, useSearchParams } from 'react-router-dom';
+import SectionTabs from '../components/SectionTabs';
+import { DISCOVER_TABS } from '../lib/sections';
 import { FORMATS, FORMAT_LABEL, LICENSE_NOTICE, MATERIALS as data } from '../lib/materials';
 
 function MaterialCard({ m, from }) {
@@ -55,6 +57,7 @@ export default function Materialien() {
 
   return (
     <section>
+      <SectionTabs tabs={DISCOVER_TABS} label="Entdecken" />
       <h1>Materialien</h1>
       <p className="hint">
         Prompts und Vorlagen für Bewerbung und Karrierestart, kostenlos und ohne Anmeldung, dazu externe Angebote (dort

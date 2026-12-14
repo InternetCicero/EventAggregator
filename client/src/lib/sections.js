@@ -1,20 +1,33 @@
-// Reiter der Bereiche Events, Jobs und Profil (siehe SectionTabs)
-export const EVENT_TABS = [
-  { to: '/', label: 'Alle Events' },
+// Reiter der Bereiche Entdecken und Ich (siehe SectionTabs). Netzwerk bekommt seine Reiter mit den Stufen E bis G.
+export const DISCOVER_TABS = [
+  { to: '/entdecken', label: 'Feed' },
+  { to: '/', label: 'Events' },
+  { to: '/jobs', label: 'Jobs & Praktika' },
   { to: '/fuer-dich', label: 'Für dich' },
-  { to: '/merkliste', label: 'Merkliste', badge: 'saved' },
+  { to: '/materialien', label: 'Materialien' },
   { to: '/einreichen', label: 'Event hinzufügen' },
-];
-
-export const JOB_TABS = [
-  { to: '/jobs', label: 'Alle Stellen' },
   { to: '/jobs/einreichen', label: 'Stelle einreichen' },
 ];
+export const EVENT_TABS = DISCOVER_TABS;
+export const JOB_TABS = DISCOVER_TABS;
 
-// Bereich "Profil": Profil für alle, dazu Konto (angemeldet) oder Anmelden (Konten an, nicht angemeldet)
+// Bereich "Ich": Profil und Merkliste für alle, dazu Zusagen, Statistik, Konto (angemeldet) oder Anmelden (Konten an, nicht angemeldet)
 export function profileTabs(status) {
-  const tabs = [{ to: '/profil', label: 'Profil' }];
+  const tabs = [{ to: '/profil', label: 'Profil' }, { to: '/merkliste', label: 'Merkliste', badge: 'saved' }];
   if (status === 'user') tabs.push({ to: '/zusagen', label: 'Zusagen' }, { to: '/statistik', label: 'Statistik' }, { to: '/konto', label: 'Konto' });
   if (status === 'anon') tabs.push({ to: '/anmelden', label: 'Anmelden' });
   return tabs;
+}
+
+// Zu welchem Hauptbereich gehört eine Seite? (für die Markierung in der Navigation)
+export function sectionOf(pathname) {
+  if (['/profil', '/konto', '/anmelden', '/zusagen', '/statistik', '/merkliste'].includes(pathname)) return 'ich';
+  if (
+    ['/', '/entdecken', '/fuer-dich', '/fuer-dich/check', '/einreichen', '/materialien'].includes(pathname) ||
+    pathname === '/jobs' ||
+    pathname.startsWith('/jobs/') ||
+    pathname.startsWith('/materialien/')
+  )
+    return 'entdecken';
+  return null;
 }
