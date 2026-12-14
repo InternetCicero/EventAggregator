@@ -69,5 +69,5 @@ test('Beschreibung je Eintrag ist lesbar', () => {
 test('PDF-Textstücke werden zu Zeilen: Zeilenwechsel, Spaltenabstand, Wörter in einer Zeile', () => {
   const it = (str, x, y, width = 40) => ({ str, transform: [1, 0, 0, 1, x, y], width });
   const text = itemsToText([it('Ausbildung', 50, 700), it('10/2020', 50, 680, 35), it('B.Sc.', 140, 680, 25), it('Informatik', 168, 680, 45), { str: 5 }, null]);
-  assert.equal(text, 'Ausbildung\n10/2020  B.Sc. Informatik');
+  assert.equal(text, 'Ausbildung\n10/2020   B.Sc. Informatik');
 });

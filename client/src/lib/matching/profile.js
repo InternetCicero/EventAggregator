@@ -199,9 +199,32 @@ export function sanitizeProfile(raw, { categories } = {}) {
   };
 }
 
-// Erst mit Kategorie, Schlagwort oder Hauptstadt gibt es Empfehlungen (AC-12)
+// Begriffe aus dem persönlichen Profil, nach denen Events durchsucht werden: Ziel-Bereiche, Fähigkeiten, Studienfach und
+// Schlagworte aus der Erfahrung. rank: Vorrang bei gleicher Trefferstärke (kleiner = wichtiger).
+export function profileTerms(profile) {
+  const terms = [];
+  for (const g of profile?.goals ?? []) if (g.field) terms.push({ term: g.field, kind: 'goal', label: g.kind, rank: 0 });
+  for (const s of profile?.skills ?? []) terms.push({ term: s.name, kind: 'skill', rank: 1 });
+  for (const st of profile?.study ?? []) if (st.subject) terms.push({ term: st.subject, kind: 'study', rank: 2 });
+  const seen = new Set();
+  for (const e of profile?.experience ?? []) {
+    for (const k of e.keywords ?? []) {
+      const key = fold(k);
+      if (key && !seen.has(key) && seen.size < 12) {
+        seen.add(key);
+        terms.push({ term: k, kind: 'experience', rank: 3 });
+      }
+    }
+  }
+  return terms;
+}
+
+// Empfehlungen gibt es mit Kategorie, Schlagwort, Hauptstadt (AC-12) oder, seit dem CV-Import, auch mit Angaben aus dem
+// persönlichen Profil, nach denen sich Events durchsuchen lassen (Fähigkeiten, Ziele, Studienfach, Erfahrung).
 export function isActive(profile) {
-  return Boolean(profile && (profile.categories.length || profile.keywords.length || profile.cities.primary));
+  return Boolean(
+    profile && (profile.categories.length || profile.keywords.length || profile.cities.primary || profileTerms(profile).length),
+  );
 }
 
 // Hat das Profil überhaupt Inhalt? (Interessen oder persönliche Angaben aus Profil v2)

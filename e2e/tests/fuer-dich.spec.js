@@ -207,3 +207,14 @@ test('Profil-Redesign: Karten klappen auf und zu, Kurzfassung, Fortschritt und S
   await expect(bar).toHaveAttribute('aria-valuenow', '1');
   await expect(page.getByRole('button', { name: 'Profil speichern' })).toBeInViewport(); // Balken klebt unten
 });
+
+test('CV-Import allein reicht: ein Profil nur mit Fähigkeiten liefert Empfehlungen mit Begründung', async ({ page }) => {
+  await page.addInitScript(() => {
+    localStorage.setItem('studenthub.profile', JSON.stringify({ version: 2, skills: [{ name: 'Networking', level: 2 }], cvImport: { method: 'pdf', importedAt: '2026-12-14' } }));
+  });
+  await page.goto('/fuer-dich');
+  await expect(page.getByRole('link', { name: 'Profil anlegen' })).toHaveCount(0);
+  const card = page.locator('.event-card').filter({ hasText: 'Normales Event' });
+  await expect(card).toBeVisible();
+  await expect(card.locator('.event-card-reasons')).toContainText('passt zu deiner Fähigkeit „Networking“');
+});

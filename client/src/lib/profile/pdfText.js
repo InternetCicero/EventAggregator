@@ -27,7 +27,7 @@ function buildLines(parts, bodyHeight) {
     let text = '';
     let lastEnd = null;
     for (const p of line.parts) {
-      if (lastEnd !== null && p.x - lastEnd > 8) text += '  ';
+      if (lastEnd !== null && p.x - lastEnd > 8) text += '   '; // drei Leerzeichen: Spaltenabstand, bleibt bei der Bereinigung erhalten
       else if (lastEnd !== null && p.str && !text.endsWith(' ') && !p.str.startsWith(' ')) text += ' ';
       text += p.str;
       lastEnd = p.x + p.w;
@@ -64,10 +64,14 @@ function findGutter(parts) {
   const leftParts = narrow.filter((p) => p.x + p.w <= mid);
   const rightParts = narrow.filter((p) => p.x >= mid);
   if (leftParts.length < narrow.length * 0.15 || rightParts.length < narrow.length * 0.15) return null;
-  // Datumsspalte links? Dann ist es eine Tabelle, keine Spalten
-  const leftLines = buildLines(leftParts, 0).filter(Boolean);
-  const dates = leftLines.filter((l) => l.length <= 28 && /\d{4}|heute|present|seit\b/i.test(l)).length;
-  if (leftLines.length && dates / leftLines.length >= 0.4) return null;
+  // Eine Seite aus lauter kurzen Daten oder Orten ("Okt. 2024 - heute", "München, Deutschland") ist keine Textspalte,
+  // sondern die Randspalte einer Tabelle: Zeile für Zeile zusammenlassen
+  const annotation = (list) => {
+    const lines = buildLines(list, 0).filter(Boolean);
+    const hits = lines.filter((l) => l.length <= 28 && (/\d{4}|heute|present|seit\b/i.test(l) || /^[\p{L} .'-]+, [\p{L} .'-]+$/u.test(l))).length;
+    return lines.length > 0 && hits / lines.length >= 0.75;
+  };
+  if (annotation(leftParts) || annotation(rightParts)) return null;
   return mid;
 }
 
