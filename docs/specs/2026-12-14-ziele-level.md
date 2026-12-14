@@ -184,6 +184,6 @@ Jeder Schritt geht einzeln live.
 ## 11. Offene Fragen
 
 1. **Bausteine und Schwellen** (Abschnitt 5) stimmen so? Das ist der inhaltlich wichtigste Punkt und der erste, den wir mit echten Nutzern prüfen.
-2. **Namen der vier Stufen** („Deckblatt-Autor“ bis „Bereit“) passend, oder lieber neutraler?
+2. ~~Namen der vier Stufen~~ Entschieden 2026-12-14: Deckblatt-Autor, Folienschmied, Storyline-Stratege, Dirigent der Decks (leicht ironisch, Beratungsbezug). Die Namen gelten nur für den Stand, nicht für XP.
 3. **Bonus in „Für dich“** (Abschnitt 7) schon in dieser Stufe, oder erst nachdem die Anzeige Rückmeldung bekommen hat?
 4. **Mehrere Ziele:** Genügt der Hinweis in „Für dich“ zum ersten Ziel, oder soll die Person das Ziel wählen können?
