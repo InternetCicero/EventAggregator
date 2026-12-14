@@ -218,3 +218,86 @@ test('CV-Import allein reicht: ein Profil nur mit Fähigkeiten liefert Empfehlun
   await expect(card).toBeVisible();
   await expect(card.locator('.event-card-reasons')).toContainText('passt zu deiner Fähigkeit „Networking“');
 });
+
+test('Ziele mit Schritten: Ideen, eigener Schritt, abhaken, Stand, Hauptziel, speichern und neu laden (Stufe B, AC-1 bis AC-4, AC-15, AC-16)', async ({ page }) => {
+  const seen = watchPage(page);
+  const posts = [];
+  page.on('request', (r) => r.method() !== 'GET' && !r.url().includes('/api/stats/view') && posts.push(`${r.method()} ${r.url()}`));
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('studenthub.profile')) {
+      localStorage.setItem('studenthub.profile', JSON.stringify({ version: 2, categories: ['Networking'], goals: [{ kind: 'Praktikum finden', field: 'Consulting', horizon: null, note: '' }, { kind: 'Gründen', field: '', horizon: null, note: '' }] }));
+    }
+  });
+  await page.goto('/profil');
+  const entries = page.locator('.profile-entry');
+  const first = entries.nth(0);
+  // ohne Schritte: Hinweis, Ideen offen, keine Stufe
+  await expect(first.locator('.goal-steps')).toContainText('Noch keine Schritte');
+  await expect(first.locator('.goal-stand-name')).toHaveCount(0);
+  await expect(first.locator('.goal-ideas')).toHaveAttribute('open', '');
+  // Hauptziel-Markierung
+  await expect(first.locator('.goal-main-tag')).toHaveText('Hauptziel');
+  // Idee übernehmen
+  await first.getByRole('button', { name: '+ Lebenslauf auf den Wunschbereich zuschneiden' }).click();
+  await expect(first.locator('.goal-step-list li')).toHaveCount(1);
+  await expect(first.locator('.goal-stand-name')).toHaveText('Deckblatt-Autor');
+  await expect(first.locator('.goal-step-tag')).toHaveText('nächster Schritt');
+  // dieselbe Idee wird nicht erneut angeboten
+  await expect(first.getByRole('button', { name: '+ Lebenslauf auf den Wunschbereich zuschneiden' })).toHaveCount(0);
+  // eigener Schritt per Enter legt nur den Schritt an (kein Speichern des Profils)
+  await first.getByLabel('Eigener Schritt').fill('3 Fallstudien üben');
+  await first.getByLabel('Eigener Schritt').press('Enter');
+  await expect(first.locator('.goal-step-list li')).toHaveCount(2);
+  await expect(page.locator('.profile-savebar')).toBeVisible();
+  // abhaken: 1 von 2 = 50 % -> Storyline-Stratege, bei weniger als 3 Schritten höchstens Stufe 3
+  await first.getByRole('checkbox', { name: /Lebenslauf auf den Wunschbereich/ }).check();
+  await expect(first.locator('.goal-stand-name')).toHaveText('Storyline-Stratege');
+  await expect(first.locator('.goal-stand-bar')).toHaveAttribute('aria-label', /Stufe 3 von 4: Storyline-Stratege, 1 von 2 Schritten erledigt/);
+  await first.getByRole('checkbox', { name: /3 Fallstudien/ }).check();
+  await expect(first.locator('.goal-stand-name')).toHaveText('Storyline-Stratege'); // noch nur 2 Schritte
+  await first.getByRole('checkbox', { name: /3 Fallstudien/ }).uncheck(); // zurücknehmen
+  await expect(first.locator('.goal-step-tag')).toContainText('nächster Schritt');
+  // zweites Ziel zum Hauptziel machen
+  await entries.nth(1).getByRole('button', { name: 'Als Hauptziel festlegen' }).click();
+  await expect(entries.nth(0).locator('.goal-main-tag')).toHaveText('Hauptziel');
+  await expect(entries.nth(0).getByRole('combobox', { name: /^Ziel/ })).toHaveValue('Gründen');
+  // speichern, neu laden: Schritte und Reihenfolge bleiben
+  await page.getByRole('button', { name: /Profil speichern/ }).click();
+  const stored = await page.evaluate(() => JSON.parse(localStorage.getItem('studenthub.profile')));
+  expect(stored.goals.map((g) => g.kind)).toEqual(['Gründen', 'Praktikum finden']);
+  expect(stored.goals[1].steps).toEqual([{ text: 'Lebenslauf auf den Wunschbereich zuschneiden', done: true }, { text: '3 Fallstudien üben', done: false }]);
+  await page.reload();
+  await expect(page.locator('.profile-entry').nth(1).locator('.goal-step-list li')).toHaveCount(2);
+  await expectNoPageOverflow(page);
+  expect(posts).toEqual([]); // nichts außer anonymen Seitenaufrufen geht an den Server
+  expectClean(seen);
+});
+
+test('Ziele mit Schritten: bearbeiten, umsortieren, entfernen, Obergrenze 8', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!localStorage.getItem('studenthub.profile')) {
+      localStorage.setItem('studenthub.profile', JSON.stringify({ version: 2, categories: ['Networking'], goals: [{ kind: 'Sonstiges', field: '', horizon: null, note: '', steps: [{ text: 'Eins', done: false }, { text: 'Zwei', done: false }, { text: 'Drei', done: false }] }] }));
+    }
+  });
+  await page.goto('/profil');
+  const entry = page.locator('.profile-entry').first();
+  await entry.locator('.goal-edit summary').click();
+  await entry.getByRole('button', { name: 'Schritt 1 nach unten' }).click();
+  await expect(entry.locator('.goal-step-list li').first()).toContainText('Zwei');
+  await entry.getByLabel('Schritt 1', { exact: true }).fill('Zwei geändert');
+  await expect(entry.locator('.goal-step-list li').first()).toContainText('Zwei geändert');
+  await entry.getByRole('button', { name: 'Schritt 3 entfernen' }).click();
+  await expect(entry.locator('.goal-step-list li')).toHaveCount(2);
+  // bis zur Obergrenze auffüllen
+  for (let i = 0; i < 6; i++) {
+    await entry.getByLabel('Eigener Schritt').fill(`Weiterer ${i}`);
+    await entry.getByRole('button', { name: '+ Schritt hinzufügen' }).click();
+  }
+  await expect(entry.locator('.goal-step-list li')).toHaveCount(8);
+  await expect(entry.getByText('Höchstens 8 Schritte.')).toBeVisible();
+  await expect(entry.getByLabel('Eigener Schritt')).toBeDisabled();
+  // acht erledigt = Dirigent der Decks
+  const boxes = entry.getByRole('checkbox');
+  for (let i = 0; i < 8; i++) await boxes.nth(i).check();
+  await expect(entry.locator('.goal-stand-name')).toHaveText('Dirigent der Decks');
+});

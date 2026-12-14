@@ -2598,3 +2598,143 @@ button.map-toggle {
   background: none;
   color: #7f2f24;
 }
+
+/* Eigene Schritte und Stand je Ziel (Spec 2026-12-14-ziele-level) */
+.profile-entry-extra {
+  flex: 1 1 100%;
+  order: 3;
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.goal-main-tag {
+  justify-self: start;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--navy);
+}
+.goal-main-set {
+  all: unset;
+  justify-self: start;
+  cursor: pointer;
+  font-size: 0.8rem;
+  color: var(--navy);
+  text-decoration: underline;
+}
+.goal-main-set:focus-visible {
+  outline: 2px solid var(--navy);
+  outline-offset: 2px;
+}
+.goal-steps {
+  display: grid;
+  gap: 8px;
+  min-width: 0;
+}
+.goal-stand-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.goal-stand-name {
+  font-size: 0.9rem;
+  font-style: italic;
+  font-weight: 600;
+  color: var(--heading);
+}
+.goal-stand-bar {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 4px;
+}
+.goal-stand-bar span {
+  height: 6px;
+  border-radius: 3px;
+  background: var(--border);
+}
+.goal-stand-bar span.is-on {
+  background: var(--navy);
+}
+.goal-step-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 2px;
+}
+.goal-step-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 44px;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+.goal-step-check input {
+  width: 20px;
+  height: 20px;
+  flex: none;
+}
+.goal-step-list li.is-done .goal-step-check span:not(.goal-step-tag) {
+  text-decoration: line-through;
+  color: var(--muted, #666);
+}
+.goal-step-tag {
+  margin-left: auto;
+  flex: none;
+  font-size: 0.7rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--navy);
+}
+.goal-ideas summary,
+.goal-edit summary {
+  cursor: pointer;
+  font-size: 0.85rem;
+  color: var(--navy);
+  min-height: 36px;
+  display: flex;
+  align-items: center;
+}
+.goal-ideas ul {
+  list-style: none;
+  margin: 4px 0 0;
+  padding: 0;
+  display: grid;
+  gap: 4px;
+}
+.goal-ideas .btn-ghost {
+  text-align: left;
+  width: 100%;
+  min-height: 44px;
+  white-space: normal;
+}
+.goal-step-add {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 8px;
+}
+.goal-step-add .filter-field {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.goal-edit-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-top: 6px;
+}
+.goal-edit-row input {
+  flex: 1 1 200px;
+  min-width: 0;
+}
+.goal-edit-row .btn-ghost {
+  min-width: 44px;
+  min-height: 44px;
+}
