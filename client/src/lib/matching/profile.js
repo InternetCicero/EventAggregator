@@ -23,7 +23,7 @@ export const LANGUAGE_LEVELS = ['A1', 'A2', 'B1', 'B2', 'C1', 'C2', 'Muttersprac
 export const GOAL_KINDS = ['Praktikum finden', 'Berufseinstieg', 'Werkstudentenstelle', 'Netzwerk aufbauen', 'Fähigkeit lernen', 'Gründen', 'Sonstiges'];
 export const GOAL_HORIZONS = ['dieses Semester', 'dieses Jahr', 'später'];
 export const IMPORT_METHODS = ['pdf', 'text', 'ki'];
-export const LIMITS = { study: 4, experience: 15, experienceKeywords: 8, skills: 30, languages: 8, goals: 3, goalNote: 200 };
+export const LIMITS = { study: 4, experience: 15, experienceKeywords: 8, skills: 30, languages: 8, goals: 3, goalNote: 200, goalSteps: 8, stepText: 100 };
 
 export function emptyProfile() {
   return {
@@ -139,12 +139,30 @@ function cleanLanguage(r) {
 function cleanGoal(r) {
   const kind = oneOf(r.kind, GOAL_KINDS);
   if (!kind) return null;
+  const steps = cleanSteps(r.steps);
   return {
     kind,
     field: cleanText(r.field, MAX_TEXT),
     horizon: oneOf(r.horizon, GOAL_HORIZONS),
     note: cleanText(r.note, LIMITS.goalNote),
+    ...(steps.length ? { steps } : {}), // ohne Schritte bleibt das Ziel wie in älteren Profilen
   };
+}
+
+// Eigene Schritte eines Ziels (Spec 2026-12-14-ziele-level, Abschnitt 5): { text, done }, höchstens 8, Doppelte zusammengefasst
+export function cleanSteps(list) {
+  const out = [];
+  const seen = new Set();
+  for (const r of Array.isArray(list) ? list : []) {
+    if (!r || typeof r !== 'object') continue;
+    const text = cleanText(r.text, LIMITS.stepText);
+    const key = fold(text);
+    if (!text || seen.has(key)) continue;
+    seen.add(key);
+    out.push({ text, done: r.done === true });
+    if (out.length >= LIMITS.goalSteps) break;
+  }
+  return out;
 }
 
 function cleanImport(r) {

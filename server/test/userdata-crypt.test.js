@@ -79,6 +79,27 @@ test('Profil: Version und Listengrenzen werden geprüft', async () => {
   assert.equal((await new Client(base).put('/me/data/profile', { data: { version: 2 } })).status, 401);
 });
 
+test('Profil: Schritte je Ziel werden streng geprüft (Spec 2026-12-14-ziele-level, AC-8)', async () => {
+  const c = await login('krypto.f@example.org');
+  const put = (goals) => c.put('/me/data/profile', { data: { version: 2, goals } }).then((r) => r.status);
+  const ok = { text: 'Fallstudien üben', done: false };
+  assert.equal(await put([{ kind: 'Praktikum finden', steps: [ok, { text: 'x', done: true }] }]), 200);
+  assert.equal(await put([{ kind: 'Praktikum finden' }]), 200, 'alte Form ohne steps');
+  assert.equal(await put([{ kind: 'Praktikum finden', steps: Array.from({ length: 9 }, () => ok) }]), 400, 'mehr als 8');
+  assert.equal(await put([{ kind: 'Praktikum finden', steps: 'x' }]), 400, 'keine Liste');
+  assert.equal(await put([{ kind: 'Praktikum finden', steps: [{ text: '', done: false }] }]), 400, 'leerer Text');
+  assert.equal(await put([{ kind: 'Praktikum finden', steps: [{ text: 'a'.repeat(101), done: false }] }]), 400, 'zu lang');
+  assert.equal(await put([{ kind: 'Praktikum finden', steps: [{ text: 'x', done: 'ja' }] }]), 400, 'done kein Wahrheitswert');
+  assert.equal(await put([{ kind: 'Praktikum finden', steps: [{ text: 5, done: true }] }]), 400, 'text kein String');
+  assert.equal(await put([{ kind: 'Praktikum finden', steps: [null] }]), 400, 'null');
+  assert.equal(await put([{ kind: 'Praktikum finden', steps: [{ text: 'x', done: true, extra: 1 }] }]), 400, 'Zusatzschlüssel');
+  assert.equal(await put(['x']), 400, 'Ziel ist kein Objekt');
+  // Rundlauf: gespeichert und unverändert zurück
+  await put([{ kind: 'Praktikum finden', steps: [ok] }]);
+  const back = await c.get('/me/data/profile');
+  assert.deepEqual(back.json.data.goals[0].steps, [ok]);
+});
+
 test('Kaputte Altzeile: Start bricht nicht ab, Zeile wird gelöscht statt im Klartext zu bleiben', async () => {
   const c = await login('krypto.f@example.org');
   const id = idOf('krypto.f@example.org');

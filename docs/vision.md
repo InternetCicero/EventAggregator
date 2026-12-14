@@ -27,7 +27,7 @@ Studierende, deutschlandweit. Events, Jobs und Projekte mit Ortsbezug, Filter na
 | Funktion | Kurz |
 |---|---|
 | **Profil** | Standardisiertes Profil mit Interessen, Zielen und Stand. Wird aus dem hochgeladenen CV **regelbasiert vorausgefüllt** (ohne KI auf unserer Seite), danach selbst ergänzt. Optional: Wir stellen einen **Prompt** bereit, mit dem man das Profil mit der eigenen KI ausfüllt und das Ergebnis einfügt. Der CV bleibt als Quelle hinterlegt. |
-| **Ziele und Level** | Je Ziel ein Fortschrittsbalken mit Leveln. Fortschritt entsteht aus Profilangaben und Aktivität (Events, später Projekte). |
+| **Ziele und Level** | Je Ziel eine Liste eigener Schritte (von Hand oder per Prompt für die eigene KI). Der Fortschritt ist der Anteil abgehakter Schritte, später kommt belegte Teilnahme (Events, Projekte) dazu. Profilangaben allein zählen nicht als Fortschritt. |
 | **Event-Passung** | „Für dich“ wird mit jedem Profildetail treffsicherer. Ausbau statt neuer Seite. |
 | **Teilnahme und Statistik** | Zusage zu Events festhalten, nach dem Event „war dabei“ bestätigen, optional mit Nachweis (siehe Abschnitt 6). Eigene Statistik: Anzahl Events, XP, Level, Themen. |
 | **Job-Passung** | Jobs werden mit dem Profil abgeglichen. |
@@ -80,7 +80,7 @@ Jede Stufe geht einzeln live und bringt für sich Nutzen.
 | Stufe | Inhalt | Schicht |
 |---|---|---|
 | A | Profil v2: strukturierte Felder (Interessen, Ziele, Stand), regelbasierter CV-Import, Prompt zum Selbstausfüllen | 1 |
-| B | Ziele und Level, Event-Passung nutzt Profil v2 | 1 |
+| B | Ziele mit eigenen Schritten und Fortschritt (Spec 2026-12-14-ziele-level) | 1 |
 | C | Zusage und „war dabei“, XP, persönliche Statistik | 1 |
 | D | Navigation auf drei Bereiche umbauen | 1 |
 | E | Sichtbarkeit (Abfrage beim Login), öffentliches Profil, „wer ist dabei“, gegenseitige Teilnahme-Bestätigung | 2 |

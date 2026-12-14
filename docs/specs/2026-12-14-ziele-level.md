@@ -1,189 +1,195 @@
-# Spec: Ziele und Stand (Vision Stufe B)
+# Spec: Ziele mit eigenen Schritten und Fortschritt (Vision Stufe B)
 
 - **Status:** Approved
-- **Approved:** 2026-12-14 (offene Fragen mit den Vorschlägen der Spec beantwortet, Anpassung nach ersten Rückmeldungen)
-- **Version:** 0.1
+- **Approved:** 2026-12-14
+- **Version:** 1.0 (ersetzt die Fassung 0.1 mit festen Bausteinen)
 - **Autor:** Laurenz Polanski (mit Claude)
 - **Erstellt:** 2026-12-14
-- **Baut auf:** `docs/vision.md` (Stufe B), `2026-12-11-profil-v2.md` (Ziele, Fähigkeiten, Erfahrung), `2026-11-07-fuer-dich.md` (Passung, Merkliste)
-- **Sicherheitsvorgabe:** Alles wird im Browser aus dem vorhandenen Profil berechnet. Es entstehen keine neuen Daten auf dem Server und keine neuen Eingaben mit Personenbezug. Eine Sicherheitsprüfung ist trotzdem Teil der Abnahme (Abschnitt 10).
+- **Baut auf:** `docs/vision.md` (Stufe B), `2026-12-11-profil-v2.md` (Ziele im Profil, Prompt für die eigene KI), `2026-12-08-konten.md` (verschlüsselte Synchronisierung)
+- **Sicherheitsvorgabe:** Neue Profildaten, die auch im Konto liegen können. Vor dem Merge laufen beide Sicherheitsprüfungen (Abschnitt 10).
+
+## 0. Warum Fassung 0.2
+
+Fassung 0.1 leitete den „Stand“ aus festen Bausteinen ab („Studium angegeben“, „Event vorgemerkt“). Das hat sich im Test als falsch herausgestellt:
+
+- Die Bausteine messen, wie **vollständig das Profil** ist, nicht, wie weit man bei seinem **Ziel** ist. „Studium angegeben“ ändert nichts daran, ob jemand etwas gelernt hat.
+- Die Liste war für jede Person gleich. Was für ein Ziel wirklich nötig ist, kann eine feste Regel nicht wissen; dafür bräuchte es Verständnis des Ziels.
+- Eintragen ist keine Leistung. Ein Fortschritt, der aus Eingaben entsteht, ist Profilpflege mit dem Etikett „Fortschritt“.
+
+Diese Fassung dreht das um: **Fortschritt ist, was die Person selbst als Schritt festlegt und abhakt.** Später (Stufe C) kommt belegte Teilnahme dazu.
 
 ## 1. Business Case: Nutzen für die Person
 
 ### Das Problem
 
-Wer als Student Kontakte und Chancen sucht, steht vor drei Schwierigkeiten:
-
-1. **Zu viel Auswahl, keine Richtung.** Es gibt Dutzende Events pro Woche. Ohne klares Ziel wirkt jedes gleich wichtig, und man geht entweder zu allem oder zu nichts.
-2. **Unklar, was fehlt.** „Ich will ins Consulting“ ist ein Ziel, aber kein Plan. Man weiß nicht, ob man schon bewerbungsreif ist, was noch fehlt und womit man anfangen soll.
-3. **Das Profil lohnt sich nicht sichtbar.** Wer Studium, Erfahrung und Fähigkeiten einträgt, bekommt heute bessere Empfehlungen, aber keine Antwort auf die Frage „Wo stehe ich?“. Der Aufwand fühlt sich einmalig an, nicht wie ein Werkzeug.
+1. **Zu viel Auswahl, keine Richtung.** Dutzende Events pro Woche, aber kein Maßstab, was für das eigene Ziel zählt.
+2. **Ziel ohne Plan.** „Ich will ins Consulting“ ist ein Wunsch, kein Vorhaben. Man weiß nicht, welche konkreten Schritte dazugehören, und schiebt sie auf.
+3. **Das Profil gibt nichts zurück.** Wer Studium, Erfahrung und Ziele einträgt, bekommt Empfehlungen, aber keine Antwort auf „Was tue ich als Nächstes?“.
 
 ### Was Stufe B daran ändert
 
-Aus dem, was man ohnehin im Profil eingetragen hat, entsteht je Ziel ein **Stand**: eine kurze Liste von Bausteinen, die zu diesem Ziel gehören, und die Anzeige, welche davon schon da sind. Daraus folgt immer **genau ein nächster Schritt**.
+Aus einem Ziel wird eine **kurze Liste eigener Schritte** (zum Beispiel „3 Fallstudien üben“, „Case-Buch durcharbeiten“, „2 Beratungen anschreiben“). Man legt sie selbst fest oder lässt sie von der **eigenen KI** vorschlagen und übernimmt, was passt. Abgehakt wird, was man getan hat. Daraus entsteht der Fortschritt.
 
 | Frage der Person | Antwort durch Stufe B | Nutzen |
 |---|---|---|
-| Wo stehe ich bei meinem Ziel? | Stand in vier Stufen mit sichtbaren Bausteinen | Orientierung statt Bauchgefühl |
-| Was soll ich als Nächstes tun? | Ein konkreter nächster Schritt, mit einem Klick erreichbar | Weniger Entscheidungsmüdigkeit, schneller Start |
-| Welche Events helfen mir wirklich? | „Für dich“ zeigt zuerst, was einen fehlenden Baustein füllt | Weniger Zeit mit unpassenden Events |
-| Lohnt sich mein Profil? | Jede neue Angabe verschiebt sichtbar den Stand | Grund, das Profil aktuell zu halten |
-| Komme ich voran? | Der Stand wächst mit Profil und Merkliste, später mit Teilnahmen (Stufe C) | Motivation durch sichtbaren Fortschritt |
+| Was gehört zu meinem Ziel? | Eigene, konkrete Schritte; Vorschlag per eigener KI | Aus dem Wunsch wird ein Plan |
+| Was tue ich als Nächstes? | Der erste offene Schritt, überall sichtbar (Profil, „Für dich“) | Weniger Entscheidungsmüdigkeit, sofort starten |
+| Komme ich voran? | Anteil abgehakter Schritte, vier Stufen | Sichtbarer Fortschritt, der echtes Tun abbildet |
+| Passt der Plan zu mir? | Schritte sind frei änderbar | Keine Standardliste, die für niemanden stimmt |
 
-### Wem es am meisten hilft
+### Warum das ehrlicher ist
 
-- **Erstsemester ohne Erfahrung:** sehen, dass „Start“ normal ist, und bekommen einen ersten, kleinen Schritt statt einer Wand aus Anforderungen.
-- **Fortgeschrittene vor der Bewerbungsphase:** sehen die letzte Lücke vor „bereit“.
-- **Wechsler und Unentschlossene:** können Ziele vergleichen, ohne sich festzulegen (bis zu drei Ziele).
+- **Die Person bestimmt, was zählt.** Wir behaupten nicht zu wissen, was für ein Ziel nötig ist. Wer eine KI nutzt, bringt deren Wissen mit; wir bauen keine KI ein.
+- **Abgehakt heißt getan**, nicht „eingetragen“. Es gibt keine Punkte für Profilpflege.
+- **Wachstum ohne Umbau:** Sobald es später eine KI-Auswertung auf unserer Seite gibt, kann sie dieselben Schritte vorschlagen oder bewerten. Das Datenmodell ändert sich dafür nicht.
 
 ### Woran wir merken, dass es wirkt
 
-Ohne Tracking einzelner Personen; zunächst qualitativ und über die bestehende, anonyme Statistik:
+Ohne Tracking einzelner Personen: erstens Anteil der Ziele mit mindestens einem Schritt (über die bestehende anonyme Statistik, nach Datenschutzprüfung), zweitens qualitativ bei etwa fünf Testnutzern („Ich wusste danach, was ich als Nächstes tue“).
 
-- Mehr Profile mit mindestens einem Ziel (Anteil der aktiven Profile).
-- Nutzer, die nach dem CV-Import mindestens ein Ziel setzen.
-- Rückmeldung von Testnutzern: „Ich wusste danach, was ich als Nächstes tue“ (Ja/Nein, 5 Personen genügen für eine erste Richtung).
-
-Neue Zähler, die über die vorhandene anonyme Statistik hinausgehen, brauchen vorab eine Datenschutzprüfung und stehen nicht in diesem Scope.
-
-### Risiken für die Person und Gegenmaßnahmen
+### Risiken und Gegenmaßnahmen
 
 | Risiko | Gegenmaßnahme |
 |---|---|
-| Scheingenauigkeit („Level 3 von 4“ wirkt wie ein Urteil über die Person) | Der Stand beschreibt **Vorbereitung**, nicht Wert. Wortwahl: „Vorbereitung“, nie „Bewertung“. Die Bausteine sind sichtbar und nachvollziehbar, keine versteckte Formel. |
-| Demotivation bei niedrigem Stand | Der Start („Deckblatt-Autor“) gilt als Normalzustand; der erste Baustein ist immer klein und sofort machbar. Kein roter Balken, keine Warnung. |
-| Druck durch Vergleich | Kein Vergleich mit anderen, kein Leaderboard in dieser Stufe (das ist Stufe F und bleibt freiwillig). |
-| Falsche Erkennung (CV-Import ist Beta) | Der Stand rechnet nur mit dem, was die Person bestätigt gespeichert hat. Fehlt ein Baustein wegen eines Erkennungsfehlers, korrigiert man ihn im Profil, der Stand folgt sofort. |
+| Leere Seite: Schritte selbst zu formulieren ist Arbeit | Der Prompt für die eigene KI liefert einen Vorschlag; Schritte sind kurze Sätze; ein Schritt genügt zum Start |
+| Schritte werden nie abgehakt, Fortschritt wirkt wie Versagen | Kein roter Balken, kein Rückstand, kein Verfall. Der Start ist Normalzustand |
+| Beliebige Texte der KI gelangen ungeprüft ins Profil | Antwort wird wie beim CV-Import mit Zulassungsliste, Längengrenzen und Kontaktdaten-Filter geprüft und erst nach Auswahl übernommen |
+| Falsche Genauigkeit („Stufe 3“ als Urteil) | Die Stufe zeigt nur den Anteil abgehakter eigener Schritte, nichts darüber hinaus |
 
 ## 2. Leitplanken
 
-- **Alles lokal.** Der Stand wird bei jedem Anzeigen aus Profil und Merkliste berechnet und nicht gespeichert. Es gibt kein neues Datenfeld im Profil und keinen neuen Serverweg.
-- **Erklärbar vor genau.** Jeder Baustein hat einen Satz, der sagt, was er prüft. Keine Punkte, keine Prozentwerte.
-- **Genau ein nächster Schritt.** Nicht eine Liste von Aufgaben.
-- **Ohne Konto voll nutzbar.** Wie das ganze Profil.
-- **Nichts wird erfunden.** Ein Baustein gilt nur als erfüllt, wenn er aus einer gespeicherten Angabe folgt.
-- **Führen, nicht erklären** (Grundsatz aus der Nutzerführung): wenig Text, Hauptaktion sofort erreichbar, Details eingeklappt, mobil zuerst.
+- **Alles beim Nutzer.** Schritte liegen wie das Profil im Browser, optional verschlüsselt im Konto. Keine neue Datenhaltung auf dem Server.
+- **Keine KI auf unserer Seite.** Der Prompt läuft in der KI der Person, unter ihrer Verantwortung.
+- **Nichts wird automatisch übernommen.** Vorschläge der KI sind sichtbar und abwählbar, genau wie beim CV-Import.
+- **Der Stand zählt nur Getanes.** Der Anteil abgehakter Schritte; keine Ableitung aus Profilangaben.
+- **Ohne Konto voll nutzbar.** XP gibt es weiter nur mit Konto (Stufe C); Schritte und Fortschritt nicht.
+- **Führen, nicht erklären:** wenig Text, ein nächster Schritt, Details eingeklappt, mobil zuerst.
 
 ## 3. Scope
 
-- Je Ziel ein **Stand in vier Stufen** mit Bausteinen (Abschnitt 5)
-- **Nächster Schritt** je Ziel mit Sprung an die richtige Stelle (Abschnitt 6)
-- Anzeige in der Karte „Ziele“ auf `/profil` und als schmaler Hinweis oben in „Für dich“
-- „Für dich“ bevorzugt Events, die den nächsten Baustein füllen (Abschnitt 7)
-- Spec-Tests und Browser-Tests
+- Je Ziel bis zu **8 Schritte** (Text, erledigt ja/nein), frei änderbar
+- Schritte von Hand anlegen, abhaken, bearbeiten, löschen, umsortieren (nach oben/unten)
+- **Ideen als Starthilfe:** je Zielart drei redaktionelle Beispielschritte zum Antippen und Anpassen, wie ein kleines Tutorial
+- **Hauptziel:** Ein Ziel lässt sich als Hauptziel festlegen; es erscheint in „Für dich“
+- **Prompt für die eigene KI** und Feld zum Einfügen der Antwort; Auswahl der Vorschläge
+- **Stand je Ziel** aus dem Anteil abgehakter Schritte, mit den vier Stufennamen
+- Anzeige in der Karte „Ziele“ (`/profil`) und als Hinweis in „Für dich“
+- Ersatz der Anzeige mit festen Bausteinen (Stufe B, Schritt 1 und 2 aus Fassung 0.1) durch das neue Modell
+- Erweiterung der Profil-Bereinigung und der Server-Prüfung für die neue Datenform
 
 ## 4. Non-Goals
 
-- Keine XP, keine Teilnahme-Bestätigung (Stufe C). **XP gibt es nur mit Konto** (Entscheidung 2026-12-14): Der Stand aus dieser Stufe bleibt ohne Konto nutzbar, XP und Verlauf brauchen dauerhafte Speicherung und sind der Grund, ein Konto anzulegen. Bausteine daraus kommen erst mit Stufe C dazu.
+- Keine festen Bausteine, keine Ableitung des Stands aus Studium, Fähigkeiten oder Merkliste
+- **Kein Bonus in der Event-Rangfolge** für einen Schritt (Fassung 0.1, Abschnitt 7 entfällt): Ohne Verknüpfung zwischen Schritt und Event wäre das geraten. Die Verknüpfung kommt mit Stufe C.
+- Keine XP, keine Teilnahme-Bestätigung (Stufe C). **XP gibt es nur mit Konto** (Entscheidung 2026-12-14).
 - Kein Vergleich mit anderen, kein Leaderboard, keine öffentliche Anzeige (Stufen E und F)
-- Keine KI-Bewertung, keine Gehalts- oder Chancenprognose
-- Keine neuen Pflichtfelder; Ziele bleiben freiwillig
-- Kein neuer Menüpunkt; der Stand lebt in „Profil“ und „Für dich“
-- Keine Speicherung des Stands auf dem Server
+- Keine KI-Bewertung des Plans auf unserer Seite
+- Keine Fristen, Erinnerungen oder Benachrichtigungen
+- Keine Vorlagen, die automatisch Fortschritt zählen: Ideen werden nur auf Wunsch übernommen und erst nach dem Übernehmen gezählt
 
-## 5. Das Stand-Modell
+## 5. Datenmodell
 
-### Vier Stufen
+Jedes Ziel im Profil (`goals[]`) bekommt ein optionales Feld:
 
-| Stufe | Name | Bedeutung |
+| Feld | Inhalt | Grenzen |
 |---|---|---|
-| 1 | Deckblatt-Autor | Ziel gesetzt, noch kein Baustein erfüllt |
-| 2 | Folienschmied | 1 bis 2 Bausteine erfüllt |
-| 3 | Storyline-Stratege | 3 bis 4 Bausteine erfüllt |
-| 4 | Dirigent der Decks | alle Bausteine erfüllt |
+| `steps` | Liste `{ text, done }` | höchstens 8 je Ziel; `text` höchstens 100 Zeichen, nicht leer; `done` ist `true` oder `false` |
 
-Die Stufe folgt aus der Zahl erfüllter Bausteine; der Balken hat vier Segmente. Es gibt je Ziel **fünf Bausteine**; die Schwellen gelten für fünf.
+- Profilversion bleibt 2. Ein fehlendes `steps` bedeutet „keine Schritte“; vorhandene Profile bleiben unverändert gültig. Keine Migration.
+- Die Reihenfolge der Liste ist die Reihenfolge der Schritte. „Nächster Schritt“ ist der erste mit `done: false`.
+- Doppelte Texte (ohne Groß- und Kleinschreibung) innerhalb eines Ziels werden zusammengefasst.
+- Bereinigung im Browser (`sanitizeProfile`) und Prüfung auf dem Server (`PROFILE_LISTS`/Listengrenzen) kennen das Feld: Zulassungsliste, Längen, Typen; `done` wird zu einem echten Wahrheitswert.
 
-### Bausteine
+## 6. Stand
 
-Zwei Bausteine gelten für jedes Ziel, drei hängen von der Art des Ziels ab. Ein Ziel ohne Bereich (`field`) kann den Bereichs-Baustein nicht erfüllen und zeigt genau diesen als nächsten Schritt: „Bereich festlegen“.
+Der Stand folgt dem Anteil abgehakter Schritte eines Ziels:
 
-**Für alle Ziele:**
+| Bedingung | Stufe | Name |
+|---|---|---|
+| Keine Schritte angelegt | – | kein Name; Aufforderung „Schritte festlegen“ |
+| Schritte da, keiner abgehakt | 1 | Deckblatt-Autor |
+| mehr als 0, bis unter 50 % abgehakt | 2 | Folienschmied |
+| 50 % bis unter 100 % abgehakt | 3 | Storyline-Stratege |
+| alle abgehakt **und mindestens 3 Schritte** | 4 | Dirigent der Decks |
 
-| Baustein | Erfüllt, wenn |
-|---|---|
-| Bereich gewählt | Das Ziel hat einen Bereich (`field`) |
-| Ausbildung angegeben | Mindestens ein Studiengang im Profil |
+- Mit weniger als 3 Schritten ist Stufe 3 die höchste. Ein einzelner Schritt soll nicht „Dirigent“ ergeben.
+- Es gibt keinen Rückfall und keinen Verfall: Nichts wird schlechter, weil Zeit vergeht.
+- Die Namen gelten nur für den Stand (Entscheidung 2026-12-14), nicht für XP.
 
-**Je Zielart:**
+## 7. Oberfläche (mobil zuerst)
 
-| Zielart | Baustein 3 | Baustein 4 | Baustein 5 |
-|---|---|---|---|
-| Praktikum finden | Eine Station im Bereich (Rolle, Firma oder Schlagwort passt) | Mindestens zwei Fähigkeiten im Bereich | Mindestens ein Event im Bereich vorgemerkt |
-| Werkstudentenstelle | wie Praktikum finden | wie Praktikum finden | wie Praktikum finden |
-| Berufseinstieg | Eine Station im Bereich | Mindestens drei Fähigkeiten im Bereich | Eine Sprache mit Niveau B2 oder höher |
-| Netzwerk aufbauen | Mindestens ein Event im Bereich vorgemerkt | Mindestens drei Events vorgemerkt | Eine Ehrenamts- oder Projektstation im Profil |
-| Fähigkeit lernen | Mindestens eine Fähigkeit im Bereich | Eine Fähigkeit mit Niveau | Mindestens ein Workshop- oder Bildungs-Event vorgemerkt |
-| Gründen | Eine Projekt- oder Ehrenamtsstation | Mindestens ein Start-up-Event vorgemerkt | Mindestens zwei Fähigkeiten im Bereich |
-| Sonstiges | Mindestens eine Fähigkeit | Mindestens eine Station | Mindestens ein Event im Bereich vorgemerkt |
-
-„Im Bereich“ heißt: Der Begriff passt über die bestehende Synonym- und Wortstamm-Suche (`matchTerm`) auf Rolle, Firma, Schlagwort, Fähigkeit oder Eventtitel, -tag oder -kategorie. „Vorgemerkt“ heißt: das Event steht in der Merkliste.
-
-Die genaue Tabelle ist ein **Vorschlag zum Streichen und Ändern**. Sie steht bewusst als Daten in einer Datei (`goalStand.js`), damit Änderungen keine Logikänderung brauchen.
-
-### Spätere Erweiterung
-
-Mit Stufe C (Teilnahme) wird je Zielart ein Baustein „war bei einem Event im Bereich dabei“ ergänzt. Dann ändern sich die Schwellen auf eine Quote erfüllter Bausteine. Das Modell ist darauf ausgelegt: Die Stufe berechnet sich aus Anteil erfüllter Bausteine, nicht aus festen Zahlen.
-
-## 6. Oberfläche (mobil zuerst)
-
-**Karte „Ziele“ auf `/profil`**, je Ziel eine Zeile:
+**Karte „Ziele“ auf `/profil`**, je Ziel:
 
 ```
-Praktikum finden · Consulting          Folienschmied
-[■■□□]                    Nächster Schritt: Fähigkeit hinzufügen ›
+Praktikum finden · Consulting            Folienschmied
+[■■□□]   2 von 5 Schritten erledigt
+☑ Lebenslauf auf Beratung zuschneiden
+☐ 3 Fallstudien üben          ← nächster Schritt
+☐ 2 Beratungen anschreiben
+[+ Schritt hinzufügen]   [Schritte per KI vorschlagen ›]
 ```
 
-- Vier Segmente, Stufenname rechts, darunter **ein** nächster Schritt als Link.
-- Der nächste Schritt springt dorthin, wo er erledigt wird: Karte „Fähigkeiten“ öffnet sich, oder „Für dich“ zeigt passende Events.
-- Antippen der Zeile klappt eine kurze Liste der fünf Bausteine auf (erfüllt mit Haken, offene ohne). Standardmäßig eingeklappt.
-- Bei Stufe „Dirigent der Decks“ steht statt des nächsten Schritts: „Alles da. Schau dir passende Events an ›“.
+- Erledigte Schritte antippen oder per Checkbox abhaken; ein Fehlklick lässt sich zurücknehmen.
+- Ohne Schritte steht dort die Aufforderung „Schritte festlegen“ mit drei Wegen: **Ideen** (drei Beispielschritte zur Zielart, je ein Tipp zum Übernehmen), von Hand, per KI. Die Ideen sind der Einstieg, weil sie keine Vorarbeit verlangen.
+- Mit mehr als einem Ziel steht je Ziel „Als Hauptziel festlegen“; das Hauptziel steht oben und mit Markierung.
+- Bearbeiten, Löschen und Umsortieren sind eingeklappt unter „Bearbeiten“; die Hauptaktion bleibt das Abhaken.
+- **„Schritte per KI vorschlagen“** öffnet das Einfügefeld aus dem CV-Import: Prompt kopieren, in der eigenen KI ausführen, Antwort einfügen, Vorschläge einzeln übernehmen.
 
-**„Für dich“:** Über der Liste ein schmaler Hinweis zum ersten Ziel: „Dein Ziel: Praktikum finden. Nächster Schritt: Fähigkeit hinzufügen ›“. Einklappbar, ein Zeile hoch. Ohne Ziel: ein Link „Ziel setzen“ statt des Hinweises.
+**„Für dich“:** über der Liste ein einzeiliger Hinweis zum **Hauptziel** (ohne Auswahl das erste Ziel): „Dein Ziel: Praktikum finden · Folienschmied. Nächster Schritt: 3 Fallstudien üben ›“ (Link zum Profil). Ohne Ziel: „Ziel setzen ›“. Ohne Schritte: „Schritte festlegen ›“.
 
-**Kein Ziel gesetzt:** Die Karte „Ziele“ bleibt wie heute (Hinzufügen-Button). Nach dem CV-Import steht dort als Hauptaktion „Ziel setzen“, weil sich daraus der Stand ergibt.
+## 8. Prompt für die eigene KI
 
-## 7. Wirkung auf „Für dich“
+- Wie beim CV-Import: fester Text, im Browser erzeugt, nur kopierbar. Es geht nichts an unseren Server.
+- Inhalt: Zielart, Bereich, Zeitraum; optional (Haken, standardmäßig **aus**) Studienfach und Namen der Fähigkeiten, damit die Vorschläge persönlicher werden. Notizen und Texte aus Erfahrung gehen nie in den Prompt.
+- Auftrag: 4 bis 6 konkrete, kleine, überprüfbare Schritte, in der Reihenfolge, je höchstens 100 Zeichen, **nur JSON**: `{ "steps": [ { "text": "…" } ] }`.
+- Auswertung wie `parseAiJson` beim CV: erstes JSON-Objekt, nur das Feld `steps`, Typ- und Längenprüfung, Kontaktdaten-Filter, Duplikate, Obergrenze 8 abzüglich vorhandener Schritte; danach Vorschau mit Auswahl.
 
-Wenn ein Baustein offen ist, der von einem Event erfüllt werden kann (Events im Bereich vorgemerkt, Start-up-Event, Workshop-Event), bekommt ein passendes Event in der Rangfolge einen **kleinen Bonus** (Gewicht 10 von aktuell 40 bis 20 für die anderen Teile) und den Grund „hilft bei deinem Ziel: …“. Der Bonus verdrängt keine starken Treffer aus Kategorie und Schlagwort; er sortiert nur gleich starke Events. Ohne Ziel oder mit „Dirigent der Decks“ ändert sich die Rangfolge nicht.
+## 9. Akzeptanzkriterien
 
-## 8. Akzeptanzkriterien
-
-- **AC-1:** Je Ziel zeigt die Karte „Ziele“ vier Segmente, den Stufennamen und genau einen nächsten Schritt.
-- **AC-2:** Ein Ziel ohne Bereich hat als nächsten Schritt „Bereich festlegen“ und höchstens Stufe 2.
-- **AC-3:** Die Stufe folgt aus der Zahl erfüllter Bausteine: 0 = Deckblatt-Autor, 1 bis 2 = Folienschmied, 3 bis 4 = Storyline-Stratege, 5 = Dirigent der Decks.
-- **AC-4:** Jeder Baustein wird nur aus gespeicherten Profilangaben und der Merkliste abgeleitet; ein leeres Profil erfüllt keinen Baustein.
-- **AC-5:** „Im Bereich“ erkennt Synonyme und Wortstämme wie die Event-Passung (z. B. „Beratung“ passt zu „Consulting“).
-- **AC-6:** Eine geänderte Angabe im Profil oder in der Merkliste ändert den Stand sofort, ohne erneutes Laden.
-- **AC-7:** Der Link des nächsten Schritts führt zur passenden Karte (sie ist geöffnet) oder zu „Für dich“.
-- **AC-8:** Die Bausteinliste ist standardmäßig eingeklappt und zeigt erfüllte und offene Bausteine mit Beschriftung.
-- **AC-9:** „Für dich“ zeigt über der Liste einen einzeiligen, einklappbaren Hinweis zum ersten Ziel, ohne Ziel einen Link „Ziel setzen“.
-- **AC-10:** Events, die einen offenen Baustein füllen, rangieren bei gleichem Wert vor anderen und nennen den Grund; stärkere Treffer in Kategorie und Schlagwort bleiben davor.
-- **AC-11:** Der Stand wird nirgends gespeichert und löst keine Serveranfrage aus.
-- **AC-12:** Mit Tastatur bedienbar; der Fortschritt hat eine Textalternative („Stufe 2 von 4: Folienschmied“); Farbe ist nicht der einzige Hinweis.
-- **AC-13:** Eine Seite mit drei Zielen und 30 Fähigkeiten rechnet unter 50 ms.
-- **AC-14:** Ohne Ziele, ohne Fähigkeiten, mit unvollständigen oder sehr langen Einträgen: kein Fehler, nichts erfunden.
-
-## 9. Umsetzung in Schritten
-
-Jeder Schritt geht einzeln live.
-
-1. **Rechenkern:** `lib/profile/goalStand.js` (Bausteine als Daten, Stufe, nächster Schritt) mit Unit-Tests zu AC-2 bis AC-5, AC-13, AC-14.
-2. **Anzeige auf `/profil`:** Segmente, Stufenname, nächster Schritt, eingeklappte Bausteine; Sprung zur Karte. Browser-Tests zu AC-1, AC-6 bis AC-8, AC-12.
-3. **„Für dich“:** Hinweis oben und Bonus in der Rangfolge. Tests zu AC-9, AC-10.
-4. **Feinschliff nach Nutzung:** Bausteine und Schwellen anhand erster Rückmeldungen anpassen (nur Daten).
+- **AC-1:** Je Ziel lassen sich bis zu 8 Schritte anlegen, bearbeiten, abhaken, löschen und umsortieren; mehr werden abgelehnt mit Hinweis.
+- **AC-2:** Der Stand folgt dem Anteil abgehakter Schritte nach Abschnitt 6, inklusive Sonderfall „weniger als 3 Schritte“ und „keine Schritte“.
+- **AC-3:** Der nächste Schritt ist der erste offene und steht in der Karte „Ziele“ und im Hinweis in „Für dich“.
+- **AC-4:** Der Stand ändert sich sofort beim Abhaken, ohne erneutes Laden, und lässt sich zurücknehmen.
+- **AC-5:** Der Prompt enthält nur Zielart, Bereich, Zeitraum und nur mit gesetztem Haken Studienfach und Fähigkeitsnamen; nie Notizen, Erfahrung oder Kontaktdaten. Er geht an keinen Server.
+- **AC-6:** Die Auswertung der KI-Antwort übernimmt nur Texte im Feld `steps`, kürzt auf 100 Zeichen, verwirft leere, doppelte und Einträge mit Kontaktdaten (E-Mail, Telefon, Links), ignoriert alle anderen Felder und Prototyp-Namen, und übernimmt erst nach Auswahl.
+- **AC-7:** Fehlerhafte oder unpassende Antworten (kein JSON, Text davor und danach, falsche Typen, sehr lang) ergeben eine verständliche Meldung und keine Änderung.
+- **AC-8:** Bereinigung im Browser und Prüfung auf dem Server lassen nur `steps` mit `text` (String, 1 bis 100 Zeichen) und `done` (Wahrheitswert) zu, höchstens 8 je Ziel; Unbekanntes wird verworfen oder abgelehnt.
+- **AC-9:** Schritte werden verschlüsselt wie das übrige Profil im Konto gespeichert; ohne Konto bleiben sie im Browser. Der Export enthält sie, das Löschen entfernt sie.
+- **AC-10:** Texte werden nur als Text angezeigt (kein HTML).
+- **AC-11:** Ohne Ziele, ohne Schritte, bei vorhandenen alten Profilen ohne `steps`: kein Fehler, nichts erfunden.
+- **AC-12:** Tastaturbedienung, Checkbox mit Beschriftung, Fortschritt mit Textalternative („Stufe 2 von 4: Folienschmied, 2 von 5 Schritten erledigt“), Farbe ist nicht der einzige Hinweis, Touch-Ziele mindestens 44 px.
+- **AC-13:** Die Seite mit drei Zielen und je 8 Schritten bleibt ohne Überlauf auf dem Handy; die Rechnung dauert unter 50 ms.
+- **AC-15:** Je Zielart gibt es drei Ideen; ein Tipp übernimmt sie als Schritt (änderbar), bereits vorhandene gleiche Schritte werden nicht doppelt angelegt, und nichts zählt, bevor es übernommen wurde.
+- **AC-16:** Ein Ziel lässt sich als Hauptziel festlegen. Technisch rückt es an die erste Stelle der Zielliste (kein neues Feld); „Für dich“ zeigt dieses Ziel.
+- **AC-14:** Die frühere Bausteinanzeige und der zugehörige Rechenkern sind entfernt; keine Funktion verlässt sich noch darauf.
 
 ## 10. Sicherheit und Datenschutz
 
-- Keine neuen Daten, keine neuen Endpunkte, keine neue Speicherung. Der Stand ist eine reine Berechnung auf bereits gespeicherten Angaben.
-- Texte aus Profil und Events werden nur als Text angezeigt (kein HTML), wie bisher.
-- Eingaben bleiben durch die bestehenden Grenzen (`LIMITS`) beschränkt; die Rechnung hat eine feste Obergrenze (3 Ziele, 30 Fähigkeiten, 15 Stationen).
-- Vor dem Merge von Schritt 2 und 3 läuft die übliche Prüfung (Bedrohungsmodell, Messung der Rechenzeit, Eingaberandfälle).
-- Die Datenschutzerklärung braucht keine Änderung, solange nichts neu gespeichert oder übertragen wird; das wird bei Schritt 2 gegengeprüft.
+- **Neue Profildaten:** freier Text des Nutzers (Schritte). Er wird in Bereinigung und Server-Prüfung begrenzt (Länge, Anzahl, Typ) und nur als Text ausgegeben.
+- **KI-Antwort ist nicht vertrauenswürdig:** gleiche Absicherung wie beim CV-Import (Zulassungsliste, Prototyp-Schutz, Kontaktdaten-Filter, Größenbegrenzung, kein `eval`, kein HTML).
+- **Prompt:** enthält bewusst wenig; der Haken für Studienfach und Fähigkeiten ist aus und wird beim Anhaken erklärt (geht in die eigene KI, nicht zu uns).
+- **Server:** Die Listengrenzen für `goals` bleiben; ergänzt wird die Prüfung der verschachtelten Schritte. Größe des Profils bleibt durch bestehende Grenzen beschränkt.
+- **Datenschutzerklärung:** ein Satz zu Schritten und zum Prompt (wie beim CV).
+- Vor dem Merge der Schritte mit Daten und Server laufen beide Sicherheitsprüfungen; Prüfpunkte: Eingaberandfälle, Prototyp-Schlüssel, Größe, Rechenzeit, Server-Validierung, Export und Löschen.
 
-## 11. Offene Fragen
+## 11. Umsetzung in Schritten
 
-1. **Bausteine und Schwellen** (Abschnitt 5) stimmen so? Das ist der inhaltlich wichtigste Punkt und der erste, den wir mit echten Nutzern prüfen.
-2. ~~Namen der vier Stufen~~ Entschieden 2026-12-14: Deckblatt-Autor, Folienschmied, Storyline-Stratege, Dirigent der Decks (leicht ironisch, Beratungsbezug). Die Namen gelten nur für den Stand, nicht für XP.
-3. **Bonus in „Für dich“** (Abschnitt 7) schon in dieser Stufe, oder erst nachdem die Anzeige Rückmeldung bekommen hat?
-4. **Mehrere Ziele:** Genügt der Hinweis in „Für dich“ zum ersten Ziel, oder soll die Person das Ziel wählen können?
+Jeder Schritt geht einzeln live.
+
+1. **Daten und Rechnung:** `steps` in Bereinigung und Server-Prüfung; Rechnung des Stands aus Schritten (`goalProgress.js`); die alte Bausteinrechnung und ihre Anzeige entfallen. Tests zu AC-2, AC-8, AC-11, AC-13, AC-14. Sicherheitsprüfung.
+2. **Anzeige und Bedienung auf `/profil`:** Schritte anlegen, abhaken, ändern, umsortieren; Ideen als Starthilfe; Hauptziel; Stand je Ziel. Tests zu AC-1, AC-3, AC-4, AC-10, AC-12, AC-15, AC-16.
+3. **Eigene KI:** Prompt, Einfügefeld, Auswertung, Vorschau und Auswahl. Tests zu AC-5 bis AC-7. Sicherheitsprüfung.
+4. **„Für dich“:** Hinweis zum ersten Ziel mit nächstem Schritt. Datenschutzerklärung ergänzen.
+
+## 12. Spätere Erweiterungen (nicht Teil dieser Stufe)
+
+- **Stufe C:** „war dabei“ bei einem Event (nur mit Konto) kann einen verknüpften Schritt automatisch abhaken und gibt XP. Dafür bekommt ein Schritt optional einen Verweis auf ein Event; dort kommt auch der Bonus in der Rangfolge wieder, dann mit echter Grundlage.
+- **KI-Auswertung auf unserer Seite** (offen in der Vision): kann dieselben Schritte vorschlagen und die Lücke zum Ziel beurteilen.
+
+## 13. Entscheidungen zu den früheren offenen Fragen (2026-12-14)
+
+1. **Vier Stufen nach Anteil:** so übernommen.
+2. **Ideen als Starthilfe:** ja, wie ein kleines Tutorial. Redaktionell, je Zielart drei, nur auf Wunsch übernommen.
+3. **Hauptziel:** ja. Umsetzung ohne neues Feld: Das Hauptziel steht an erster Stelle der Zielliste.
+
+Offen bleibt nur: Wortlaut der Ideen je Zielart; er entsteht mit Schritt 2 und wird im PR gezeigt.
