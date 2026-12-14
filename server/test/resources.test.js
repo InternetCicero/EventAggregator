@@ -34,7 +34,7 @@ test('ohne Anmeldung kein Zugriff; Liste zeigt Kosten, aber keinen Inhalt', asyn
   assert.equal((await fetch(`${base}/me/resources/${RID}/content`)).status, 401);
   const l = (await a.get('/me/resources')).json;
   assert.equal(l.balance, 0);
-  assert.deepEqual(Object.keys(l.items[0]).sort(), ['cost', 'description', 'id', 'title', 'type', 'unlocked']);
+  assert.deepEqual(Object.keys(l.items[0]).sort(), ['category', 'cost', 'description', 'id', 'title', 'type', 'unlocked']);
   assert.equal(l.items[0].unlocked, false);
 });
 

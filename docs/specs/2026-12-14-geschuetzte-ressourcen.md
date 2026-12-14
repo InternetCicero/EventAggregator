@@ -25,3 +25,7 @@ Path-Traversal (Katalog-Whitelist, Test), Umgehen der Sperre (Inhalt nur über d
 ## 4. Akzeptanz
 
 `server/test/resources.test.js` (7 Tests), `e2e/tests/ressourcen.spec.js`.
+
+## Ein Katalog in der Oberfläche (Materialien)
+
+Frei nutzbare Materialien (`client/src/data/materials.json`) und Ressourcen mit Preis (`server/protected/resources.json`) erscheinen gemeinsam unter „Entdecken → Materialien“, mit denselben Karten und Filtern (Thema, Format, Zugang). Frei bekommt das Abzeichen „Frei“, Ressourcen zeigen Preis und Guthaben. Das optionale Feld `category` in `resources.json` ordnet eine Ressource einem Thema zu. Ein Material kostenpflichtig machen heißt: Inhalt nach `server/protected/` verschieben und in `resources.json` mit `cost` eintragen. Nur dort ist er serverseitig geschützt, denn `materials.json` wird mit dem Client ausgeliefert.

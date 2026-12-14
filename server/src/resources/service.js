@@ -20,7 +20,7 @@ function load() {
   const out = [];
   for (const r of Array.isArray(raw) ? raw : []) {
     if (!r || !ID_RE.test(r.id) || typeof r.title !== 'string' || !Number.isInteger(r.cost) || r.cost < 0 || r.cost > 100000) continue;
-    const base = { id: r.id, title: r.title.slice(0, 120), description: String(r.description ?? '').slice(0, 400), cost: r.cost };
+    const base = { id: r.id, title: r.title.slice(0, 120), description: String(r.description ?? '').slice(0, 400), cost: r.cost, category: typeof r.category === 'string' ? r.category.slice(0, 40) : '' };
     if (r.type === 'datei' && FILE_RE.test(r.file ?? '') && fs.existsSync(path.join(DIR, r.file))) out.push({ ...base, type: 'datei', file: r.file });
     else if (r.type === 'link' && /^https:\/\/[^\s]+$/.test(r.url ?? '')) out.push({ ...base, type: 'link', url: r.url });
   }
@@ -35,7 +35,7 @@ const unlockedIds = (userId) => new Set(db.prepare('SELECT resource_id FROM unlo
 
 function list(userId) {
   const open = unlockedIds(userId);
-  return { balance: balance(userId), items: catalog.map(({ id, title, description, cost, type }) => ({ id, title, description, cost, type, unlocked: open.has(id) })) };
+  return { balance: balance(userId), items: catalog.map(({ id, title, description, cost, type, category }) => ({ id, title, description, cost, type, category, unlocked: open.has(id) })) };
 }
 
 function unlock(userId, id, now = Date.now()) {

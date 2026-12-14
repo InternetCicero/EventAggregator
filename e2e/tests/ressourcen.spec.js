@@ -10,7 +10,7 @@ test('Materialien: zu wenig Punkte gesperrt, dann freischalten und herunterladen
   await page.route('**/api/health', (r) => json(r, { ok: true, accounts: true }));
   await page.route('**/api/auth/me', (r) => json(r, { email: 'a@example.com', origin: 'T', createdAt: 1, lastLoginAt: 2 }));
   await page.route('**/api/me/visibility', (r) => json(r, { askedAt: 1, showProfile: false, showAttendance: false, showLeaderboard: false, hasProfile: false, profile: null }));
-  await page.route('**/api/me/resources', (r) => json(r, { balance: st.balance, items: [{ id: 'check', title: 'Checkliste', description: 'Kurz und knapp', cost: 25, type: 'datei', unlocked: st.unlocked }, { id: 'teuer', title: 'Teuer', description: 'x', cost: 500, type: 'datei', unlocked: false }] }));
+  await page.route('**/api/me/resources', (r) => json(r, { balance: st.balance, items: [{ id: 'check', category: 'CV & Anschreiben', title: 'Checkliste', description: 'Kurz und knapp', cost: 25, type: 'datei', unlocked: st.unlocked }, { id: 'teuer', title: 'Teuer', description: 'x', cost: 500, type: 'datei', unlocked: false }] }));
   await page.route('**/api/me/resources/check/unlock', (r) => {
     st.calls += 1;
     st.balance -= 25;

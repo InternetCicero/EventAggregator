@@ -13,6 +13,7 @@ function MaterialCard({ m, from }) {
       <div className="event-card-badges">
         <div className="event-card-category">{m.category}</div>
         <div className="event-card-format">{FORMAT_LABEL[m.type] || m.type}</div>
+        <div className="event-card-format">Frei</div>
       </div>
       <h3 className="event-card-title">{m.title}</h3>
       <p>{m.description}</p>
@@ -21,87 +22,36 @@ function MaterialCard({ m, from }) {
   );
 }
 
-// Mit Punkten freischaltbare Materialien (Spec 2026-12-14-geschuetzte-ressourcen), nur mit Konto
-function UnlockableMaterials() {
-  const { status } = useAuth();
-  const [data, setData] = useState(null);
-  const [msg, setMsg] = useState(null);
-  const load = useCallback(() => api.auth.resources().then(setData).catch((e) => setMsg(e.message)), []);
-  useEffect(() => {
-    if (status === 'user') load();
-  }, [status, load]);
-  if (status === 'off') return null;
-  if (status !== 'user')
-    return (
-      <section className="material-unlock">
-        <h2 className="day-heading">Mit Punkten freischalten</h2>
-        <p className="hint">
-          <Link to="/anmelden">Melde dich an</Link>, sammle Punkte durch Teilnahmen, Kontakte und Projekte und schalte damit weitere Materialien frei.
-        </p>
-      </section>
-    );
-  if (!data) return msg ? <p role="alert">{msg}</p> : null;
-  if (data.items.length === 0) return null;
-  const unlock = (r) => async () => {
-    setMsg(null);
-    try {
-      await api.auth.unlockResource(r.id);
-      setMsg(`„${r.title}“ ist freigeschaltet.`);
-      await load();
-    } catch (e) {
-      setMsg(e.message);
-    }
-  };
-  const openLink = (r) => async () => {
-    try {
-      const c = await api.auth.resourceLink(r.id);
-      const href = httpHref(c.url);
-      if (href) window.open(href, '_blank', 'noopener,noreferrer');
-    } catch (e) {
-      setMsg(e.message);
-    }
-  };
+// Material mit Preis (Spec 2026-12-14-geschuetzte-ressourcen): gleiche Karte, Inhalt erst nach Freischaltung mit Punkten
+function PricedCard({ r, balance, onUnlock, onOpenLink }) {
   return (
-    <section className="material-unlock">
-      <h2 className="day-heading">Mit Punkten freischalten</h2>
-      <p className="hint">
-        Dein Guthaben: <strong>{data.balance} Punkte</strong>. Punkte kommen aus Teilnahmen, Kontakten und Projekten, dein Level sinkt durch das Freischalten nie.
-      </p>
-      <div className="event-grid">
-        {data.items.map((r) => (
-          <div key={r.id} className="event-card material-card">
-            <div className="event-card-badges">
-              <div className="event-card-format">{r.unlocked ? 'Freigeschaltet' : `${r.cost} Punkte`}</div>
-            </div>
-            <h3 className="event-card-title">{r.title}</h3>
-            <p>{r.description}</p>
-            {r.unlocked ? (
-              r.type === 'link' ? (
-                <button type="button" onClick={openLink(r)}>
-                  Öffnen
-                </button>
-              ) : (
-                <a className="btn-link" href={`/api/me/resources/${encodeURIComponent(r.id)}/content`} download>
-                  Herunterladen
-                </a>
-              )
-            ) : (
-              <>
-                <button type="button" disabled={data.balance < r.cost} onClick={unlock(r)}>
-                  Für {r.cost} Punkte freischalten
-                </button>
-                {data.balance < r.cost && <p className="hint">Dir fehlen noch {r.cost - data.balance} Punkte.</p>}
-              </>
-            )}
-          </div>
-        ))}
+    <div className="event-card material-card">
+      <div className="event-card-badges">
+        {r.category && <div className="event-card-category">{r.category}</div>}
+        <div className="event-card-format">{FORMAT_LABEL[r.type] || r.type}</div>
+        <div className="event-card-format">{r.unlocked ? 'Freigeschaltet' : `${r.cost} Punkte`}</div>
       </div>
-      {msg && (
-        <p className="hint" role="status">
-          {msg}
-        </p>
+      <h3 className="event-card-title">{r.title}</h3>
+      <p>{r.description}</p>
+      {r.unlocked ? (
+        r.type === 'link' ? (
+          <button type="button" onClick={() => onOpenLink(r)}>
+            Öffnen
+          </button>
+        ) : (
+          <a className="btn-link" href={`/api/me/resources/${encodeURIComponent(r.id)}/content`} download>
+            Herunterladen
+          </a>
+        )
+      ) : (
+        <>
+          <button type="button" disabled={balance < r.cost} onClick={() => onUnlock(r)}>
+            Für {r.cost} Punkte freischalten
+          </button>
+          {balance < r.cost && <p className="hint">Dir fehlen noch {r.cost - balance} Punkte.</p>}
+        </>
       )}
-    </section>
+    </div>
   );
 }
 
@@ -125,11 +75,19 @@ function FilterRow({ label, options, value, onChange }) {
 }
 
 export default function Materialien() {
-  // Filter stehen in der Adresse (?thema=…&format=…), damit "Zurück" sie wiederherstellt.
+  // Filter stehen in der Adresse (?thema=…&format=…&zugang=…), damit "Zurück" sie wiederherstellt.
   const [params, setParams] = useSearchParams();
   const location = useLocation();
+  const { status } = useAuth();
+  const [priced, setPriced] = useState(null);
+  const [msg, setMsg] = useState(null);
+  const load = useCallback(() => api.auth.resources().then(setPriced).catch((e) => setMsg(e.message)), []);
+  useEffect(() => {
+    if (status === 'user') load();
+  }, [status, load]);
   const category = data.categories.includes(params.get('thema')) ? params.get('thema') : '';
   const format = FORMAT_LABEL[params.get('format')] ? params.get('format') : '';
+  const access = ['frei', 'punkte'].includes(params.get('zugang')) ? params.get('zugang') : '';
 
   function setFilter(name, value) {
     const next = new URLSearchParams(params);
@@ -137,48 +95,81 @@ export default function Materialien() {
     else next.delete(name);
     setParams(next);
   }
+  async function unlock(r) {
+    setMsg(null);
+    try {
+      await api.auth.unlockResource(r.id);
+      setMsg(`„${r.title}“ ist freigeschaltet.`);
+      await load();
+    } catch (e) {
+      setMsg(e.message);
+    }
+  }
+  async function openLink(r) {
+    try {
+      const c = await api.auth.resourceLink(r.id);
+      const href = httpHref(c.url);
+      if (href) window.open(href, '_blank', 'noopener,noreferrer');
+    } catch (e) {
+      setMsg(e.message);
+    }
+  }
 
-  const presentFormats = FORMATS.filter(([key]) => data.items.some((m) => m.type === key));
-  const items = data.items.filter(
-    (m) => (!category || m.category === category) && (!format || m.type === format),
-  );
+  const pricedItems = priced?.items ?? [];
+  const free = data.items.filter((m) => (!category || m.category === category) && (!format || m.type === format) && access !== 'punkte');
+  const paid = pricedItems.filter((r) => (!category || r.category === category) && (!format || r.type === format) && access !== 'frei');
+  const presentFormats = FORMATS.filter(([key]) => data.items.some((m) => m.type === key) || pricedItems.some((r) => r.type === key));
+  const total = data.items.length + pricedItems.length;
 
   return (
     <section>
       <SectionTabs tabs={DISCOVER_TABS} label="Entdecken" />
       <h1>Materialien</h1>
       <p className="hint">
-        Prompts und Vorlagen für Bewerbung und Karrierestart, kostenlos und ohne Anmeldung, dazu externe Angebote (dort
-        gelten eigene Bedingungen, teils mit Anmeldung oder Kosten). Die Materialien sind
-        Hilfestellungen ohne Erfolgsgarantie. Bitte tragen Sie in KI-Tools keine echten persönlichen Daten ein, die Prompts
-        arbeiten mit Platzhaltern.
+        Prompts und Vorlagen für Bewerbung und Karrierestart. Vieles ist frei und ohne Anmeldung nutzbar, einiges schaltest du mit Punkten frei, die du durch Teilnahmen, Kontakte und
+        Projekte sammelst (dein Level sinkt dadurch nie). Dazu kommen externe Angebote mit eigenen Bedingungen. Die Materialien sind Hilfestellungen ohne Erfolgsgarantie. Bitte tragen Sie in
+        KI-Tools keine echten persönlichen Daten ein, die Prompts arbeiten mit Platzhaltern.
       </p>
+      {status === 'user' && priced && (
+        <p>
+          Dein Guthaben: <strong>{priced.balance} Punkte</strong>
+        </p>
+      )}
+      {status === 'anon' && (
+        <p className="hint">
+          <Link to="/anmelden">Melde dich an</Link>, um Punkte zu sammeln und weitere Materialien freizuschalten.
+        </p>
+      )}
 
-      {data.items.length > 0 && (
+      {total > 0 && (
         <>
-          <FilterRow
-            label="Thema"
-            options={data.categories.map((c) => [c, c])}
-            value={category}
-            onChange={(v) => setFilter('thema', v)}
-          />
+          <FilterRow label="Thema" options={data.categories.map((c) => [c, c])} value={category} onChange={(v) => setFilter('thema', v)} />
           <FilterRow label="Format" options={presentFormats} value={format} onChange={(v) => setFilter('format', v)} />
+          {pricedItems.length > 0 && (
+            <FilterRow label="Zugang" options={[['frei', 'Frei'], ['punkte', 'Mit Punkten']]} value={access} onChange={(v) => setFilter('zugang', v)} />
+          )}
         </>
       )}
 
-      {data.items.length === 0 ? (
+      {total === 0 ? (
         <p>Noch keine Materialien vorhanden.</p>
-      ) : items.length === 0 ? (
+      ) : free.length + paid.length === 0 ? (
         <p>Keine Materialien für diese Auswahl.</p>
       ) : (
         <div className="event-grid">
-          {items.map((m) => (
+          {free.map((m) => (
             <MaterialCard key={m.id} m={m} from={location.search} />
+          ))}
+          {paid.map((r) => (
+            <PricedCard key={r.id} r={r} balance={priced.balance} onUnlock={unlock} onOpenLink={openLink} />
           ))}
         </div>
       )}
-
-      <UnlockableMaterials />
+      {msg && (
+        <p className="hint" role="status">
+          {msg}
+        </p>
+      )}
 
       <p className="material-license">{LICENSE_NOTICE} Externe Angebote und Materialien mit eigenem Lizenzhinweis sind ausgenommen.</p>
     </section>
