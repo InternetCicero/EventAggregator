@@ -4,8 +4,53 @@
     "title": "Checkliste: Bewerbung in 10 Schritten",
     "description": "Eine kompakte Checkliste vom Lesen der Stelle bis zur Auswertung von Absagen.",
     "category": "CV & Anschreiben",
-    "cost": 25,
+    "cost": 60,
     "type": "datei",
     "file": "bewerbungs-checkliste.md"
+  },
+  {
+    "id": "bewerbungs-pipeline-skill",
+    "title": "Skill für Bewerbungen",
+    "description": "Eigener Claude-Skill, der Stellen analysiert, deinen CV passend macht und dich aufs Interview vorbereitet.",
+    "category": "CV & Anschreiben",
+    "cost": 50,
+    "type": "datei",
+    "file": "bewerbungs-pipeline-skill.zip"
+  },
+  {
+    "id": "interview-auswertung-mayring-skill",
+    "title": "Skill: Interviews auswerten nach Mayring",
+    "description": "Claude-Skill für Leitfadeninterviews: von der Forschungsfrage bis zur Auswertung nach Mayring (TH-Köln-Skript, Vogt & Werner 2014).",
+    "category": "Sonstiges",
+    "cost": 40,
+    "type": "datei",
+    "file": "interview-auswertung-mayring-skill.zip"
+  },
+  {
+    "id": "qualitative-inhaltsanalyse-kompakt-skill",
+    "title": "Skill: Qualitative Inhaltsanalyse (kompakt)",
+    "description": "Schlanker Claude-Skill für Mayring-Analysen mit Code-Buch und Zitatsicherung, für fertige Transkripte oder PDFs.",
+    "category": "Sonstiges",
+    "cost": 30,
+    "type": "datei",
+    "file": "qualitative-inhaltsanalyse-kompakt-skill.zip"
+  },
+  {
+    "id": "quantitative-analyse-kompakt-skill",
+    "title": "Skill: Quantitative Datenanalyse (kompakt)",
+    "description": "Schlanker Claude-Skill für Statistik: Voraussetzungen prüfen, Test wählen, Ergebnisse im APA-Stil berichten (CSV, SQL).",
+    "category": "Sonstiges",
+    "cost": 30,
+    "type": "datei",
+    "file": "quantitative-analyse-kompakt-skill.zip"
+  },
+  {
+    "id": "quantitative-analysis-skill",
+    "title": "Skill: Statistische Tests und Effektstärken",
+    "description": "Skill für Testauswahl, Effektstärken und Power-Analyse. Quelle: poemswe/co-researcher auf GitHub (MIT-Lizenz), unverändert.",
+    "category": "Sonstiges",
+    "cost": 40,
+    "type": "datei",
+    "file": "quantitative-analysis-skill.zip"
   }
 ]

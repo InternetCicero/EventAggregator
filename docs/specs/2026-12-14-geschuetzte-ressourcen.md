@@ -29,3 +29,13 @@ Path-Traversal (Katalog-Whitelist, Test), Umgehen der Sperre (Inhalt nur über d
 ## Ein Katalog in der Oberfläche (Materialien)
 
 Frei nutzbare Materialien (`client/src/data/materials.json`) und Ressourcen mit Preis (`server/protected/resources.json`) erscheinen gemeinsam unter „Entdecken → Materialien“, mit denselben Karten und Filtern (Thema, Format, Zugang). Frei bekommt das Abzeichen „Frei“, Ressourcen zeigen Preis und Guthaben. Das optionale Feld `category` in `resources.json` ordnet eine Ressource einem Thema zu. Ein Material kostenpflichtig machen heißt: Inhalt nach `server/protected/` verschieben und in `resources.json` mit `cost` eintragen. Nur dort ist er serverseitig geschützt, denn `materials.json` wird mit dem Client ausgeliefert.
+
+## Preisleitlinie
+
+Grundlage ist die Verdienstrate: eine Teilnahme bringt 10 bis 15 XP (25 mit Bestätigung), ein abgeschlossenes Projekt etwa 35 bis 55, ein Kontakt 5. Wer aktiv ist, kommt auf etwa 50 bis 100 XP pro Woche.
+
+- **Links und externe Angebote:** immer kostenlos (kein Inhalt von uns, nichts zu schützen).
+- **Skills (ZIP):** 30 bis 50 Punkte, also ein bis drei Teilnahmen. Kompakte Skills 30, umfangreichere 40, der Bewerbungs-Skill 50.
+- **Vorlagen und Checklisten:** ab 60 Punkte, grob ein Projekt oder vier Teilnahmen. Aktuell die Bewerbungs-Checkliste mit 60.
+
+Das Preisniveau lässt sich in `server/protected/resources.json` je Eintrag ändern, ohne Code anzufassen.

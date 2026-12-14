@@ -17,6 +17,7 @@ let a;
 let b;
 let aId;
 const RID = 'bewerbungs-checkliste';
+const COST = resources.find(RID).cost; // Preis kommt aus dem Katalog, Tests hängen nicht an einer festen Zahl
 
 before(async () => {
   server = app.listen(0);
@@ -50,13 +51,15 @@ test('Freischalten bucht einmal, Inhalt nur für die Käuferin, Level bleibt', a
   ledger.award(aId, 'attend', 'e2');
   ledger.award(aId, 'attend_proof', 'e2');
   ledger.award(aId, 'project_done', 'p1');
+  ledger.award(aId, 'project_done', 'p2');
+  assert.ok(ledger.total(aId) >= COST, 'genug Punkte für die Checkliste');
   const before = ledger.summary(aId).level;
   const total = ledger.total(aId);
   const ok = await a.post(`/me/resources/${RID}/unlock`, {});
   assert.equal(ok.status, 200, ok.text);
-  assert.equal(ok.json.balance, total - 25);
+  assert.equal(ok.json.balance, total - COST);
   assert.equal((await a.post(`/me/resources/${RID}/unlock`, {})).status, 409, 'nicht doppelt');
-  assert.equal((await a.get('/me/resources')).json.balance, total - 25);
+  assert.equal((await a.get('/me/resources')).json.balance, total - COST);
   assert.equal(ledger.summary(aId).level, before, 'Ausgeben senkt das Level nicht');
   const viaClient = await a.get(`/me/resources/${RID}/content`);
   assert.equal(viaClient.status, 200);
@@ -67,7 +70,8 @@ test('Freischalten bucht einmal, Inhalt nur für die Käuferin, Level bleibt', a
 test('viele gleichzeitige Freischaltungen buchen höchstens einmal und nie ins Minus', async () => {
   const c = await registerAndLogin(base, 'rc@example.org', accessCodes.createCode({ label: 'R2', maxUses: 3 }).code);
   const cId = db.prepare('SELECT id FROM users WHERE email_hmac = ?').get(emailLookup('rc@example.org')).id;
-  for (let i = 0; i < 3; i += 1) ledger.award(cId, 'attend', `x${i}`); // 30 Punkte
+  for (let i = 0; i < 7; i += 1) ledger.award(cId, 'attend', `x${i}`); // 70 Punkte: reicht für eine Freischaltung, nicht für zwei
+  assert.ok(ledger.total(cId) >= COST && ledger.total(cId) < 2 * COST);
   const results = await Promise.all(Array.from({ length: 6 }, () => c.post(`/me/resources/${RID}/unlock`, {})));
   assert.equal(results.filter((r) => r.status === 200).length, 1);
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM unlocks WHERE user_id = ?').get(cId).n, 1);

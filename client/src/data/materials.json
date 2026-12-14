@@ -7,29 +7,6 @@
   ],
   "items": [
     {
-      "id": "bewerbungs-pipeline-skill",
-      "title": "Skill für Bewerbungen",
-      "description": "Eigener Claude-Skill, der Stellen analysiert, deinen CV passend macht und dich aufs Interview vorbereitet.",
-      "outcome": [
-        "Stellenanalyse mit Must-haves, Keywords und Red Flags",
-        "CV-Matching, das nur mit belegbaren Fakten aus deinem Profil arbeitet",
-        "Anschreiben-Entwurf und Interview-Training zur jeweiligen Stelle"
-      ],
-      "useWhen": [
-        "Du bewirbst dich auf mehrere Stellen und willst deinen CV jeweils schnell anpassen",
-        "Du willst vor einem Gespräch gezielt Fragen zur Stelle üben"
-      ],
-      "steps": [
-        "ZIP entpacken",
-        "Platzhalter {{…}} in SKILL.md durch deine Angaben ersetzen",
-        "Ordner als Skill in Claude hochladen",
-        "Stellenlink einfügen und starten"
-      ],
-      "category": "CV & Anschreiben",
-      "type": "datei",
-      "file": "bewerbungs-pipeline-skill.zip"
-    },
-    {
       "id": "cv-vorlage-canva",
       "title": "CV-Vorlage in Canva",
       "description": "Einseitige CV-Vorlage mit Platzhaltern: Aufbau und Bullet-Struktur stehen, du trägst nur noch deine Inhalte ein.",
@@ -51,97 +28,6 @@
       "category": "CV & Anschreiben",
       "type": "link",
       "url": "https://canva.link/53kiljvv86pkft4"
-    },
-    {
-      "id": "interview-auswertung-mayring-skill",
-      "title": "Skill: Interviews auswerten nach Mayring",
-      "description": "Claude-Skill für Leitfadeninterviews: von der Forschungsfrage bis zur Auswertung nach Mayring (TH-Köln-Skript, Vogt & Werner 2014).",
-      "outcome": [
-        "Regelgeleiteter Ablauf: Forschungsfrage, Leitfaden, Transkription, Auswertung",
-        "Kategoriensystem mit Definitionen, Ankerbeispielen und Codierregeln",
-        "Vorlagen für Memos, Paraphrasierung und die Gliederung der Arbeit"
-      ],
-      "useWhen": [
-        "Du schreibst eine Abschlussarbeit mit Leitfadeninterviews",
-        "Du willst Transkripte nachvollziehbar codieren und die Ergebnisse sauber auswerten"
-      ],
-      "steps": [
-        "ZIP entpacken",
-        "Ordner als Skill in Claude hochladen",
-        "Forschungsfrage oder Transkripte einfügen und die Auswertung starten",
-        "Zitate und Codierungen am Transkript gegenprüfen"
-      ],
-      "category": "Sonstiges",
-      "type": "datei",
-      "file": "interview-auswertung-mayring-skill.zip"
-    },
-    {
-      "id": "qualitative-inhaltsanalyse-kompakt-skill",
-      "title": "Skill: Qualitative Inhaltsanalyse (kompakt)",
-      "description": "Schlanker Claude-Skill für Mayring-Analysen mit Code-Buch und Zitatsicherung, für fertige Transkripte oder PDFs.",
-      "outcome": [
-        "Code-Buch mit Kategorie, Definition, Ankerzitat und Quelle",
-        "Wörtliche Zitate ohne Veränderung für nachvollziehbare Codierung",
-        "Ergebnisdarstellung mit Methodenkritik"
-      ],
-      "useWhen": [
-        "Du hast fertige Transkripte oder PDFs und willst sie schnell nach Mayring auswerten",
-        "Du brauchst nur die Analyse und nicht den ganzen Forschungsprozess"
-      ],
-      "steps": [
-        "ZIP entpacken",
-        "Ordner als Skill in Claude hochladen",
-        "Transkripte oder PDFs einfügen und die Analyse starten"
-      ],
-      "category": "Sonstiges",
-      "type": "datei",
-      "file": "qualitative-inhaltsanalyse-kompakt-skill.zip"
-    },
-    {
-      "id": "quantitative-analyse-kompakt-skill",
-      "title": "Skill: Quantitative Datenanalyse (kompakt)",
-      "description": "Schlanker Claude-Skill für Statistik: Voraussetzungen prüfen, Test wählen, Ergebnisse im APA-Stil berichten (CSV, SQL).",
-      "outcome": [
-        "Skalenniveau und Verteilung werden vor jedem Test geprüft",
-        "Testauswahl nach festen Regeln für metrische, ordinale und nominale Daten",
-        "Ergebnisse im APA-Stil mit p-Wert und Effektstärke"
-      ],
-      "useWhen": [
-        "Du wertest Umfragedaten oder Messreihen für eine Abschlussarbeit aus",
-        "Du willst nachvollziehbar dokumentieren, warum du welchen Test gewählt hast"
-      ],
-      "steps": [
-        "ZIP entpacken",
-        "Ordner als Skill in Claude hochladen",
-        "CSV oder Tabelle einfügen und die Fragestellung nennen",
-        "Voraussetzungsprüfung und Ergebnisse stichprobenartig nachrechnen"
-      ],
-      "category": "Sonstiges",
-      "type": "datei",
-      "file": "quantitative-analyse-kompakt-skill.zip"
-    },
-    {
-      "id": "quantitative-analysis-skill",
-      "title": "Skill: Statistische Tests und Effektstärken",
-      "description": "Skill für Testauswahl, Effektstärken und Power-Analyse. Quelle: poemswe/co-researcher auf GitHub (MIT-Lizenz), unverändert.",
-      "outcome": [
-        "Passender Test je Fragestellung und Datentyp, mit Begründung",
-        "Effektstärken und Konfidenzintervalle statt nur p-Werten",
-        "Prüfung der Voraussetzungen und Hinweise auf Grenzen der Aussagekraft"
-      ],
-      "useWhen": [
-        "Du musst für eine Arbeit den passenden statistischen Test auswählen",
-        "Du willst Ergebnisse sauber interpretieren und die nötige Stichprobengröße abschätzen"
-      ],
-      "steps": [
-        "ZIP entpacken",
-        "Ordner als Skill in Claude hochladen",
-        "Daten oder Fragestellung beschreiben und die Analyse starten",
-        "Die mitgelieferte Lizenzdatei (MIT) beim Weitergeben beilegen"
-      ],
-      "category": "Sonstiges",
-      "type": "datei",
-      "file": "quantitative-analysis-skill.zip"
     },
     {
       "id": "preplounge",
