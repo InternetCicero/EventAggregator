@@ -160,7 +160,7 @@ test('Auswertung: noch nicht verdichtete Tage (stats_views) werden mitgezählt',
 });
 
 test('Migration v8: Schema-Version 9 (aktuell) und alle neuen Spalten/Tabellen vorhanden (AC-10)', () => {
-  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 9);
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 10);
   const cols = (t) => db.prepare(`PRAGMA table_info(${t})`).all().map((c) => c.name);
   for (const c of ['hour', 'device']) assert.ok(cols('stats_views').includes(c));
   for (const c of ['dur_short', 'dur_mid', 'dur_long', 'dur_xlong', 'single_visitors']) assert.ok(cols('stats_daily').includes(c));
@@ -204,7 +204,7 @@ test('Migration v8 aus einer echten v7-Datenbank: Altdaten bleiben, neue Spalten
   const res = JSON.parse(
     execFileSync(process.execPath, ['-e', script], { env: { ...process.env, EVENTS_DB_PATH: file }, encoding: 'utf8' }).trim().split('\n').pop(),
   );
-  assert.equal(res.version, 9);
+  assert.equal(res.version, 10);
   assert.equal(res.daily.views, 12);
   assert.equal(res.daily.visitors, 7);
   assert.equal(res.daily.dur_short, null);

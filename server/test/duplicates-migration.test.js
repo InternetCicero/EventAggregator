@@ -73,8 +73,16 @@ test('AC-10: nichts wird gelöscht, abgelehnt oder inhaltlich verändert', () =>
   assert.equal(db.prepare('SELECT COUNT(*) AS n FROM event_listings').get().n, 0);
 });
 
+test('Migration v10: BVK- und PE-Magazin-Quelle werden bei bestehendem Bestand einmalig angelegt', () => {
+  const rows = db
+    .prepare("SELECT list_url, active, render_js FROM sources WHERE list_url IN ('https://www.bvkap.de/events/eventkalender','https://www.pe-magazin.de/termine/')")
+    .all();
+  assert.equal(rows.length, 2);
+  assert.ok(rows.every((r) => r.active === 1 && r.render_js === 0));
+});
+
 test('Schema steht auf Version 7 und die Migration läuft nur einmal', () => {
-  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 9);
+  assert.equal(db.prepare('PRAGMA user_version').get().user_version, 10);
 });
 
 test.after(() => {

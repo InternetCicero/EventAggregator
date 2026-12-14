@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 9;
+const CURRENT_SCHEMA_VERSION = 10;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -473,6 +473,57 @@ db.exec(`
   );
   CREATE INDEX IF NOT EXISTS idx_security_log_at ON security_log(at);
 `);
+
+// Schema v10: zwei neue Scraper-Quellen (BVK Eventkalender, PE Magazin Termine).
+// Nur für bestehende Datenbanken (frische Datenbanken starten ohne Quellen), und
+// nur, wenn die Listen-URL noch nicht als Quelle existiert, damit eine von Hand
+// angelegte oder später geänderte Quelle nie doppelt oder überschrieben wird.
+// Beide Seiten sind statisches HTML (kein Browser-Rendering nötig), alle
+// Ereignisse stehen auf der ersten Seite. Gescrapte Events landen als "pending".
+if (schemaVersion > 0 && schemaVersion < 10) {
+  const NEW_SOURCES = [
+    {
+      name: 'BVK Eventkalender',
+      base_url: 'https://www.bvkap.de/',
+      list_url: 'https://www.bvkap.de/events/eventkalender',
+      item_selector: 'a.event.layout_list',
+      title_selector: '.event__title',
+      date_selector: '.event__meta .time',
+      location_selector: '.event__meta .location',
+      link_selector: null,
+      description_selector: null,
+      category: 'Networking',
+      default_tags: 'Private Equity, Venture Capital',
+    },
+    {
+      name: 'PE Magazin Termine',
+      base_url: 'https://www.pe-magazin.de/',
+      list_url: 'https://www.pe-magazin.de/termine/',
+      item_selector: 'li.tribe-events-calendar-list__event-row',
+      title_selector: '.tribe-events-calendar-list__event-title-link',
+      date_selector: '.tribe-events-calendar-list__event-date-tag-datetime',
+      location_selector: '.tribe-events-calendar-list__event-venue-title',
+      link_selector: '.tribe-events-calendar-list__event-title-link',
+      description_selector: '.tribe-events-calendar-list__event-description',
+      category: 'Banking & Finance',
+      default_tags: 'Private Equity',
+    },
+  ];
+  const exists = db.prepare('SELECT 1 FROM sources WHERE list_url = ?');
+  const insert = db.prepare(`
+    INSERT INTO sources (name, base_url, list_url, item_selector, title_selector, date_selector,
+      location_selector, link_selector, link_attr, description_selector, category, default_tags,
+      render_js, next_selector, max_pages, active)
+    VALUES (@name, @base_url, @list_url, @item_selector, @title_selector, @date_selector,
+      @location_selector, @link_selector, 'href', @description_selector, @category, @default_tags,
+      0, NULL, 1, 1)
+  `);
+  db.transaction(() => {
+    for (const src of NEW_SOURCES) {
+      if (!exists.get(src.list_url)) insert.run(src);
+    }
+  })();
+}
 
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {
   db.pragma(`user_version = ${CURRENT_SCHEMA_VERSION}`);
