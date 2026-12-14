@@ -142,6 +142,8 @@ router.get('/me/export', requireUser, (req, res) => {
     publicProfile: require('../social/publicProfile').getOwn(req.auth.userId),
     blocks: require('../social/moderation').listBlocks(req.auth.userId),
     connections: require('../social/connections').list(req.auth.userId),
+    projects: require('../projects/service').list(req.auth.userId, { scope: 'meine' }).items,
+    recommendations: require('../projects/recommendations').list(req.auth.userId),
     confirmationsGiven: db.prepare('SELECT event_id AS eventId, created_at AS createdAt FROM attendance_confirmations WHERE confirmer_user_id = ?').all(req.auth.userId),
     xp: db.prepare('SELECT kind, ref, points, created_at AS createdAt FROM xp_ledger WHERE user_id = ? ORDER BY id').all(req.auth.userId),
   });

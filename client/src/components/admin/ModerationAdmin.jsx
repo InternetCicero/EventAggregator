@@ -19,7 +19,7 @@ export default function ModerationAdmin() {
       <table className="admin-table">
         <thead>
           <tr>
-            <th>Profil</th>
+            <th>Ziel</th>
             <th>Grund</th>
             <th>Meldungen</th>
             <th>Status</th>
@@ -29,7 +29,7 @@ export default function ModerationAdmin() {
         <tbody>
           {items.map((r) => (
             <tr key={r.id}>
-              <td>{r.displayName || '(gelöscht)'}</td>
+              <td>{r.kind === 'project' ? 'Projekt: ' : ''}{r.displayName || '(gelöscht)'}</td>
               <td>{r.reason}</td>
               <td>{r.total}</td>
               <td>{r.hidden ? 'ausgeblendet' : r.handledAt ? 'erledigt' : 'offen'}</td>
@@ -41,11 +41,11 @@ export default function ModerationAdmin() {
                 )}
                 {r.displayName &&
                   (r.hidden ? (
-                    <button type="button" className="btn-ghost" onClick={() => run(() => api.admin.unhideProfile(r.targetId))}>
+                    <button type="button" className="btn-ghost" onClick={() => run(() => (r.kind === 'project' ? api.admin.unhideProject : api.admin.unhideProfile)(r.targetId))}>
                       Einblenden
                     </button>
                   ) : (
-                    <button type="button" className="btn-ghost btn-danger" onClick={() => run(() => api.admin.hideProfile(r.targetId))}>
+                    <button type="button" className="btn-ghost btn-danger" onClick={() => run(() => (r.kind === 'project' ? api.admin.hideProject : api.admin.hideProfile)(r.targetId))}>
                       Ausblenden
                     </button>
                   ))}

@@ -190,6 +190,10 @@ Spezifikation: [docs/specs/2026-12-14-sichtbarkeit.md](docs/specs/2026-12-14-sic
 
 Spezifikation: [docs/specs/2026-12-14-vernetzen-rangliste.md](docs/specs/2026-12-14-vernetzen-rangliste.md). Der Bereich „Netzwerk“ erscheint nur mit Konto: Kontakte (Anfragen, bestätigen, trennen; +5 XP je Seite) und eine freiwillige Rangliste (Woche/Gesamt, alle/Gruppe, Top 50, eigenen Rang sieht nur man selbst).
 
+## Projekte und Empfehlungen (Vision Stufe G, nur mit Konto)
+
+Spezifikation: [docs/specs/2026-12-14-projekte-empfehlungen.md](docs/specs/2026-12-14-projekte-empfehlungen.md). Unter „Netzwerk → Projekte“ posten Mitglieder mit freigegebenem Profil Projekte, andere bewerben sich, der Inhaber nimmt auf. Ein Abschluss zählt (30 XP, Profil-Eintrag) erst, wenn mindestens zwei Beteiligte ihn bestätigen. Empfehlungen gibt es nur zwischen bestätigten Beteiligten und sie erscheinen erst nach Freigabe durch die empfohlene Person.
+
 ## Arbeitsstil-Check
 
 Auf "Für dich" startet "Check starten" (`/fuer-dich/check`) neun kurze Fragen zu Vorlieben bei Events. Daraus entstehen drei Achsen (Rahmen, Austausch, Tempo), einer von acht Typen (Dealmaker, Netzwerker, Case-Junkie, Strategie-Nerd, Pitch-Pirat, Kaffee-Connector, Techie, Tüftler) und ein Vorschlag fürs Profil, den man vor dem Übernehmen abwählen kann. Bestehende Profile werden zusammengeführt (Standard) oder ersetzt. Alles läuft im Browser: Die Antworten werden nicht gespeichert, im Profil (`localStorage`) bleiben nur Typ, Achsenwerte und die übernommenen Vorschläge. Es ist ein Vorlieben-Check, kein Persönlichkeitstest.

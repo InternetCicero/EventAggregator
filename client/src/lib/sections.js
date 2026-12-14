@@ -19,9 +19,11 @@ export function profileTabs(status) {
   return tabs;
 }
 
-// Bereich "Netzwerk" (nur mit Konto): Kontakte und Rangliste, Projekte und Empfehlungen folgen mit Stufe G
+// Bereich "Netzwerk" (nur mit Konto): Kontakte und Rangliste, Projekte und Empfehlungen (Stufe G)
 export const NETWORK_TABS = [
   { to: '/netzwerk', label: 'Kontakte' },
+  { to: '/netzwerk/projekte', label: 'Projekte' },
+  { to: '/netzwerk/empfehlungen', label: 'Empfehlungen' },
   { to: '/netzwerk/rangliste', label: 'Rangliste' },
 ];
 

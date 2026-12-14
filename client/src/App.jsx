@@ -20,6 +20,9 @@ import Statistik from './pages/Statistik';
 import Sichtbarkeit from './pages/Sichtbarkeit';
 import Kontakte from './pages/Kontakte';
 import Rangliste from './pages/Rangliste';
+import Projekte from './pages/Projekte';
+import ProjektDetail from './pages/ProjektDetail';
+import Empfehlungen from './pages/Empfehlungen';
 import MitgliedProfil from './pages/MitgliedProfil';
 import VisibilityPrompt from './components/VisibilityPrompt';
 import { AuthProvider, useAuth } from './lib/auth';
@@ -119,6 +122,9 @@ export default function App() {
           <Route path="/sichtbarkeit" element={<Sichtbarkeit />} />
           <Route path="/netzwerk" element={<Kontakte />} />
           <Route path="/netzwerk/rangliste" element={<Rangliste />} />
+          <Route path="/netzwerk/projekte" element={<Projekte />} />
+          <Route path="/netzwerk/projekte/:id" element={<ProjektDetail />} />
+          <Route path="/netzwerk/empfehlungen" element={<Empfehlungen />} />
           <Route path="/netzwerk/profil/:publicId" element={<MitgliedProfil />} />
           <Route path="/admin" element={<AdminDashboard />} />
         </Routes>

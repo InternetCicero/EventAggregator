@@ -80,6 +80,15 @@ router.post('/profiles/:publicId/unhide', (req, res) => {
   res.json({ ok: true });
 });
 
+for (const action of ['hide', 'unhide']) {
+  router.post(`/projects/:id/${action}`, (req, res) => {
+    const id = /^\d{1,9}$/.test(req.params.id) ? Number(req.params.id) : 0;
+    if (!id || !require('../projects/service').setHidden(id, action === 'hide')) return res.status(404).json({ error: 'Projekt nicht gefunden' });
+    logSecurity(`project_${action}`, { ip: req.ip, detail: `Projekt ${id}` });
+    res.json({ ok: true });
+  });
+}
+
 router.get('/log', (req, res) => {
   const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 100));
   res.json(db.prepare('SELECT id, at, kind, user_id, ip_trunc, detail FROM security_log ORDER BY id DESC LIMIT ?').all(limit));

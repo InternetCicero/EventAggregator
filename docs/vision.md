@@ -85,7 +85,7 @@ Jede Stufe geht einzeln live und bringt für sich Nutzen.
 | D | Navigation auf drei Bereiche umbauen (umgesetzt: Entdecken und Ich, Netzwerk ab Stufe E) | 1 |
 | E | Sichtbarkeit (Abfrage beim Login), öffentliches Profil, „wer ist dabei“, gegenseitige Teilnahme-Bestätigung (umgesetzt) | 2 |
 | F | Vernetzen mit gegenseitiger Bestätigung, Leaderboard (umgesetzt) | 2 |
-| G | Projekte (posten, mitmachen, abschließen), Empfehlungen | 3 |
+| G | Projekte (posten, mitmachen, abschließen), Empfehlungen (umgesetzt) | 3 |
 | H | Job-Passung mit XP, Projekten und Empfehlungen | 3 |
 | I | Geschützte Ressourcen, später Monetarisierung | 3 |
 

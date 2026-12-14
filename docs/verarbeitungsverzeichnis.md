@@ -60,6 +60,16 @@ Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten 
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b (Kontakte), lit. a (Rangliste, Freigabe widerrufbar) |
 | Löschfristen | mit dem Konto; Kontakte jederzeit lösbar |
 
+### 2d. Projekte und Empfehlungen (Vision Stufe G)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Projekte anbieten und gemeinsam abschließen, Empfehlungen zwischen Beteiligten |
+| Daten | Projekttexte, Mitgliedschaften und Abschluss-Bestätigungen, Empfehlungstexte (verschlüsselt), Freigabestatus |
+| Sichtbarkeit | offene Projekte für angemeldete Mitglieder mit freigegebenem Profil; Empfehlungen erst nach Freigabe durch die empfohlene Person |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b; Empfehlung auf dem Profil lit. a (Freigabe) |
+| Löschfristen | mit dem Konto; eigene Projekte/Empfehlungen jederzeit |
+
 ## 3. Eingereichte Events und Stellen (besteht bereits)
 
 | Feld | Inhalt |

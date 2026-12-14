@@ -192,6 +192,11 @@ export default function Datenschutz() {
               Kontakte und Rangliste, nur wenn Sie sich vernetzen oder die Rangliste freigeben: Wer mit wem vernetzt ist (nur für die
               Beteiligten sichtbar) und, bei Freigabe, Ihr Name, Level und Ihre XP in der Rangliste für angemeldete Mitglieder.
             </li>
+            <li>
+              Projekte und Empfehlungen, nur wenn Sie sie selbst anlegen: Projekttexte und wer mitmacht (für angemeldete Mitglieder
+              mit freigegebenem Profil sichtbar) sowie Empfehlungstexte (verschlüsselt gespeichert, auf Ihrem Profil erst nach Ihrer
+              eigenen Freigabe sichtbar).
+            </li>
             <li>Je Sitzung: gekürzte IP-Adresse, Gerätekategorie und Zeitpunkte. Sie sehen und beenden Ihre Sitzungen im Konto.</li>
             <li>Ein Sicherheitsprotokoll (z. B. fehlgeschlagene Anmeldungen, gekürzte IP-Adresse) zur Abwehr von Angriffen.</li>
           </ul>

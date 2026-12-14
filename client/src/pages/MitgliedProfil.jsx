@@ -91,6 +91,31 @@ export default function MitgliedProfil() {
           </>
         )}
       </dl>
+      {p.projects?.length > 0 && (
+        <section>
+          <h2 className="day-heading">Abgeschlossene Projekte ({p.projects.length})</h2>
+          <ul className="attendance-list">
+            {p.projects.map((pr) => (
+              <li key={pr.id}>
+                <Link to={`/netzwerk/projekte/${pr.id}`}>{pr.title}</Link> <span className="hint">{pr.category}</span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+      {p.recommendations?.length > 0 && (
+        <section>
+          <h2 className="day-heading">Empfehlungen</h2>
+          {p.recommendations.map((r, i) => (
+            <blockquote key={i} className="recommendation">
+              {r.text}
+              <footer className="hint">
+                {r.authorName}, Projekt „{r.projectTitle}“
+              </footer>
+            </blockquote>
+          ))}
+        </section>
+      )}
       {p.self ? (
         <p>
           <Link to="/sichtbarkeit">Mein Profil bearbeiten</Link>

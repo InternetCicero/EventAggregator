@@ -7,6 +7,8 @@ const attendees = require('../social/attendees');
 const moderation = require('../social/moderation');
 const connections = require('../social/connections');
 const leaderboard = require('../social/leaderboard');
+const projects = require('../projects/service');
+const recommendations = require('../projects/recommendations');
 const { requireSameSite, requireUser } = require('../auth/middleware');
 const { createLimiter } = require('../middleware/rateLimit');
 
@@ -81,5 +83,26 @@ router.get('/leaderboard', (req, res) => {
   if (!r) return res.status(400).json({ error: 'Ungültige Auswahl' });
   res.json(r);
 });
+
+// Projekte und Empfehlungen
+const projectId = (req) => (/^\d{1,9}$/.test(req.params.id) ? Number(req.params.id) : 0);
+router.get('/projects', (req, res) => res.json(projects.list(req.auth.userId, { scope: req.query.scope, category: req.query.category, format: req.query.format })));
+router.post('/projects', wrap((req, res) => res.status(201).json(projects.create(req.auth.userId, req.body || {}))));
+router.get('/projects/:id', wrap((req, res) => {
+  const id = projectId(req);
+  res.json({ ...projects.detail(req.auth.userId, id), candidates: recommendations.candidates(req.auth.userId, id) });
+}));
+router.post('/projects/:id/apply', wrap((req, res) => res.json(projects.apply(req.auth.userId, projectId(req)))));
+router.post('/projects/:id/leave', wrap((req, res) => res.json(projects.leave(req.auth.userId, projectId(req)))));
+for (const action of ['accept', 'decline']) router.post(`/projects/:id/members/:publicId/${action}`, wrap((req, res) => res.json(projects.decide(req.auth.userId, projectId(req), idParam(req), action === 'accept'))));
+for (const action of ['start', 'close', 'complete']) router.post(`/projects/:id/${action}`, wrap((req, res) => res.json(projects.setStatus(req.auth.userId, projectId(req), action))));
+router.post('/projects/:id/confirm', wrap((req, res) => res.json(projects.confirmCompletion(req.auth.userId, projectId(req)))));
+router.post('/projects/:id/recommendations', wrap((req, res) => {
+  const { recipient, text } = req.body || {};
+  res.status(201).json(recommendations.write(req.auth.userId, projectId(req), typeof recipient === 'string' ? recipient : '', typeof text === 'string' ? text : ''));
+}));
+router.get('/recommendations', (req, res) => res.json(recommendations.list(req.auth.userId)));
+for (const action of ['approve', 'decline']) router.post(`/recommendations/:id/${action}`, wrap((req, res) => res.json(recommendations.respond(req.auth.userId, projectId(req), action === 'approve'))));
+router.delete('/recommendations/:id', wrap((req, res) => res.json(recommendations.withdraw(req.auth.userId, projectId(req)))));
 
 module.exports = router;

@@ -93,7 +93,9 @@ function viewByPublicId(viewerId, publicId) {
   const level = ledger.summary(p.user_id).level;
   const attended = vis.showAttendance ? db.prepare("SELECT COUNT(*) AS n FROM attendances WHERE user_id = ? AND status = 'attended'").get(p.user_id).n : null;
   const connection = p.user_id === viewerId ? null : require('./connections').stateWith(viewerId, p.user_id);
-  return { ...shape(p), level, attended, self: p.user_id === viewerId, connection };
+  const doneProjects = require('../projects/service').doneProjects(p.user_id).map(({ id, title, category }) => ({ id, title, category }));
+  const recommendations = require('../projects/recommendations').approvedFor(p.user_id);
+  return { ...shape(p), level, attended, self: p.user_id === viewerId, connection, projects: doneProjects, recommendations };
 }
 
 const userIdOfPublicId = (publicId) => (typeof publicId === 'string' && /^[a-z0-9]{12}$/.test(publicId) ? db.prepare('SELECT user_id FROM public_profiles WHERE public_id = ?').get(publicId)?.user_id ?? null : null);

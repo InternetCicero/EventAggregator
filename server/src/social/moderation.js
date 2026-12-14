@@ -3,7 +3,7 @@ const db = require('../db/index');
 const profiles = require('./publicProfile');
 
 const REASONS = ['spam', 'beleidigung', 'falsche_angaben', 'sonstiges'];
-const KINDS = ['profile'];
+const KINDS = ['profile', 'project'];
 const MAX_REPORTS_PER_DAY = 10;
 const DAY = 86_400_000;
 
@@ -16,7 +16,7 @@ class ModerationError extends Error {
 
 function report(userId, kind, targetId, reason, now = Date.now()) {
   if (!KINDS.includes(kind) || !REASONS.includes(reason)) throw new ModerationError('Ungültige Meldung.');
-  if (!profiles.userIdOfPublicId(targetId)) throw new ModerationError('Nicht gefunden', 404);
+  if (kind === 'profile' ? !profiles.userIdOfPublicId(targetId) : !/^\d{1,9}$/.test(targetId) || !require('../projects/service').exists(Number(targetId))) throw new ModerationError('Nicht gefunden', 404);
   const recent = db.prepare('SELECT COUNT(*) AS n FROM reports WHERE reporter_user_id = ? AND created_at > ?').get(userId, now - DAY).n;
   if (recent >= MAX_REPORTS_PER_DAY) throw new ModerationError('Heute sind schon viele Meldungen eingegangen. Bitte morgen wieder.', 429);
   // doppelte Meldung derselben Person zum selben Ziel bleibt folgenlos (kein Hinweis darauf, was schon gemeldet wurde)
@@ -48,9 +48,9 @@ const listReports = () =>
   db
     .prepare(
       `SELECT r.id, r.target_kind AS kind, r.target_id AS targetId, r.reason, r.created_at AS createdAt, r.handled_at AS handledAt,
-         p.display_name AS displayName, COALESCE(p.hidden_by_admin, 0) AS hidden,
+         COALESCE(p.display_name, pr.title) AS displayName, COALESCE(p.hidden_by_admin, pr.hidden_by_admin, 0) AS hidden,
          (SELECT COUNT(*) FROM reports r2 WHERE r2.target_kind = r.target_kind AND r2.target_id = r.target_id) AS total
-       FROM reports r LEFT JOIN public_profiles p ON p.public_id = r.target_id ORDER BY r.handled_at IS NOT NULL, r.id DESC LIMIT 300`,
+       FROM reports r LEFT JOIN public_profiles p ON r.target_kind = 'profile' AND p.public_id = r.target_id LEFT JOIN projects pr ON r.target_kind = 'project' AND CAST(pr.id AS TEXT) = r.target_id ORDER BY r.handled_at IS NOT NULL, r.id DESC LIMIT 300`,
     )
     .all();
 const handleReport = (id) => db.prepare('UPDATE reports SET handled_at = ? WHERE id = ? AND handled_at IS NULL').run(Date.now(), id).changes === 1;
