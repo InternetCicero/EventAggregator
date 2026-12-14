@@ -8,6 +8,7 @@ import {
   SKILL_LEVELS,
 } from '../lib/matching/profile';
 import { summarizeList } from '../lib/profile/summary';
+import GoalSteps from './GoalSteps';
 import ProfileCard from './ProfileCard';
 
 // Abschnitte von Profil v2 (Spec 2026-12-11-profil-v2, Abschnitt 5 und 8): Studium, Erfahrung,
@@ -85,7 +86,7 @@ function Current({ checked, onChange, label }) {
 
 // Eine Liste mit Einträgen, "hinzufügen" und "entfernen" in einer einklappbaren Karte.
 // Solange die Liste leer ist, steht "hinzufügen" in der Kopfzeile; danach unter den Einträgen.
-function ListSection({ field, legend, hint, addLabel, draft, onChange, renderItem, itemLabel, open, setOpen, intro = null }) {
+function ListSection({ field, legend, hint, addLabel, draft, onChange, renderItem, itemLabel, open, setOpen, intro = null, renderExtra = null }) {
   const items = draft[field];
   const max = LIMITS[field];
   const setItems = (next) => onChange({ ...draft, [field]: next });
@@ -114,6 +115,7 @@ function ListSection({ field, legend, hint, addLabel, draft, onChange, renderIte
       {items.map((item, i) => (
         <div className="profile-entry" key={i}>
           <div className="profile-entry-fields">{renderItem(item, (patch) => update(i, patch))}</div>
+          {renderExtra && <div className="profile-entry-extra">{renderExtra(item, i, { items, setItems, update })}</div>}
           <button
             type="button"
             className="btn-ghost profile-entry-remove"
@@ -215,6 +217,16 @@ export default function PersonalSections({ draft, onChange, categories, open, se
         hint="Bis zu drei."
         addLabel="Ziel hinzufügen"
         itemLabel={(it, i) => `Ziel ${it.kind || i + 1}`}
+        renderExtra={(it, i, { items, setItems, update }) => (
+          <>
+            {items.length > 1 && (i === 0 ? <span className="goal-main-tag">Hauptziel</span> : (
+              <button type="button" className="goal-main-set" onClick={() => setItems([items[i], ...items.filter((_, j) => j !== i)])}>
+                Als Hauptziel festlegen
+              </button>
+            ))}
+            <GoalSteps goal={it} onChange={(patch) => update(i, patch)} />
+          </>
+        )}
         renderItem={(it, set) => (
           <>
             <Select label="Ziel" value={it.kind} options={GOAL_KINDS} allowEmpty={false} onChange={(kind) => set({ kind })} />
