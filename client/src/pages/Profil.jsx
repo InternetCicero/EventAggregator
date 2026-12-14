@@ -28,7 +28,11 @@ export default function Profil() {
   const [saved, setSaved] = useState(() => loadProfile(browserStorage()));
   const [draft, setDraft] = useState(saved);
   const [message, setMessage] = useState(null); // { kind: 'ok' | 'warn', text }
-  const [open, setOpenMap] = useState(() => (hasContent(loadProfile(browserStorage())) ? {} : { interests: true })); // neues Profil: Interessen gleich offen
+  const [open, setOpenMap] = useState(() => {
+    const p = loadProfile(browserStorage());
+    if (!hasContent(p)) return { interests: true }; // neues Profil: Interessen gleich offen
+    return p.goals.length ? { goals: true } : {}; // mit Zielen: der Stand ist die Hauptsache
+  });
   const setOpen = (id, value) => setOpenMap((o) => ({ ...o, [id]: value }));
 
   useEffect(() => {
