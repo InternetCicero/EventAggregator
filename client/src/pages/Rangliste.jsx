@@ -28,7 +28,7 @@ export default function Rangliste() {
       </div>
     );
   const choice = (value, current, set, label) => (
-    <button type="button" className={current === value ? 'mode-btn active' : 'mode-btn'} aria-pressed={current === value} onClick={() => set(value)}>
+    <button type="button" className={current === value ? 'seg is-active' : 'seg'} aria-pressed={current === value} onClick={() => set(value)}>
       {label}
     </button>
   );
@@ -39,13 +39,15 @@ export default function Rangliste() {
         <h1>Rangliste</h1>
         <p className="hint">Es erscheinen nur Mitglieder, die das unter „Ich → Sichtbarkeit“ erlaubt haben. Die Top 50 sind zu sehen, deinen eigenen Rang siehst nur du.</p>
       </div>
-      <div className="mode-switch" role="group" aria-label="Zeitraum">
-        {choice('woche', period, setPeriod, 'Diese Woche')}
-        {choice('gesamt', period, setPeriod, 'Gesamt')}
-      </div>
-      <div className="mode-switch" role="group" aria-label="Gruppe">
-        {choice('alle', scope, setScope, 'Alle')}
-        {choice('gruppe', scope, setScope, 'Meine Gruppe')}
+      <div className="toolbar">
+        <div className="segmented" role="group" aria-label="Zeitraum">
+          {choice('woche', period, setPeriod, 'Diese Woche')}
+          {choice('gesamt', period, setPeriod, 'Gesamt')}
+        </div>
+        <div className="segmented" role="group" aria-label="Gruppe">
+          {choice('alle', scope, setScope, 'Alle')}
+          {choice('gruppe', scope, setScope, 'Meine Gruppe')}
+        </div>
       </div>
       {error && <p role="alert">{error}</p>}
       {data?.noGroup && <p className="hint">Dein Zugang gehört zu keiner Gruppe.</p>}

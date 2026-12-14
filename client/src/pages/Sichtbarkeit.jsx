@@ -89,7 +89,7 @@ export default function Sichtbarkeit() {
     }, 'Blockierung aufgehoben.');
 
   return (
-    <div className="event-list-page">
+    <div className="event-list-page form-page">
       <ProfileTabs />
       <div className="page-intro">
         <h1>Sichtbarkeit</h1>
