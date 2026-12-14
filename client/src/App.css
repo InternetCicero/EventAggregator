@@ -2503,6 +2503,12 @@ button.map-toggle {
   flex: none;
   white-space: nowrap;
   font-size: 0.85rem;
+  box-sizing: border-box;
+  width: 13.5rem; /* alle Buttons gleich breit, Pfeile stehen untereinander */
+  text-align: center;
+}
+.pcard-static a.pcard-add {
+  width: auto;
 }
 .pcard-static .pcard-head h2 {
   display: flex;
@@ -2555,6 +2561,9 @@ button.map-toggle {
 }
 
 @media (max-width: 480px) {
+  .pcard-add {
+    width: auto;
+  }
   .pcard-toggle {
     display: grid;
     grid-template-columns: 1fr auto;
