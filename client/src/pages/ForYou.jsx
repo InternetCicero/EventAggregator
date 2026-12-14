@@ -8,6 +8,7 @@ import { TYPES } from '../lib/check/types';
 import { rankEvents } from '../lib/matching';
 import { todayIso } from '../lib/matching/dates';
 import { isActive, loadProfile } from '../lib/matching/profile';
+import { goalProgress } from '../lib/profile/goalProgress';
 
 // Schon der Zugriff auf window.localStorage kann werfen (z. B. gesperrte Website-Daten)
 function browserStorage() {
@@ -81,6 +82,8 @@ export default function ForYou() {
   const result = useMemo(() => rankEvents(events, saved, { today: todayIso() }), [events, saved]);
 
   const hasResults = result.top.length + result.maybe.length > 0;
+  const goal = saved.goals?.[0] ?? null; // das erste Ziel ist das Hauptziel
+  const progress = goal ? goalProgress(goal) : null;
 
   return (
     <div className="event-list-page for-you-page">
@@ -103,6 +106,23 @@ export default function ForYou() {
             Check starten
           </Link>
         </div>
+      )}
+
+      {(active || goal) && (
+        <p className="goal-hint">
+          {!goal ? (
+            <Link to="/profil">Ziel setzen: Dann zeigen wir dir deinen nächsten Schritt ›</Link>
+          ) : !progress.total ? (
+            <>
+              <strong>Dein Ziel: {goal.kind}.</strong> <Link to="/profil">Schritte festlegen ›</Link>
+            </>
+          ) : (
+            <>
+              <strong>Dein Ziel: {goal.kind}</strong> · {progress.stageName}.{' '}
+              {progress.next ? <Link to="/profil">Nächster Schritt: {progress.next.text} ›</Link> : <>Alle Schritte erledigt.</>}
+            </>
+          )}
+        </p>
       )}
 
       {active ? (

@@ -71,6 +71,15 @@ export default function Datenschutz() {
         nicht aufbewahrt.
       </p>
       <p>
+        <strong>Ziele und Schritte:</strong> Im Profil können Sie zu Ihren Zielen eigene Schritte festlegen und abhaken. Sie
+        gehören zu Ihrem Profil und werden wie dieses nur in Ihrem Browser gespeichert, auf Wunsch verschlüsselt in Ihrem
+        Konto. Der „Fortschritt“ wird nur aus Ihren abgehakten Schritten in Ihrem Browser berechnet. Wenn Sie sich Schritte
+        von Ihrer eigenen KI vorschlagen lassen, kopieren Sie einen Text mit Ihrem Ziel, Bereich und Zeitraum in einen
+        KI-Dienst Ihrer Wahl; Studienrichtung und Fähigkeiten nur, wenn Sie das ausdrücklich anhaken. Er geht dann an den
+        Anbieter dieses Dienstes; wir sind daran nicht beteiligt und erhalten nichts davon. Die eingefügte Antwort wird nur
+        in Ihrem Browser geprüft, Kontaktdaten werden aussortiert, und übernommen wird nur, was Sie auswählen.
+      </p>
+      <p>
         Der „Arbeitsstil-Check“ stellt neun kurze Fragen zu Ihren Vorlieben bei Events. Ihre Antworten werden nur in dieser
         Seite im Arbeitsspeicher Ihres Browsers verarbeitet und weder gespeichert noch übertragen. In Ihrem Profil bleibt
         nur das Ergebnis (Ihr Typ, drei Achsenwerte und die von Ihnen übernommenen Vorschläge). Der Check trifft keine
