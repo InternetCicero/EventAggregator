@@ -1,6 +1,14 @@
 // Geschützte Ressourcen (Spec 2026-12-14-geschuetzte-ressourcen)
 process.env.EVENTS_DB_PATH = ':memory:';
 process.env.RATE_LIMIT = 'off';
+// Eigener Katalog nur für den Test, damit er nicht an den echten Preisen und Inhalten hängt
+const fs = require('node:fs');
+const os = require('node:os');
+const path = require('node:path');
+const fixtureDir = fs.mkdtempSync(path.join(os.tmpdir(), 'protected-'));
+fs.writeFileSync(path.join(fixtureDir, 'testinhalt.md'), '# Checkliste: Bewerbung (Testinhalt)\n');
+fs.writeFileSync(path.join(fixtureDir, 'resources.json'), JSON.stringify([{ id: 'test-ressource', title: 'Testressource', description: 'nur für Tests', category: 'Sonstiges', cost: 60, type: 'datei', file: 'testinhalt.md' }]));
+process.env.PROTECTED_DIR = fixtureDir;
 const { registerAndLogin } = require('./helpers/authHarness');
 const { test, before, after } = require('node:test');
 const assert = require('node:assert/strict');
@@ -16,7 +24,7 @@ let base;
 let a;
 let b;
 let aId;
-const RID = 'bewerbungs-checkliste';
+const RID = 'test-ressource';
 const COST = resources.find(RID).cost; // Preis kommt aus dem Katalog, Tests hängen nicht an einer festen Zahl
 
 before(async () => {
@@ -28,7 +36,10 @@ before(async () => {
   b = await registerAndLogin(base, 'rb@example.org', code.code);
   aId = db.prepare('SELECT id FROM users WHERE email_hmac = ?').get(emailLookup('ra@example.org')).id;
 });
-after(() => server.close());
+after(() => {
+  server.close();
+  fs.rmSync(fixtureDir, { recursive: true, force: true });
+});
 
 test('ohne Anmeldung kein Zugriff; Liste zeigt Kosten, aber keinen Inhalt', async () => {
   assert.equal((await fetch(`${base}/me/resources`)).status, 401);
@@ -87,7 +98,7 @@ test('unbekannte und manipulierte Kennungen führen nirgendwohin', async () => {
 });
 
 test('der Ordner protected ist nicht öffentlich erreichbar', async () => {
-  for (const p of ['/protected/bewerbungs-checkliste.md', '/protected/resources.json', '/api/protected/bewerbungs-checkliste.md']) {
+  for (const p of ['/protected/testinhalt.md', '/protected/resources.json', '/api/protected/testinhalt.md']) {
     const r = await fetch(`http://127.0.0.1:${server.address().port}${p}`);
     assert.notEqual(r.status, 200, p);
   }

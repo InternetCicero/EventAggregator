@@ -1,14 +1,5 @@
 [
   {
-    "id": "bewerbungs-checkliste",
-    "title": "Checkliste: Bewerbung in 10 Schritten",
-    "description": "Eine kompakte Checkliste vom Lesen der Stelle bis zur Auswertung von Absagen.",
-    "category": "CV & Anschreiben",
-    "cost": 60,
-    "type": "datei",
-    "file": "bewerbungs-checkliste.md"
-  },
-  {
     "id": "bewerbungs-pipeline-skill",
     "title": "Skill für Bewerbungen",
     "description": "Eigener Claude-Skill, der Stellen analysiert, deinen CV passend macht und dich aufs Interview vorbereitet.",

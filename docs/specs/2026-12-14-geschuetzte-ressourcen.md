@@ -36,6 +36,6 @@ Grundlage ist die Verdienstrate: eine Teilnahme bringt 10 bis 15 XP (25 mit Best
 
 - **Links und externe Angebote:** immer kostenlos (kein Inhalt von uns, nichts zu schützen).
 - **Skills (ZIP):** 30 bis 50 Punkte, also ein bis drei Teilnahmen. Kompakte Skills 30, umfangreichere 40, der Bewerbungs-Skill 50.
-- **Vorlagen und Checklisten:** ab 60 Punkte, grob ein Projekt oder vier Teilnahmen. Aktuell die Bewerbungs-Checkliste mit 60.
+- **Vorlagen und Checklisten:** ab 60 Punkte, grob ein Projekt oder vier Teilnahmen. Aktuell gibt es noch keine.
 
 Das Preisniveau lässt sich in `server/protected/resources.json` je Eintrag ändern, ohne Code anzufassen.
