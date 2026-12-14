@@ -9,6 +9,7 @@ import {
 } from '../lib/matching/profile';
 import { summarizeList } from '../lib/profile/summary';
 import GoalSteps from './GoalSteps';
+import { useAttendance } from '../lib/attendance';
 import ProfileCard from './ProfileCard';
 
 // Abschnitte von Profil v2 (Spec 2026-12-11-profil-v2, Abschnitt 5 und 8): Studium, Erfahrung,
@@ -137,6 +138,8 @@ function ListSection({ field, legend, hint, addLabel, draft, onChange, renderIte
 }
 
 export default function PersonalSections({ draft, onChange, categories, open, setOpen }) {
+  const { items: attendances } = useAttendance();
+  const linkableEvents = attendances.filter((a) => a.status === 'going');
   const props = { draft, onChange, open, setOpen };
   return (
     <>
@@ -224,7 +227,7 @@ export default function PersonalSections({ draft, onChange, categories, open, se
                 Als Hauptziel festlegen
               </button>
             ))}
-            <GoalSteps goal={it} profile={draft} onChange={(patch) => update(i, patch)} />
+            <GoalSteps goal={it} profile={draft} linkableEvents={linkableEvents} onChange={(patch) => update(i, patch)} />
           </>
         )}
         renderItem={(it, set) => (

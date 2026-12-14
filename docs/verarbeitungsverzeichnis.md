@@ -29,6 +29,57 @@ Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten 
 | Löschfristen | Unbestätigte Registrierungen 24 Stunden; Einmal-Codes 10 Minuten (die Adresse in der Anfrage wird dann entfernt, der Suchwert ohne Klartext noch eine Stunde für die Drosselung); Sitzungen bis Ablauf (höchstens 90 Tage); Sicherheitsprotokoll 90 Tage; Konten ohne Anmeldung 24 Monate (Hinweis-Mail 30 Tage vorher); auf Wunsch sofort; Sicherungen enthalten Gelöschtes noch bis zu 14 Tage |
 | Technische und organisatorische Maßnahmen (Art. 32) | HTTPS mit HSTS, CSP, Anmeldung ohne Passwort per Einmal-Code, Sitzungen nur als Hash, Feldverschlüsselung der E-Mail (AES-256-GCM), Rate-Limits, Sperre nach Fehlversuchen, getrennte Admin-Anmeldung, Protokollierung ohne Geheimnisse, Sicherungen nur für root lesbar, SSH nur mit Schlüssel, automatische Sicherheitsupdates, Firewall (siehe `deploy/DEPLOY.md`, Abschnitt 10) |
 
+### 2a. Teilnahmen und XP (Vision Stufe C)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Zusagen und Teilnahmen festhalten, XP, Level und persönliche Statistik |
+| Daten | Event-Nummer, Titel, Datum, Kategorie, Status, optionaler Nachweistext (verschlüsselt), XP-Buchungen (Art, Bezug, Punkte, Zeit) |
+| Sichtbarkeit | nur das Mitglied selbst (bis zu einer eigenen Freigabe in Stufe E) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b |
+| Löschfristen | mit dem Konto; einzelne Teilnahmen jederzeit durch das Mitglied (die gebuchten XP bleiben bestehen, damit sie sich nicht vervielfachen lassen) |
+
+### 2b. Öffentliches Profil und Sichtbarkeit (Vision Stufe E)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | freiwillige Selbstdarstellung gegenüber angemeldeten Mitgliedern, „Wer ist dabei“, gegenseitige Teilnahme-Bestätigung, Melden und Blockieren |
+| Daten | Anzeigename (Pseudonym erlaubt), Kurztext, Arbeitstyp, optional Studienfach, Stadt, Zielarten; zufällige öffentliche Kennung; Freigaben (Profil, Teilnahmen, Rangliste); Bestätigungen; Meldungen (Melder, Ziel, Grund); Blockierungen |
+| Sichtbarkeit | nur angemeldete Mitglieder, nur nach ausdrücklicher Freigabe, nicht für Blockierte; Betreiber sieht Meldungen und kann Profile ausblenden |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. a (Einwilligung durch die Freigabe, jederzeit widerrufbar); Meldungen lit. f (Schutz der Mitglieder) |
+| Löschfristen | mit dem Konto; Profil jederzeit durch das Mitglied; Meldungen mit dem Konto des Melders (Verweis entfällt) |
+| Schwellwertanalyse DSFA | `docs/dsfa-schwellwert.md` |
+
+### 2c. Vernetzen und Rangliste (Vision Stufe F)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | gegenseitig bestätigte Kontakte, freiwillige Rangliste |
+| Daten | Verbindung (beide Nutzer, Anfragender, Status, Zeiten); für die Rangliste die XP-Summen (nur bei Freigabe) |
+| Sichtbarkeit | Verbindungen nur den Beteiligten; Rangliste nur Mitgliedern, die sie freigegeben haben (Name, Level, XP) |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b (Kontakte), lit. a (Rangliste, Freigabe widerrufbar) |
+| Löschfristen | mit dem Konto; Kontakte jederzeit lösbar |
+
+### 2d. Projekte und Empfehlungen (Vision Stufe G)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Projekte anbieten und gemeinsam abschließen, Empfehlungen zwischen Beteiligten |
+| Daten | Projekttexte, Mitgliedschaften und Abschluss-Bestätigungen, Empfehlungstexte (verschlüsselt), Freigabestatus |
+| Sichtbarkeit | offene Projekte für angemeldete Mitglieder mit freigegebenem Profil; Empfehlungen erst nach Freigabe durch die empfohlene Person |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b; Empfehlung auf dem Profil lit. a (Freigabe) |
+| Löschfristen | mit dem Konto; eigene Projekte/Empfehlungen jederzeit |
+
+### 2e. Freischaltungen (Vision Stufe I)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Punkte gegen redaktionelle Inhalte einlösen |
+| Daten | welche Ressource, Kosten, Zeitpunkt |
+| Sichtbarkeit | nur das Mitglied; Betreiber sieht Zählungen je Ressource |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b |
+| Löschfristen | mit dem Konto |
+
 ## 3. Eingereichte Events und Stellen (besteht bereits)
 
 | Feld | Inhalt |

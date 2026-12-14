@@ -2,11 +2,10 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import EventCard from '../components/EventCard';
-import SectionTabs from '../components/SectionTabs';
+import ProfileTabs from '../components/ProfileTabs';
 import { downloadIcs, countExportable } from '../lib/ics';
 import { todayIso } from '../lib/matching/dates';
 import { isPast, sortItems } from '../lib/saved';
-import { EVENT_TABS } from '../lib/sections';
 import { clearSaved, pruneSaved, useSavedItems } from '../lib/useSaved';
 
 // Merkliste: gemerkte Events nach Datum, aktuelle Daten aus der Event-Liste, sonst der gespeicherte Auszug
@@ -45,7 +44,7 @@ export default function Saved() {
 
   return (
     <div className="saved-page">
-      <SectionTabs tabs={EVENT_TABS} label="Events" />
+      <ProfileTabs />
       <div className="section-header">
         <h1>Merkliste</h1>
         {items.length > 0 && (

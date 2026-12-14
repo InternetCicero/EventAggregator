@@ -5,6 +5,7 @@ const accessCodes = require('../auth/accessCodes');
 const users = require('../auth/users');
 const sessions = require('../auth/sessions');
 const { logSecurity } = require('../auth/securityLog');
+const moderation = require('../social/moderation');
 
 const router = express.Router();
 const DAY = 86_400_000;
@@ -61,6 +62,34 @@ router.delete('/users/:id', (req, res) => {
   logSecurity('user_deleted', { ip: req.ip, detail: `Konto ${id}` });
   res.status(204).end();
 });
+
+router.get('/reports', (req, res) => res.json(moderation.listReports()));
+router.post('/reports/:id/handle', (req, res) => {
+  const id = idOf(req);
+  if (!id || !moderation.handleReport(id)) return res.status(404).json({ error: 'Meldung nicht gefunden oder schon bearbeitet' });
+  res.json({ ok: true });
+});
+router.post('/profiles/:publicId/hide', (req, res) => {
+  if (!moderation.setHidden(req.params.publicId, true)) return res.status(404).json({ error: 'Profil nicht gefunden' });
+  logSecurity('profile_hidden', { ip: req.ip, detail: 'Profil ausgeblendet' });
+  res.json({ ok: true });
+});
+router.post('/profiles/:publicId/unhide', (req, res) => {
+  if (!moderation.setHidden(req.params.publicId, false)) return res.status(404).json({ error: 'Profil nicht gefunden' });
+  logSecurity('profile_unhidden', { ip: req.ip, detail: 'Profil wieder sichtbar' });
+  res.json({ ok: true });
+});
+
+for (const action of ['hide', 'unhide']) {
+  router.post(`/projects/:id/${action}`, (req, res) => {
+    const id = /^\d{1,9}$/.test(req.params.id) ? Number(req.params.id) : 0;
+    if (!id || !require('../projects/service').setHidden(id, action === 'hide')) return res.status(404).json({ error: 'Projekt nicht gefunden' });
+    logSecurity(`project_${action}`, { ip: req.ip, detail: `Projekt ${id}` });
+    res.json({ ok: true });
+  });
+}
+
+router.get('/resources', (req, res) => res.json(require('../resources/service').stats()));
 
 router.get('/log', (req, res) => {
   const limit = Math.min(500, Math.max(1, Number(req.query.limit) || 100));

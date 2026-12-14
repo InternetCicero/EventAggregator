@@ -79,7 +79,7 @@ test('Zugangscode: Ablauf, Widerruf und Nutzungsgrenze (auch bei zwei gleichzeit
 });
 
 test('Schema v9 ist angelegt', () => {
-  assert.equal(db.pragma('user_version', { simple: true }), 10);
+  assert.equal(db.pragma('user_version', { simple: true }), db.schemaVersion);
   const names = db.prepare("SELECT name FROM sqlite_master WHERE type = 'table'").all().map((r) => r.name);
   for (const t of ['users', 'access_codes', 'login_challenges', 'sessions', 'user_data', 'security_log']) assert.ok(names.includes(t), t);
 });

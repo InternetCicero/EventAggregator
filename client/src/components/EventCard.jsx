@@ -1,6 +1,7 @@
 import { countExportable, downloadIcs } from '../lib/ics';
 import { CalendarPlusIcon } from './Icons';
 import SaveButton from './SaveButton';
+import AttendanceButton from './AttendanceButton';
 import { uniqueTags } from '../lib/tagFilter';
 import { httpHref } from '../lib/safeUrl';
 
@@ -89,6 +90,7 @@ export default function EventCard({ event, reasons, selectedTags = [], onToggleT
           <SaveButton event={event} />
         </div>
       </div>
+      <AttendanceButton event={event} />
       {event.also_listed?.length > 0 && (
         <div className="event-card-also">
           Auch bei:{' '}

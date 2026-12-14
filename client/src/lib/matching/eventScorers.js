@@ -106,7 +106,13 @@ function timeScorer(event, profile, { today }) {
   return { points: WEIGHTS.time * share, max: WEIGHTS.time, reason };
 }
 
-export const EVENT_SCORERS = [categoryScorer, keywordScorer, profileScorer, locationScorer, formatScorer, timeScorer];
+// Ein offener Schritt, der mit diesem Event verknüpft ist (Spec 2026-12-14-teilnahme-xp): echte Grundlage für den Aufschlag
+function linkedStepScorer(event, profile) {
+  const hit = (profile.goals ?? []).some((g) => (g.steps ?? []).some((st) => st.eventId === event.id && st.done !== true));
+  return hit ? { points: WEIGHTS.linkedStep, max: WEIGHTS.linkedStep, reason: 'gehört zu einem deiner Schritte' } : null;
+}
+
+export const EVENT_SCORERS = [linkedStepScorer, categoryScorer, keywordScorer, profileScorer, locationScorer, formatScorer, timeScorer];
 
 // AC-13: ausgeschlossene Kategorie, schon vorbei, oder jenseits des Zeitraums
 export function excludeEvent(event, profile, { today }) {

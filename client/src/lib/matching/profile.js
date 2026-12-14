@@ -162,7 +162,8 @@ export function cleanSteps(list) {
     const key = fold(text);
     if (!text || seen.has(key)) continue;
     seen.add(key);
-    out.push({ text, done: r.done === true });
+    const eventId = Number.isInteger(r.eventId) && r.eventId > 0 && r.eventId < 1e9 ? r.eventId : null;
+    out.push({ text, done: r.done === true, ...(eventId ? { eventId } : {}) });
     if (out.length >= LIMITS.goalSteps) break;
   }
   return out;

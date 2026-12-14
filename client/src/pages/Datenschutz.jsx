@@ -177,6 +177,26 @@ export default function Datenschutz() {
               „Persönliches Profil“ und „Merkliste“ liegen diese Daten dann auf unserem Server, verschlüsselt (wie die
               E-Mail-Adresse). Ohne Ihren Klick bleiben sie auf Ihrem Gerät.
             </li>
+            <li>
+              Teilnahmen und XP, nur wenn Sie sie selbst eintragen: Event-Nummer samt Titel, Datum und Kategorie, Status („ich gehe
+              hin“ oder „war dabei“), ein optionaler kurzer Nachweistext (verschlüsselt gespeichert) und die dafür gebuchten XP-Punkte.
+              XP berechnet allein der Server; sie sind privat und für niemanden sonst sichtbar.
+            </li>
+            <li>
+              Öffentliches Profil, nur wenn Sie es selbst anlegen und freigeben: Anzeigename (ein Pseudonym genügt), Kurztext,
+              Arbeitstyp, optional Studienfach, Stadt und Zielarten sowie Ihr Level. Sichtbar ist es dann für angemeldete
+              Mitglieder, nicht für Blockierte. Teilnahmen („Wer ist dabei“) und Rangliste geben Sie getrennt frei. Sie können alles
+              jederzeit zurücknehmen. Wer ein Profil meldet, dessen Meldung wird gespeichert; der Betreiber kann Profile ausblenden.
+            </li>
+            <li>
+              Kontakte und Rangliste, nur wenn Sie sich vernetzen oder die Rangliste freigeben: Wer mit wem vernetzt ist (nur für die
+              Beteiligten sichtbar) und, bei Freigabe, Ihr Name, Level und Ihre XP in der Rangliste für angemeldete Mitglieder.
+            </li>
+            <li>
+              Projekte und Empfehlungen, nur wenn Sie sie selbst anlegen: Projekttexte und wer mitmacht (für angemeldete Mitglieder
+              mit freigegebenem Profil sichtbar) sowie Empfehlungstexte (verschlüsselt gespeichert, auf Ihrem Profil erst nach Ihrer
+              eigenen Freigabe sichtbar).
+            </li>
             <li>Je Sitzung: gekürzte IP-Adresse, Gerätekategorie und Zeitpunkte. Sie sehen und beenden Ihre Sitzungen im Konto.</li>
             <li>Ein Sicherheitsprotokoll (z. B. fehlgeschlagene Anmeldungen, gekürzte IP-Adresse) zur Abwehr von Angriffen.</li>
           </ul>

@@ -5,6 +5,7 @@ import JobsAdmin from '../components/admin/JobsAdmin';
 import CompaniesAdmin from '../components/admin/CompaniesAdmin';
 import StatsAdmin from '../components/admin/StatsAdmin';
 import AccessAdmin from '../components/admin/AccessAdmin';
+import ModerationAdmin from '../components/admin/ModerationAdmin';
 
 const TABS = [
   { key: 'events', label: 'Events' },
@@ -12,6 +13,7 @@ const TABS = [
   { key: 'companies', label: 'Firmen' },
   { key: 'stats', label: 'Statistik' },
   { key: 'access', label: 'Konten' },
+  { key: 'moderation', label: 'Meldungen' },
 ];
 
 function LoginForm({ onLogin }) {
@@ -643,6 +645,7 @@ export default function AdminDashboard() {
       {tab === 'companies' && <CompaniesAdmin />}
       {tab === 'stats' && <StatsAdmin />}
       {tab === 'access' && <AccessAdmin />}
+      {tab === 'moderation' && <ModerationAdmin />}
     </div>
   );
 }

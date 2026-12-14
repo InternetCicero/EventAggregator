@@ -2763,3 +2763,39 @@ button.map-toggle {
   font-size: 0.85rem;
   overflow-wrap: anywhere;
 }
+
+/* Teilnahme, XP, Statistik (Stufe C) */
+.attendance { margin-top: 0.5rem; }
+.attendance-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.attendance-actions button { min-height: 44px; }
+.attendance-done { font-weight: 600; }
+.attendance-proof { margin-top: 0.5rem; }
+.attendance-hint { margin: 0.5rem 0 0; }
+.attendance-list { list-style: none; padding: 0; display: grid; gap: 0.5rem; }
+.attendance-list li { overflow-wrap: anywhere; display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center; }
+.goal-step-link { display: flex; gap: 0.5rem; align-items: center; margin: 0.25rem 0 0 1.75rem; }
+.goal-step-link select { max-width: 100%; min-height: 44px; }
+.stats-xpbar { display: flex; height: 0.75rem; }
+.stats-xpbar span { display: block; height: 100%; }
+.stats-bars, .stats-months { list-style: none; padding: 0; display: grid; gap: 0.4rem; }
+.stats-bars li { display: grid; grid-template-columns: minmax(6rem, 1fr) 2fr auto; gap: 0.5rem; align-items: center; overflow-wrap: anywhere; }
+.stats-bar { display: block; background: rgba(128, 128, 128, 0.2); height: 0.6rem; border-radius: 0.3rem; }
+.stats-bar span { display: block; height: 100%; background: currentColor; border-radius: 0.3rem; }
+
+/* Stufe E: Sichtbarkeit */
+.visibility-prompt { background: var(--surface, #f6f7fb); border: 1px solid var(--border, #d8dce6); border-radius: 10px; padding: 0.75rem 1rem; margin: 0.75rem auto; max-width: 960px; }
+.visibility-form, .visibility-flags { display: grid; gap: 0.75rem; max-width: 560px; }
+.check-row { display: flex; gap: 0.5rem; align-items: center; min-height: 44px; }
+.member-facts { display: grid; grid-template-columns: max-content 1fr; gap: 0.25rem 1rem; }
+.member-facts dt { color: var(--muted, #667); }
+.attendees { margin-top: 0.5rem; }
+
+/* Stufe F: Netzwerk */
+.leaderboard { padding-left: 2rem; display: grid; gap: 0.4rem; }
+.leaderboard .is-self { font-weight: 600; }
+
+/* Stufe G: Projekte und Empfehlungen */
+.project-list { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.project-card { border: 1px solid var(--border, #d8dce6); border-radius: 10px; padding: 0.75rem 1rem; }
+.project-card h2 { margin: 0 0 0.25rem; font-size: 1.1rem; }
+.recommendation { border-left: 3px solid var(--border, #d8dce6); margin: 0.75rem 0; padding: 0.25rem 0.75rem; overflow-wrap: anywhere; }

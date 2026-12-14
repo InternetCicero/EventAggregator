@@ -15,7 +15,7 @@ function scoreItem(item, profile, scorers, ctx) {
     max += r.max;
     if (r.points > 0 && r.reason) reasons.push(r.reason);
   }
-  const raw = max > 0 ? (points / max) * 100 : 0;
+  const raw = max > 0 ? Math.min(100, (points / max) * 100) : 0; // Aufschläge ohne eigenes Maximum dürfen nie über 100 treiben
   return { item, raw, score: Math.round(raw), reasons: reasons.slice(0, MAX_REASONS) };
 }
 
@@ -56,9 +56,9 @@ function groupOf(score) {
 }
 
 // Liefert { top, maybe, otherCount }. Ohne aktives Profil alles leer (AC-12).
-export function rank(items, profile, { scorers, exclude, today, sourceOf = (i) => i.source }) {
+export function rank(items, profile, { scorers, exclude, today, signals = null, sourceOf = (i) => i.source }) {
   if (!isActive(profile)) return { top: [], maybe: [], otherCount: 0 };
-  const ctx = { today };
+  const ctx = { today, signals };
   const scored = items.filter((i) => !exclude(i, profile, ctx)).map((i) => scoreItem(i, profile, scorers, ctx));
   const ordered = orderWithDiversity(scored, sourceOf).map((r) => ({ ...r, group: groupOf(r.score) }));
   return {

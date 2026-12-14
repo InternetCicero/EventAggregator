@@ -56,11 +56,23 @@ test('Navigation ist erreichbar und überlappt keine Inhalte', async ({ page }) 
   await page.goto('/');
   const nav = page.locator('.app-nav');
   await expect(nav).toBeVisible();
-  for (const label of ['Events', 'Jobs & Praktika', 'Materialien']) {
+  for (const label of ['Entdecken', 'Ich']) {
     const link = nav.getByRole('link', { name: label }).first();
     await expect(link, label).toBeVisible();
   }
   const navBox = await nav.boundingBox();
   const mainBox = await page.locator('main').first().boundingBox();
   expect(mainBox.y, 'Inhalt beginnt unter der Navigation').toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
+});
+
+test('Entdecken-Feed: Events und Jobs, Chips filtern, ohne Überlauf', async ({ page }) => {
+  const problems = watchPage(page);
+  await page.goto('/entdecken');
+  await expect(page.getByRole('heading', { name: 'Events', exact: true })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Jobs & Praktika' })).toBeVisible();
+  await page.getByRole('button', { name: 'Jobs', exact: true }).click();
+  await expect(page.getByRole('heading', { name: 'Events', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Jobs', exact: true })).toHaveAttribute('aria-pressed', 'true');
+  await expectNoPageOverflow(page);
+  expectClean(problems);
 });

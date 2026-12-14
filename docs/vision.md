@@ -79,15 +79,15 @@ Jede Stufe geht einzeln live und bringt für sich Nutzen.
 
 | Stufe | Inhalt | Schicht |
 |---|---|---|
-| A | Profil v2: strukturierte Felder (Interessen, Ziele, Stand), regelbasierter CV-Import, Prompt zum Selbstausfüllen | 1 |
-| B | Ziele mit eigenen Schritten und Fortschritt (Spec 2026-12-14-ziele-level) | 1 |
-| C | Zusage und „war dabei“, XP, persönliche Statistik | 1 |
-| D | Navigation auf drei Bereiche umbauen | 1 |
-| E | Sichtbarkeit (Abfrage beim Login), öffentliches Profil, „wer ist dabei“, gegenseitige Teilnahme-Bestätigung | 2 |
-| F | Vernetzen mit gegenseitiger Bestätigung, Leaderboard | 2 |
-| G | Projekte (posten, mitmachen, abschließen), Empfehlungen | 3 |
-| H | Job-Passung mit XP, Projekten und Empfehlungen | 3 |
-| I | Geschützte Ressourcen, später Monetarisierung | 3 |
+| A | Profil v2: strukturierte Felder (Interessen, Ziele, Stand), regelbasierter CV-Import, Prompt zum Selbstausfüllen (umgesetzt) | 1 |
+| B | Ziele mit eigenen Schritten und Fortschritt (Spec 2026-12-14-ziele-level) (umgesetzt) | 1 |
+| C | Zusage und „war dabei“, XP, persönliche Statistik (umgesetzt) | 1 |
+| D | Navigation auf drei Bereiche umbauen (umgesetzt: Entdecken und Ich, Netzwerk ab Stufe E) | 1 |
+| E | Sichtbarkeit (Abfrage beim Login), öffentliches Profil, „wer ist dabei“, gegenseitige Teilnahme-Bestätigung (umgesetzt) | 2 |
+| F | Vernetzen mit gegenseitiger Bestätigung, Leaderboard (umgesetzt) | 2 |
+| G | Projekte (posten, mitmachen, abschließen), Empfehlungen (umgesetzt) | 3 |
+| H | Job-Passung mit XP, Projekten und Empfehlungen (umgesetzt) | 3 |
+| I | Geschützte Ressourcen (umgesetzt), später Monetarisierung | 3 |
 
 Die Konten-Spec nennt als Stufe 3 einen Check-in per Code oder QR. Das ist durch Abschnitt 6 ersetzt.
 

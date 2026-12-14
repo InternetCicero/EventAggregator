@@ -1,0 +1,30 @@
+// Geschützte Ressourcen (Vision Stufe I). Schnittstellen nachgebildet; echte Logik: server/test/resources.test.js.
+const { test, expect } = require('@playwright/test');
+const { watchPage, expectClean, expectNoPageOverflow } = require('./helpers');
+
+const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
+
+test('Ressourcen: zu wenig Punkte gesperrt, dann freischalten und herunterladen', async ({ page }) => {
+  const problems = watchPage(page);
+  const st = { balance: 40, unlocked: false, calls: 0 };
+  await page.route('**/api/health', (r) => json(r, { ok: true, accounts: true }));
+  await page.route('**/api/auth/me', (r) => json(r, { email: 'a@example.com', origin: 'T', createdAt: 1, lastLoginAt: 2 }));
+  await page.route('**/api/me/visibility', (r) => json(r, { askedAt: 1, showProfile: false, showAttendance: false, showLeaderboard: false, hasProfile: false, profile: null }));
+  await page.route('**/api/me/resources', (r) => json(r, { balance: st.balance, items: [{ id: 'check', title: 'Checkliste', description: 'Kurz und knapp', cost: 25, type: 'datei', unlocked: st.unlocked }, { id: 'teuer', title: 'Teuer', description: 'x', cost: 500, type: 'datei', unlocked: false }] }));
+  await page.route('**/api/me/resources/check/unlock', (r) => {
+    st.calls += 1;
+    st.balance -= 25;
+    st.unlocked = true;
+    return json(r, { ok: true, balance: st.balance });
+  });
+  await page.goto('/ressourcen');
+  await expect(page.getByText('40 Punkte')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Für 500 Punkte freischalten' })).toBeDisabled();
+  await expect(page.getByText('Dir fehlen noch 460 Punkte.')).toBeVisible();
+  await page.getByRole('button', { name: 'Für 25 Punkte freischalten' }).click();
+  await expect(page.getByRole('link', { name: 'Herunterladen' })).toHaveAttribute('href', '/api/me/resources/check/content');
+  await expect(page.getByText('15 Punkte')).toBeVisible();
+  expect(st.calls).toBe(1);
+  await expectNoPageOverflow(page);
+  expectClean(problems);
+});

@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 10;
+const CURRENT_SCHEMA_VERSION = 15;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -525,8 +525,156 @@ if (schemaVersion > 0 && schemaVersion < 10) {
   })();
 }
 
+// Schema v11 (Vision Stufe C): Teilnahmen und XP-Ledger. Neue Tabellen, bestehende Daten bleiben unberührt.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS attendances (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    event_id INTEGER NOT NULL,
+    status TEXT NOT NULL CHECK (status IN ('going', 'attended')),
+    proof_enc TEXT,
+    event_title TEXT NOT NULL,
+    event_start TEXT NOT NULL,
+    event_category TEXT,
+    created_at INTEGER NOT NULL,
+    attended_at INTEGER,
+    UNIQUE (user_id, event_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_attendances_event ON attendances(event_id, status);
+  CREATE TABLE IF NOT EXISTS xp_ledger (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL,
+    ref TEXT NOT NULL,
+    points INTEGER NOT NULL CHECK (points >= 0),
+    created_at INTEGER NOT NULL,
+    UNIQUE (user_id, kind, ref)
+  );
+  CREATE INDEX IF NOT EXISTS idx_xp_user ON xp_ledger(user_id, created_at);
+`);
+
+// Schema v12 (Vision Stufe E): Sichtbarkeit, öffentliches Profil, Bestätigungen, Meldungen, Sperren.
+db.exec(`
+  CREATE TABLE IF NOT EXISTS member_visibility (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    asked_at INTEGER,
+    show_profile INTEGER NOT NULL DEFAULT 0,
+    show_attendance INTEGER NOT NULL DEFAULT 0,
+    show_leaderboard INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS public_profiles (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    public_id TEXT NOT NULL UNIQUE,
+    display_name TEXT NOT NULL,
+    display_name_key TEXT NOT NULL UNIQUE,
+    bio TEXT NOT NULL DEFAULT '',
+    style_type TEXT,
+    study_subject TEXT NOT NULL DEFAULT '',
+    city TEXT NOT NULL DEFAULT '',
+    goal_kinds TEXT NOT NULL DEFAULT '[]',
+    hidden_by_admin INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  );
+  CREATE TABLE IF NOT EXISTS attendance_confirmations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    attendance_id INTEGER NOT NULL REFERENCES attendances(id) ON DELETE CASCADE,
+    confirmer_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    event_id INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    UNIQUE (attendance_id, confirmer_user_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_confirmations_confirmer ON attendance_confirmations(confirmer_user_id, event_id);
+  CREATE TABLE IF NOT EXISTS reports (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    reporter_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL,
+    target_kind TEXT NOT NULL,
+    target_id TEXT NOT NULL,
+    reason TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    handled_at INTEGER
+  );
+  CREATE UNIQUE INDEX IF NOT EXISTS idx_reports_once ON reports(reporter_user_id, target_kind, target_id) WHERE reporter_user_id IS NOT NULL;
+  CREATE TABLE IF NOT EXISTS blocks (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    blocked_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, blocked_user_id)
+  );
+  -- Stufe F: Vernetzen. user_a ist immer die kleinere Nutzer-Nr., damit es je Paar genau eine Zeile gibt.
+  CREATE TABLE IF NOT EXISTS connections (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_a INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_b INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    requested_by INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    status TEXT NOT NULL CHECK (status IN ('pending', 'confirmed', 'declined')),
+    created_at INTEGER NOT NULL,
+    confirmed_at INTEGER,
+    UNIQUE (user_a, user_b),
+    CHECK (user_a < user_b)
+  );
+  CREATE INDEX IF NOT EXISTS idx_connections_b ON connections(user_b);
+  CREATE INDEX IF NOT EXISTS idx_connections_requested ON connections(requested_by, created_at);
+  CREATE TABLE IF NOT EXISTS connection_log (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL
+  );
+  CREATE INDEX IF NOT EXISTS idx_connection_log ON connection_log(user_id, created_at);
+  -- Stufe G: Projekte und Empfehlungen
+  CREATE TABLE IF NOT EXISTS projects (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    owner_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title TEXT NOT NULL,
+    description TEXT NOT NULL,
+    category TEXT NOT NULL,
+    format TEXT NOT NULL,
+    city TEXT NOT NULL DEFAULT '',
+    skills TEXT NOT NULL DEFAULT '[]',
+    max_members INTEGER NOT NULL,
+    status TEXT NOT NULL DEFAULT 'open' CHECK (status IN ('open', 'running', 'done', 'closed')),
+    hidden_by_admin INTEGER NOT NULL DEFAULT 0,
+    created_at INTEGER NOT NULL,
+    completed_at INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS idx_projects_owner ON projects(owner_id, created_at);
+  CREATE INDEX IF NOT EXISTS idx_projects_status ON projects(status, created_at);
+  CREATE TABLE IF NOT EXISTS project_members (
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    role TEXT NOT NULL CHECK (role IN ('owner', 'member')),
+    status TEXT NOT NULL CHECK (status IN ('applied', 'accepted', 'declined', 'left')),
+    created_at INTEGER NOT NULL,
+    joined_at INTEGER,
+    completion_confirmed_at INTEGER,
+    PRIMARY KEY (project_id, user_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_project_members_user ON project_members(user_id, status);
+  CREATE TABLE IF NOT EXISTS recommendations (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    project_id INTEGER NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    author_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    recipient_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    text_enc TEXT NOT NULL,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'declined', 'withdrawn')),
+    created_at INTEGER NOT NULL,
+    approved_at INTEGER,
+    UNIQUE (project_id, author_id, recipient_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_recommendations_recipient ON recommendations(recipient_id, status);
+  -- Stufe I: freigeschaltete geschützte Ressourcen (Punkte = verdiente XP minus ausgegebene Kosten)
+  CREATE TABLE IF NOT EXISTS unlocks (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    resource_id TEXT NOT NULL,
+    cost INTEGER NOT NULL CHECK (cost >= 0),
+    source TEXT NOT NULL DEFAULT 'points' CHECK (source IN ('points')),
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, resource_id)
+  );
+`);
+
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {
   db.pragma(`user_version = ${CURRENT_SCHEMA_VERSION}`);
 }
 
+db.schemaVersion = CURRENT_SCHEMA_VERSION; // für Tests und Diagnose
 module.exports = db;
