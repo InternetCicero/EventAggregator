@@ -107,11 +107,13 @@ test('AC-9: Löschen entfernt den Schlüssel', () => {
   assert.deepEqual(loadProfile(storage), emptyProfile());
 });
 
-test('AC-12: aktiv erst mit Kategorie, Schlagwort oder Hauptstadt', () => {
+test('AC-12: aktiv erst mit Kategorie, Schlagwort, Hauptstadt oder durchsuchbaren Profilangaben', () => {
   assert.equal(isActive(emptyProfile()), false);
   assert.equal(isActive({ ...emptyProfile(), formats: ['online'], horizonDays: 30 }), false);
   assert.equal(isActive({ ...emptyProfile(), excludedCategories: ['Hackathon'] }), false);
   assert.equal(isActive({ ...emptyProfile(), categories: ['Consulting'] }), true);
   assert.equal(isActive({ ...emptyProfile(), keywords: ['case'] }), true);
   assert.equal(isActive({ ...emptyProfile(), cities: { primary: 'Berlin', secondary: '' } }), true);
+  assert.equal(isActive({ ...emptyProfile(), skills: [{ name: 'SQL', level: 1 }] }), true); // CV-Import allein
+  assert.equal(isActive({ ...emptyProfile(), languages: [{ name: 'Englisch', level: 'C1' }] }), false);
 });

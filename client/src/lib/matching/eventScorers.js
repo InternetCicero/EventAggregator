@@ -3,6 +3,7 @@
 // oder { points, max, reason }. Die Reihenfolge der Liste ist zugleich die
 // Reihenfolge der Begründungen (AC-19).
 import { containsPhrase, matchTerm, matchesCity } from './normalize.js';
+import { profileTerms } from './profile.js';
 import { dayOf, daysBetween } from './dates.js';
 import { HIT, WEIGHTS } from './weights.js';
 
@@ -45,13 +46,12 @@ function keywordScorer(event, profile) {
 // Profil-Bezug (Spec 2026-12-11-profil-v2, Abschnitt 7): Fähigkeiten, Ziel-Bereiche und Studienfach.
 // Treffer in Tag, Titel oder Kategorie zählen stark, in der Beschreibung schwächer. Ohne diese Felder
 // (z. B. ein v1-Profil) liefert die Teilbewertung null und die Rangfolge bleibt unverändert.
-function profileTerms(profile) {
-  const terms = [];
-  for (const g of profile.goals ?? []) if (g.field) terms.push({ term: g.field, reason: () => `passt zu deinem Ziel: ${g.kind} in ${g.field}`, rank: 0 });
-  for (const s of profile.skills ?? []) terms.push({ term: s.name, reason: () => `passt zu deiner Fähigkeit „${s.name}“`, rank: 1 });
-  for (const st of profile.study ?? []) if (st.subject) terms.push({ term: st.subject, reason: () => `passt zu deinem Studium: ${st.subject}`, rank: 2 });
-  return terms;
-}
+const REASONS = {
+  goal: (t) => `passt zu deinem Ziel: ${t.label} in ${t.term}`,
+  skill: (t) => `passt zu deiner Fähigkeit „${t.term}“`,
+  study: (t) => `passt zu deinem Studium: ${t.term}`,
+  experience: (t) => `passt zu deiner Erfahrung: ${t.term}`,
+};
 
 function profileScorer(event, profile) {
   const terms = profileTerms(profile);
@@ -65,7 +65,7 @@ function profileScorer(event, profile) {
     else strength = keywordHit(event, t.term)?.strength ?? 0;
     if (!strength) continue;
     total += strength;
-    if (!best || strength > best.strength || (strength === best.strength && t.rank < best.rank)) best = { strength, rank: t.rank, reason: t.reason() };
+    if (!best || strength > best.strength || (strength === best.strength && t.rank < best.rank)) best = { strength, rank: t.rank, reason: REASONS[t.kind](t) };
   }
   return { points: WEIGHTS.profile * Math.min(1, total), max: WEIGHTS.profile, reason: best ? best.reason : null };
 }

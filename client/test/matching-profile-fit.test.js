@@ -52,8 +52,13 @@ test('Beschreibung zählt schwächer als Titel; ganze Wörter (R trifft nicht Re
   assert.ok(sc(strong) > sc(weak));
 });
 
-test('Ohne aktives Basis-Profil (nur Fähigkeiten) bleibt es bei keinen Empfehlungen', () => {
-  const p = { ...emptyProfile(), skills: [{ name: 'Python', level: 1 }] };
-  const r = rankEvents([ev({ tags: ['Python'] })], p, { today: TODAY });
-  assert.deepEqual([r.top.length, r.maybe.length], [0, 0]);
+test('CV-Import allein reicht: Fähigkeiten, Studienfach und Erfahrungs-Schlagworte machen das Profil aktiv', () => {
+  const only = (o) => ({ ...emptyProfile(), ...o });
+  const hit = (p) => [...rankEvents([ev({ tags: ['Python', 'Wirtschaftsinformatik', 'M365'] })], p, { today: TODAY }).top, ...rankEvents([ev({ tags: ['Python', 'Wirtschaftsinformatik', 'M365'] })], p, { today: TODAY }).maybe];
+  assert.equal(hit(only({ skills: [{ name: 'Python', level: 1 }] })).length, 1);
+  assert.equal(hit(only({ study: [{ degree: 'Bachelor', subject: 'Wirtschaftsinformatik', university: '', startYear: null, endYear: null, current: false }] })).length, 1);
+  const exp = hit(only({ experience: [{ kind: null, organization: 'X', role: 'Y', startMonth: null, endMonth: null, current: false, keywords: ['M365'] }] }));
+  assert.ok(exp[0].reasons.includes('passt zu deiner Erfahrung: M365'));
+  // Sprachen allein enthalten nichts, wonach sich suchen ließe
+  assert.deepEqual(rankEvents([ev({ tags: ['Englisch'] })], only({ languages: [{ name: 'Englisch', level: 'C1' }] }), { today: TODAY }), { top: [], maybe: [], otherCount: 0 });
 });

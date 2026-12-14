@@ -31,7 +31,7 @@ test('Tabelle mit Datumsspalte links bleibt Zeile für Zeile zusammen', () => {
   });
   items.push(it('Kenntnisse', 40, 580, 80), it('Python, SQL', 40, 565, 60));
   const text = itemsToText(items);
-  assert.match(text, /06\/2024 - 09\/2024 {2}Praktikant, Beispiel GmbH/);
+  assert.match(text, /06\/2024 - 09\/2024 {3}Praktikant, Beispiel GmbH/);
   assert.equal(parseCv(text).experience.length, 2);
 });
 
@@ -91,4 +91,49 @@ test('KI-Antwort: Einträge mit Kontaktdaten werden verworfen', async () => {
   const r = parseAiJson(JSON.stringify({ experience: [{ organization: 'max@example.org', role: 'Praktikant' }, { organization: 'Beispiel GmbH', role: 'Analyst' }, { organization: 'Foo', role: 'x', keywords: ['+49 151 2345678'] }], skills: [{ name: 'Python' }] }));
   assert.deepEqual(r.experience.map((e) => e.organization), ['Beispiel GmbH']);
   assert.equal(r.skills.length, 1);
+});
+
+// Nachgebautes Layout eines englischen Ein-Seiten-CVs (erfundene Angaben): Firma links und Ort rechts in einer Zeile,
+// darunter Rolle links und Zeitraum rechts, Überschriften größer gesetzt, Tabelle am Ende mit fetter Beschriftung
+test('Ein-Seiten-CV mit rechts ausgerichteten Orten und Zeiträumen wird zeilenweise gelesen', () => {
+  const L = 31; // linke Kante
+  const R = 480; // rechte Spalte
+  const row = (y, left, right, h = 10) => [it(left, L, y, left.length * 5, h), ...(right ? [it(right, R, y, right.length * 5, 10)] : [])];
+  const items = [
+    it('Erika Beispiel', 185, 801, 226, 22),
+    it('erika@example.org · +49 151 2345678 · Berlin, Germany', 116, 784, 317, 11),
+    ...row(757, 'Professional Experience', '', 14),
+    ...row(737, 'Beispiel Consulting GmbH', 'Hamburg, Germany', 12),
+    ...row(720, 'Corporate Student (Consulting)', 'Oct. 2024 - Present', 12),
+    ...row(705, 'Leading IT due diligence workstreams for targets with 200-500 FTE and building Python tools for analysis'),
+    ...row(670, 'Muster Instruments GmbH', 'Berlin, Germany', 12),
+    ...row(653, 'Working Student (Software Engineering)', 'Mar. 2024 - Oct. 2025', 12),
+    ...row(638, 'Replaced paper-based workflows with a C# and SQL routing module'),
+    ...row(600, 'Education', '', 14),
+    ...row(580, 'Universität Beispielstadt', 'Beispielstadt, Germany', 12),
+    ...row(563, 'B.Sc. Business Informatics (Grade 1.8)', 'Oct. 2024 - Oct. 2027', 12),
+    ...row(548, 'Exchange semester at Example University Singapore (Sep. 2026 - Dec. 2026)'),
+    ...row(520, 'Leadership and Extracurricular Activities', '', 14),
+    ...row(500, 'Beispiel Society e.V. (IT Board Member)', 'Apr. 2025 - Present', 12),
+    ...row(485, 'Organizing networking events with 50+ participants'),
+    ...row(450, 'Skills and Interests', '', 14),
+    it('Languages', L, 430, 45, 10), it('German (native), English (C2)', 112, 430, 150, 10),
+    it('Skills', L, 415, 28, 10), it('IT Due Diligence, PMO, Excel, Python, C#, SQL', 112, 415, 230, 10),
+    it('Interests', L, 400, 40, 10), it('chess, running, quantitative finance', 112, 400, 170, 10),
+  ];
+  const text = itemsToText(items);
+  assert.match(text, /Beispiel Consulting GmbH {3}Hamburg, Germany\nCorporate Student \(Consulting\) {3}Oct\. 2024 - Present/); // keine abgetrennte Randspalte
+  const r = parseCv(text, { categories: ['Consulting', 'Banking & Finance'] });
+  assert.deepEqual(r.experience.map((e) => [e.kind, e.role, e.organization, e.startMonth, e.endMonth, e.current]), [
+    ['Werkstudent', 'Corporate Student (Consulting)', 'Beispiel Consulting GmbH', '2024-10', null, true],
+    ['Werkstudent', 'Working Student (Software Engineering)', 'Muster Instruments GmbH', '2024-03', '2025-10', false],
+    ['Ehrenamt', 'IT Board Member', 'Beispiel Society e.V.', '2025-04', null, true],
+  ]);
+  assert.deepEqual(r.study.map((s) => [s.degree, s.subject, s.university, s.startYear, s.endYear]), [['Bachelor', 'Business Informatics', 'Universität Beispielstadt', 2024, 2027]]);
+  assert.deepEqual(r.languages, [{ name: 'Deutsch', level: 'Muttersprache' }, { name: 'Englisch', level: 'C2' }]);
+  const skills = r.skills.map((s) => s.name);
+  for (const want of ['IT Due Diligence', 'PMO', 'Excel', 'Python', 'C#', 'SQL']) assert.ok(skills.includes(want), want);
+  assert.ok(!skills.includes('Due Diligence')); // nur die längere Schreibweise
+  assert.ok(!skills.some((n) => /Languages|Interests|chess/i.test(n)), skills.join('|')); // Beschriftungen sind keine Fähigkeiten
+  assert.doesNotMatch(JSON.stringify(r), /example\.org|2345678|Erika/);
 });

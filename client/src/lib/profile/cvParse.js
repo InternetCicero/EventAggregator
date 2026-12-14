@@ -73,7 +73,7 @@ const SECTIONS = [
   ['languages', /^(sprachen|sprachkenntnisse|fremdsprachen|languages?|language skills)$/],
   ['education', /^(aus- und weiterbildung|ausbildung|bildungsweg|bildung|studium|akademischer werdegang|akademische ausbildung|hochschulbildung|education|academic background|academic education)$/],
   ['experience', /^(berufserfahrung|berufliche erfahrung|praxiserfahrung|praktische erfahrung|praktika|beruflicher werdegang|werdegang|berufspraxis|experience|work experience|professional experience|employment|employment history|internships)$/],
-  ['volunteering', /^(ehrenamt|ehrenamtliches engagement|engagement|soziales engagement|ausseruniversitaeres engagement|volunteering|volunteer work|extracurricular activities|extracurricular|leadership experience)$/],
+  ['volunteering', /^(ehrenamt|ehrenamtliches engagement|engagement|soziales engagement|ausseruniversitaeres engagement|volunteering|volunteer work|extracurricular activities|extracurricular|leadership experience|leadership and extracurricular activities|leadership and extracurriculars|leadership and volunteering|leadership and engagement)$/],
   ['projects', /^(projekte|projects|ausgewaehlte projekte|selected projects)$/],
   ['skills', /^(kenntnisse|faehigkeiten|skills|kompetenzen|it kenntnisse|edv kenntnisse|edv|it|software|technical skills|it skills|sprach und it kenntnisse|weitere kenntnisse|besondere kenntnisse|qualifikationen|tools|methoden|methods)$/],
   ['interests', /^(interessen|hobbys|hobbies|interests|freizeit)$/],
@@ -92,7 +92,7 @@ function sectionOf(label) {
 const HEADING_STEMS = [
   ['experience', /\b(erfahr|werdegang|karriere|laufbahn|berufl|beruf|praxis|experience|career|employment)/],
   ['education', /\b(ausbild|studi|bildung|akadem|education|hochschul)/],
-  ['volunteering', /\b(ehrenamt|engag|volunt)/],
+  ['volunteering', /\b(ehrenamt|engag|volunt|leadership|extracurricular)/],
   ['projects', /\b(projekt|project)/],
   ['skills', /\b(kenntnis|kompetenz|faehigkeit|skill|tool|software|methode)/],
   ['languages', /\b(sprach|language)/],
@@ -112,11 +112,14 @@ function headingOf(line) {
   const label = text.replace(/[:|•·\-–]+\s*$/, '');
   const exact = sectionOf(label);
   if (exact) return exact;
-  if (!(hinted || isAllCaps(label)) || label.split(/\s+/).length > 5 || label.length > 40 || /[.!?]$/.test(label)) return null;
+  if (!(hinted || isAllCaps(label)) || label.split(/\s+/).length > 5 || label.length > 50 || /[.!?,(]/.test(label)) return null;
   if (findRange(label) || SKILL_NAMES.has(fold(label))) return null;
   const key = fold(label);
   return HEADING_STEMS.find(([, re]) => re.test(key))?.[0] ?? null;
 }
+
+// Beschriftung direkt vor dem Inhalt, ohne Doppelpunkt und ohne Lücke (Tabelle mit fetter Beschriftung): "Languages German (native)"
+const LABEL_ONLY = /^(languages?|sprachen|sprachkenntnisse|skills|kenntnisse|f(?:ä|ae)higkeiten|interests|interessen|hobbys|hobbies)\s+(.+)$/i;
 
 // Teilt die Zeilen in Abschnitte. Eine Zeile "Sprachen: Englisch C1" zählt zu "languages",
 // ohne den laufenden Abschnitt zu wechseln.
@@ -130,9 +133,10 @@ function splitSections(lines) {
       continue;
     }
     const line = raw.startsWith(HINT) ? raw.slice(1) : raw;
-    const inline = line.match(/^([^:]{2,40}):\s*(.+)$/);
+    // "Sprachen: Englisch C1" oder, aus einer Tabelle, "Sprachen   Englisch C1" (Beschriftung, Spaltenabstand, Inhalt)
+    const inline = line.match(/^([^:]{2,40}):\s*(.+)$/) || line.match(/^(\S+(?: \S+)?)\s{3,}(.+)$/) || line.match(LABEL_ONLY);
     const inlineSection = inline && sectionOf(inline[1]);
-    out.push({ text: inlineSection ? inline[2] : line, section: inlineSection || current, label: inline ? inline[1] : '' });
+    out.push({ text: inlineSection ? inline[2] : line, section: inlineSection || current, label: inline ? inline[1] : '', hint: raw.startsWith(HINT) });
   }
   return out;
 }
@@ -185,15 +189,38 @@ function findRange(line) {
 
 const monthOf = (p) => (p && p.m ? `${p.y}-${String(p.m).padStart(2, '0')}` : null);
 
-// Zeilen eines Abschnitts in Einträge teilen: Ein Eintrag beginnt mit einer Zeile, die einen Zeitraum enthält
+// Ein Zeitraum beginnt einen Eintrag; in Klammern ("Auslandssemester in Singapur (Sep. 2026 - Dez. 2026)") gehört er zum Eintrag davor.
+// Rückgabe: 'start', 'mid', 'end' (Lage in der Zeile) oder null.
+function entryEdge(text) {
+  const m = text.match(RANGE_RE);
+  if (!m) return null;
+  const before = text.slice(0, m.index).trim();
+  const after = text.slice(m.index + m[0].length).trim();
+  if (/[([]$/.test(before) && /^[)\]]/.test(after)) return null;
+  if (!before) return 'start';
+  return after ? 'mid' : 'end';
+}
+
+// Titelzeile über dem Zeitraum: kurz, ohne Satzende, und sie fällt auf (größer gesetzt, Spaltenabstand zum Ort oder Rechtsform).
+const isTitleRow = (row) => row && !isBullet(row.text) && !findRange(row.text) && row.text.length <= 70 && !/[.;]$/.test(row.text) && (row.hint || /\s{3}/.test(row.text) || ORG_RE.test(row.text));
+
+// Zeilen eines Abschnitts in Einträge teilen: Ein Eintrag beginnt mit einer Zeile, die einen Zeitraum enthält. Steht der
+// Zeitraum am Zeilenende (Rolle ... Zeitraum), ist die Zeile darüber Firma oder Hochschule und gehört zum Eintrag.
 function blocks(rows) {
-  const out = [];
-  for (const row of rows) {
-    const range = findRange(row.text);
-    if (range) out.push({ range, lines: range.rest ? [range.rest] : [] });
-    else if (out.length) out[out.length - 1].lines.push(row.text);
-  }
-  return out;
+  const starts = [];
+  rows.forEach((row, i) => {
+    const edge = entryEdge(row.text);
+    if (edge) starts.push({ index: i, edge, title: edge === 'end' && isTitleRow(rows[i - 1]) && !starts.some((s) => s.index === i - 1) });
+  });
+  return starts.map((s, k) => {
+    const range = findRange(rows[s.index].text);
+    const lines = range.rest ? [range.rest] : [];
+    if (s.title) lines.push(rows[s.index - 1].text);
+    const next = starts[k + 1];
+    const stop = next ? next.index - (next.title ? 1 : 0) : rows.length;
+    for (let j = s.index + 1; j < stop; j++) lines.push(rows[j].text);
+    return { range, lines };
+  });
 }
 
 const isBullet = (l) => /^[•·▪●◦*\-–]\s*/.test(l);
@@ -209,7 +236,7 @@ const DEGREE_RULES = [
   ['Master', /\b(master|m\.\s?sc\.?|msc|m\.\s?a\.|m\.\s?eng\.?|m\.\s?ed\.?|mba|ll\.\s?m\.?)(?![a-z])/i],
   ['Bachelor', /\b(bachelor|b\.\s?sc\.?|bsc|b\.\s?a\.|b\.\s?eng\.?|b\.\s?ed\.?|ll\.\s?b\.?)(?![a-z])/i],
 ];
-const UNIVERSITY_RE = /(universit(ä|ae)t|university|universit(é|e)|hochschule|business school|school of|college|akademie|institut|\b(TU|TH|FH|LMU|RWTH|KIT|ETH|HHL|WHU|EBS|ESCP|HEC|LSE|LBS|INSEAD|IE)\b)/i;
+const UNIVERSITY_RE = /(universit(ä|ae)t|university|universit(é|e)|hochschule|business school|school of|college|akademie|institut|\b(TU|TH|FH|LMU|RWTH|KIT|ETH|HHL|WHU|EBS|ESCP|HEC|LSE|LBS|INSEAD|IE|DHBW|HTW|HAW)\b)/i;
 const SCHOOL_RE = /\b(abitur|gymnasium|realschule|gesamtschule|oberschule|high school|a-levels|fachabitur|mittlere reife)\b/i;
 const SUBJECT_AFTER = /(?:bachelor|master)\s+of\s+(?:science|arts|engineering|laws|education|business administration)\s+(?:in\s+)?([^,|(]+)/i;
 
@@ -266,17 +293,20 @@ function parseStudy(rows, allRows) {
 
 const ORG_RE = /\b(gmbh|ag|se|kg|kgaa|ohg|gbr|mbb|partg|e\.\s?v\.|ev|inc|ltd|llc|llp|plc|corp|co\.|group|gruppe|holding|bank|consulting|partners?|capital|ventures|kanzlei|rechtsanw(ä|ae)lte|universit(ä|ae)t|university|institut|stiftung|foundation|verein|startup|start-up)\b/i;
 const KIND_RULES = [
-  ['Werkstudent', /\b(werkstudent(in)?|working student|studentische (aushilfe|hilfskraft)|hiwi|student assistant)\b/i],
+  ['Werkstudent', /\b(werkstudent(in)?|working student|corporate student|dualer student(in)?|duales studium|studentische (aushilfe|hilfskraft)|hiwi|student assistant)\b/i],
   ['Praktikum', /\b(praktik(um|ant|antin)|intern(ship)?|summer (analyst|associate|intern)|trainee|hospitation)\b/i],
   ['Ehrenamt', /\b(ehrenamt(lich)?|volunteer|vorstand|mitglied)\b/i],
   ['Projekt', /\b(projekt|project)\b/i],
 ];
 
-const ROLE_RE = /\b(praktikant(in)?|werkstudent(in)?|working student|intern|analyst|associate|assistant|assistent(in)?|manager(in)?|consultant|berater(in)?|engineer|ingenieur(in)?|entwickler(in)?|developer|hilfskraft|trainee|leiter(in)?|lead|head|director|mitarbeiter(in)?|tutor(in)?|hiwi|volunteer|sachbearbeiter(in)?|referent(in)?|koordinator(in)?|founder|gr(ü|ue)nder(in)?|vorstand|mitglied|researcher|student(in)?)\b/i;
+const ROLE_RE = /\b(praktikant(in)?|werkstudent(in)?|working student|intern|analyst|associate|assistant|assistent(in)?|manager(in)?|consultant|berater(in)?|engineer|ingenieur(in)?|entwickler(in)?|developer|hilfskraft|trainee|leiter(in)?|lead|head|director|mitarbeiter(in)?|board member|tutor(in)?|hiwi|volunteer|sachbearbeiter(in)?|referent(in)?|koordinator(in)?|founder|gr(ü|ue)nder(in)?|vorstand|mitglied|researcher|student(in)?)\b/i;
 
 function roleAndOrg(head, next) {
+  // "Dualer Consulting e.V. (Co-Head of Digital)": die Rolle steht in Klammern hinter der Organisation
+  const paren = head.match(/^(.*?)\s*\(([^)]*)\)\s*$/);
+  if (paren && paren[1] && ROLE_RE.test(paren[2]) && !ROLE_RE.test(paren[1])) return { role: clip(paren[2]), organization: clip(paren[1]) };
   const parts = head.split(/\s+(?:bei|at|@|für|for)\s+|,|\||\s+[–—-]\s+|\s{3,}/i).map((p) => p.trim()).filter(Boolean);
-  let orgIndex = parts.findIndex((p) => ORG_RE.test(p));
+  let orgIndex = parts.findIndex((p) => ORG_RE.test(p) && !ROLE_RE.test(p));
   let role = '';
   let organization = '';
   if (orgIndex >= 0) {
@@ -294,7 +324,7 @@ function roleAndOrg(head, next) {
   }
   // Organisation in der nächsten Zeile ("Werkstudent Data" / "Muster Bank AG, Frankfurt")
   if (!organization && next && !isBullet(next) && next.length <= 100) {
-    organization = next.split(/,|\|/)[0].trim();
+    organization = next.split(/\s{3,}|,|\|/)[0].trim();
   }
   return { role: clip(role), organization: clip(organization) };
 }
@@ -390,14 +420,20 @@ function parseSkills(rowsBySection, allText, languageNames, matcher) {
         const level = (inParens && levelOfText(inParens[1])) || (dashLevel && levelOfText(dashLevel[1])) || segLevel || lineLevel;
         const name = raw.replace(/\([^)]*\)/g, '').replace(/\s+[–—-]\s+.+$/, '').trim();
         const known = matcher(name, true);
-        if (known.length) known.forEach((k) => add(k.name, level));
+        // Steht im CV "IT Due Diligence" und die Liste kennt "Due Diligence", gilt die Schreibweise aus dem CV
+        if (known.length === 1 && name.split(/\s+/).length <= 3 && fold(name) !== fold(known[0].name) && fold(name).includes(fold(known[0].name))) add(name, level);
+        else if (known.length) known.forEach((k) => add(k.name, level));
         else if (name.length >= 2 && name.length <= 40 && !/\d{3,}/.test(name) && name.split(/\s+/).length <= 4 && !levelOfText(name)) add(name, level);
       }
     }
   }
   // Übriger Text: nur Begriffe der Liste
   for (const k of matcher(allText)) add(k.name, null);
-  return [...skills.values()].slice(0, LIMITS.skills);
+  // "Due Diligence" fällt weg, wenn "IT Due Diligence" schon da ist
+  const all = [...skills.values()];
+  const phrases = all.map((x) => ` ${fold(x.name)} `);
+  const kept = all.filter((x, i) => !phrases.some((p, j) => j !== i && p.length > phrases[i].length && p.includes(phrases[i])));
+  return kept.slice(0, LIMITS.skills);
 }
 
 // ---------- Sprachen ----------
