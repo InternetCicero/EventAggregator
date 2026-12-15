@@ -24,7 +24,7 @@ Leitplanken, die weiter gelten: privat ist Standard, kein Mitgliederverzeichnis,
 
 | Frage | Antwort |
 |---|---|
-| Wie fügt man Kontakte hinzu? | Ein einziger Einstieg **„+ Kontakt“** in Netzwerk → Kontakte, mit drei Wegen: **Einladungslink/QR** (persönlich, auch für Nicht-Mitglieder), **Import** (LinkedIn-Export oder CSV/vCard, Abgleich mit Mitgliedern) und **Vorschläge** (von selbst: gleiche Events und Projekte). Dazu bleibt „Wer ist dabei?“ |
+| Wie fügt man Kontakte hinzu? | Ein einziger Einstieg **„+ Kontakt“** in Netzwerk → Kontakte, mit drei Wegen: **Einladungslink/QR** (persönlich oder fürs Event, nur zwischen Mitgliedern), **Import** (LinkedIn-Export oder CSV/vCard, Abgleich mit Mitgliedern) und **Vorschläge** (von selbst: gleiche Events und Projekte). Dazu bleibt „Wer ist dabei?“ |
 | Wo sieht man die Rangliste? | Im selben Bereich: **Netzwerk → Kontakte** bekommt einen Umschalter **Liste · Rangliste**. In der Rangliste wählt man **Kontakte · Gruppe · Alle**. Der Reiter „Rangliste“ entfällt |
 | Wie Profile mit LinkedIn synchronisieren? | Realistisch **nicht als Dauer-Sync**. Drei Stufen: (1) Datenexport-Upload (`Profile`, `Positions`, `Education`, `Skills`, `Connections`), im Browser ausgewertet, sofort möglich; (2) „Mit LinkedIn anmelden“ nur für Identität (Name, verifizierte E-Mail); (3) Member Data Portability API als Prüfpunkt für die EU. Details in Abschnitt 6 |
 | Wie bleibt es clean, ohne viele Buttons? | Eine Handlung pro Ort, Rest automatisch (Abschnitt 4) |
@@ -36,7 +36,7 @@ Regel aus der Anforderung: **Jede Funktion muss ein Problem lösen.** Was kein P
 
 | Funktion | Problem | Wirkung für den Nutzer |
 |---|---|---|
-| Einladungslink/QR | „Ich kenne jemanden, der nicht hier ist, oder wir haben uns gerade getroffen.“ | Ein Tippen teilen, die andere Person tippt einmal zurück |
+| Einladungslink/QR | „Ich habe jemanden getroffen, der auch hier ist, und will ihn ohne Suche verbinden.“ | Ein Tippen teilen, die andere Person tippt einmal zurück |
 | Abgleich beim Import | „Wer von meinen 500 LinkedIn-Kontakten ist schon hier?“ | Liste „3 deiner Kontakte sind schon da“, je ein Tipp zum Anfragen |
 | Vorschläge | „Ich weiß nicht, wen ich hier ansprechen soll.“ | Wenige Karten: gemeinsame Events oder Projekte, nach Passung |
 | Kontakt-Liste mit Filter | „Wo ist die Person von letzter Woche?“ | Eine Liste, Filter Alle · Anfragen · Vorschläge, Suche nur in den eigenen Kontakten |
@@ -107,7 +107,7 @@ Ziel: Kontakte einlesen und mit Mitgliedern abgleichen, **ohne** dass wir eine A
 2. Browser bildet je Kontakt Schlüssel aus normalisierter **LinkedIn-URL** und, falls vorhanden, **E-Mail** (SHA-256 über die normalisierte Form).
 3. Der Browser sendet **nur diese Schlüssel**, nie Namen, Firmen oder Listen. Obergrenze 2000 je Abgleich, 1 Abgleich je Stunde, 5 je Tag.
 4. Der Server hasht die Schlüssel mit einem geheimen Zusatz (Pepper) erneut und vergleicht mit den Schlüsseln der Mitglieder, die **auffindbar** gestellt haben. Treffer: nur `public_id`, Anzeigename, Level. Nicht-Treffer werden **sofort verworfen, nicht gespeichert, nicht protokolliert**.
-5. Ergebnis: Karte „3 deiner Kontakte sind schon hier“ mit **„Anfragen“** je Person. Alle anderen Kontakte bleiben im privaten Adressbuch (Abschnitt 8) und bekommen **„Einladen“** (Link, den man selbst verschickt).
+5. Ergebnis: Karte „3 deiner Kontakte sind schon hier“ mit **„Anfragen“** je Person. Alle anderen Kontakte bleiben im privaten Adressbuch (Abschnitt 8) und bleiben dort liegen. **Auf die Plattform holt man Personen weiterhin über den Zugangscode** (Abschnitt 7b), nicht über den Vernetzen-Link.
 
 **Auffindbar:** Mitglieder entscheiden einmalig und jederzeit änderbar („Dürfen Bekannte dich über deine E-Mail-Adresse oder LinkedIn-URL finden?“). **Standard: aus**, Frage steht in der bestehenden Sichtbarkeits-Abfrage. Ohne Zustimmung gibt der Abgleich nie einen Treffer, also auch keine Auskunft, ob eine Person Mitglied ist.
 
@@ -130,7 +130,20 @@ Ein Menüpunkt, zwei Voreinstellungen. „+ Kontakt“ → **QR / Link** zeigt s
 
 **Ablauf:** Der Code ist nach 24 Stunden ungültig, die Seite „Meine Codes“ (unter „+ Kontakt“) zeigt, wie viele gescannt haben, und man kann den Code vorzeitig beenden. Ein Code kann auch ohne Event-Bezug mit eigener Notiz erzeugt werden (z. B. „Hackathon-Team“).
 
-**Grenzen und Risiken:** Ein Event-Code ist eine **offene Einladung** an alle, die ihn sehen (auch auf einem Foto). Deshalb: nur 24 Stunden, höchstens 3 aktive Codes je Person, 200 Nutzungen, Scans zählen für die bestehenden XP-Deckel (Wochendeckel, je Paar einmalig), jede Verbindung lässt sich mit „Trennen“ entfernen, Blockieren und Melden bleiben möglich. Die scannende Seite muss ein Konto und ein sichtbares Profil haben; wer keins hat, legt es an und kommt danach zurück zur Bestätigung.
+**Grenzen und Risiken:** Ein Event-Code ist eine **offene Einladung** an alle, die ihn sehen (auch auf einem Foto). Deshalb: nur 24 Stunden, höchstens 3 aktive Codes je Person, 200 Nutzungen, Scans zählen für die bestehenden XP-Deckel (Wochendeckel, je Paar einmalig), jede Verbindung lässt sich mit „Trennen“ entfernen, Blockieren und Melden bleiben möglich. Die scannende Seite muss bereits ein Konto und ein sichtbares Profil haben. Wer noch keins hat, sieht beim Scan nur den Hinweis „Für die Plattform brauchst du einen Zugangscode“ und kann sich nach der Registrierung erneut vernetzen, solange der Code gültig ist.
+
+## 7b. Zugangscode und Vernetzen (entschieden)
+
+Zwei getrennte Dinge:
+
+| | Zugangscode | Vernetzen-Link/QR |
+|---|---|---|
+| Wofür | Person **auf die Plattform** holen (Konto anlegen) | Zwei Mitglieder **miteinander verbinden** |
+| Wer vergibt | Laurenz (Admin), wie bisher | Jedes Mitglied für sich |
+| Wirkt für | Nicht-Mitglieder | Nur Mitglieder mit Konto und sichtbarem Profil |
+| Ersetzt den anderen? | Nein | Nein |
+
+Reihenfolge für neue Leute: Zugangscode → Konto → Profil sichtbar schalten → dann vernetzen (QR, Link, Vorschlag, Event). Dadurch bleibt die Kontrolle über das Wachstum bei Laurenz, und jede Verbindung findet unter geprüften Mitgliedern statt. Die Rangliste „Gruppe“ bleibt an der Herkunft des Zugangscodes.
 
 ## 8. Technische Definition
 
@@ -165,7 +178,7 @@ Alle Pfade nehmen die Nutzer-Nr. nur aus der Sitzung, adressieren Dritte nur üb
 
 ### 8.3 Mit LinkedIn anmelden (Stufe J3)
 
-OpenID Connect, Authorization-Code-Fluss mit `state` und PKCE, Bereiche `openid profile email`. Gespeichert wird nur `sub` (Tabelle `auth_identities`). **Kein automatisches Zusammenführen** mit bestehenden Konten über die E-Mail-Adresse, außer bei bestätigter E-Mail **und** vorheriger Anmeldung im Konto (Schutz gegen Kontoübernahme). Neue Konten brauchen weiter einen Zugangscode, solange die Öffnung nicht entschieden ist. Es werden keine LinkedIn-Token aufbewahrt, kein Zugriff über die Anmeldung hinaus.
+OpenID Connect, Authorization-Code-Fluss mit `state` und PKCE, Bereiche `openid profile email`. Gespeichert wird nur `sub` (Tabelle `auth_identities`). **Kein automatisches Zusammenführen** mit bestehenden Konten über die E-Mail-Adresse, außer bei bestätigter E-Mail **und** vorheriger Anmeldung im Konto (Schutz gegen Kontoübernahme). Neue Konten brauchen weiter einen Zugangscode (Abschnitt 7b). Es werden keine LinkedIn-Token aufbewahrt, kein Zugriff über die Anmeldung hinaus.
 
 ### 8.4 Import ins Profil
 
@@ -207,7 +220,7 @@ Messgrößen: Anteil Nutzer mit mindestens einer Verbindung nach 7 Tagen, Anteil
 
 ## 11. Offene Entscheidungen
 
-1. **Einladung und Zugangscode:** Soll ein Einladungslink gleichzeitig den Zugangscode ersetzen (Wachstum) oder bleibt der Code Pflicht (Kontrolle)? Empfehlung: Link ersetzt den Code nur für Einladende mit Level ab einer Schwelle und mit Wochenlimit.
+1. ~~Einladung und Zugangscode~~ **Entschieden (2026-12-15, Laurenz):** Der Zugangscode bleibt der Weg, auf dem Laurenz Leute auf die Plattform holt. Vernetzen per QR/Link gibt es erst danach, zwischen Mitgliedern. Der Link ersetzt den Code nie.
 2. **Kontaktweg:** Reicht der freigegebene LinkedIn-Link für Verbundene, oder braucht es E-Mail oder Chat? Empfehlung: nur LinkedIn-Link, kein Chat.
 3. **Benachrichtigungen:** Ohne E-Mail bleiben Anfragen unbemerkt. Empfehlung: erst nur Punkt in der Oberfläche, E-Mail später als Einstellung mit Standard „aus“.
 4. **Rangliste „Kontakte“ als Standard:** Soll „nur Kontakte“ die vorgeschlagene Voreinstellung in der Sichtbarkeits-Abfrage sein? Empfehlung: ja, niedrigste Hürde, trotzdem privat.
@@ -219,12 +232,12 @@ Messgrößen: Anteil Nutzer mit mindestens einer Verbindung nach 7 Tagen, Anteil
 
 Ergänzt gegenüber den Ausgangsfragen:
 
-- **Einladen von Nicht-Mitgliedern** (der häufigste Fall am Anfang)
+- **Verhältnis Zugangscode und Vernetzen-Link** (entschieden, Abschnitt 7b)
 - **Benachrichtigung** über Anfragen
 - **Entfernen, Blockieren, Melden** aus der Kontaktliste heraus (Funktion existiert, Platz in der Oberfläche fehlt)
 - **Löschen und Export** des Adressbuchs, DSGVO-Auskunft
 - **Datenschutz Dritter** bei Import (Abschnitt 9)
-- **Erster Eindruck bei leerem Netzwerk:** Der Bereich muss mit 0 Kontakten sinnvoll sein (Vorschläge, Einladen, Import)
+- **Erster Eindruck bei leerem Netzwerk:** Der Bereich muss mit 0 Kontakten sinnvoll sein (Vorschläge, QR/Link, Import)
 - **Fairness der Rangliste** bei vielen Einladungen (Deckel)
 - **Messgrößen** (Abschnitt 10)
 
