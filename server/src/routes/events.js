@@ -47,6 +47,18 @@ function todayIso(now = new Date()) {
   return `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
 }
 
+// Kürzlich beendete Events (Standard 14 Tage, höchstens 60 wie bei "war dabei"), neueste zuerst.
+// Dient dem nachträglichen Eintragen einer Teilnahme; muss vor '/:id' stehen.
+router.get('/recent', (req, res) => {
+  const { category, format, tag, search } = req.query;
+  const days = Math.min(Math.max(parseInt(req.query.days, 10) || 14, 1), 60);
+  const now = new Date();
+  const past = new Date(now);
+  past.setDate(past.getDate() - days);
+  const events = eventsRepo.listEvents({ status: 'approved', category, format, tag, search, endedFrom: todayIso(past), endedBefore: todayIso(now) });
+  res.json(events);
+});
+
 router.get('/', (req, res) => {
   const { category, format, tag, to, search } = req.query;
   // Ohne eigenen Zeitraum nur laufende und kommende Events zeigen

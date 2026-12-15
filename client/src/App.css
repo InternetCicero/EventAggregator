@@ -2950,3 +2950,11 @@ button.pcard-add:hover {
 .pcard-static a.pcard-add {
   margin-right: 14px;
 }
+
+/* Vergangene Events am Ende der Event-Liste */
+.recent-events {
+  margin-top: 40px;
+}
+.recent-events .event-grid {
+  margin-top: 16px;
+}

@@ -92,6 +92,10 @@ export const api = {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
     return fetch(`${BASE}/events?${qs.toString()}`).then(handle);
   },
+  getRecentEvents: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries({ days: 14, ...params }).filter(([, v]) => v));
+    return fetch(`${BASE}/events/recent?${qs.toString()}`).then(handle);
+  },
   submitEvent: (data) =>
     fetch(`${BASE}/events`, {
       method: 'POST',
