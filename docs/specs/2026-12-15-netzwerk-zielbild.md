@@ -221,7 +221,7 @@ Messgrößen: Anteil Nutzer mit mindestens einer Verbindung nach 7 Tagen, Anteil
 ## 11. Offene Entscheidungen
 
 1. ~~Einladung und Zugangscode~~ **Entschieden (2026-12-15, Laurenz):** Der Zugangscode bleibt der Weg, auf dem Laurenz Leute auf die Plattform holt. Vernetzen per QR/Link gibt es erst danach, zwischen Mitgliedern. Der Link ersetzt den Code nie.
-2. **Kontaktweg:** Reicht der freigegebene LinkedIn-Link für Verbundene, oder braucht es E-Mail oder Chat? Empfehlung: nur LinkedIn-Link, kein Chat.
+2. ~~Kontaktweg~~ **Entschieden (2026-12-15, Laurenz):** Der freigegebene LinkedIn-Link für Verbundene reicht. Keine E-Mail-Weitergabe, kein Chat.
 3. **Benachrichtigungen:** Ohne E-Mail bleiben Anfragen unbemerkt. Empfehlung: erst nur Punkt in der Oberfläche, E-Mail später als Einstellung mit Standard „aus“.
 4. **Rangliste „Kontakte“ als Standard:** Soll „nur Kontakte“ die vorgeschlagene Voreinstellung in der Sichtbarkeits-Abfrage sein? Empfehlung: ja, niedrigste Hürde, trotzdem privat.
 5. **Hochschul- oder Gruppen-Ebene:** Heute „Gruppe = gleiche Herkunft (Zugangscode)“. Soll es echte Hochschul-Gruppen geben? Später, nicht in J1 bis J5.
