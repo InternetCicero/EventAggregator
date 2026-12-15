@@ -38,6 +38,9 @@ function list(userId) {
   return { balance: balance(userId), items: catalog.map(({ id, title, description, cost, type, category }) => ({ id, title, description, cost, type, category, unlocked: open.has(id) })) };
 }
 
+// Öffentliche Vorschau: nur Titel, Beschreibung, Preis, Art und Thema. Nie Datei, Pfad oder Link.
+const teaser = () => catalog.map(({ id, title, description, cost, type, category }) => ({ id, title, description, cost, type, category }));
+
 function unlock(userId, id, now = Date.now()) {
   const r = find(id);
   if (!r) throw new SocialError('Ressource nicht gefunden', 404);
@@ -66,4 +69,4 @@ function content(userId, id) {
 
 const stats = () => catalog.map((r) => ({ id: r.id, title: r.title, cost: r.cost, unlocks: db.prepare('SELECT COUNT(*) AS n FROM unlocks WHERE resource_id = ?').get(r.id).n }));
 
-module.exports = { list, unlock, content, balance, stats, find };
+module.exports = { list, teaser, unlock, content, balance, stats, find };

@@ -28,3 +28,18 @@ test('Materialien: zu wenig Punkte gesperrt, dann freischalten und herunterladen
   await expectNoPageOverflow(page);
   expectClean(problems);
 });
+
+test('Materialien ohne Login: gesperrte Karten mit Preis, Inhalt nur nach Anmeldung', async ({ page }) => {
+  const problems = watchPage(page);
+  await page.route('**/api/health', (r) => json(r, { ok: true, accounts: true }));
+  await page.route('**/api/auth/me', (r) => json(r, { error: 'Nicht angemeldet.' }, 401));
+  await page.route('**/api/resources', (r) => json(r, { items: [{ id: 'skill', title: 'Skill Beispiel', description: 'Nur Vorschau', cost: 40, type: 'datei', category: 'Sonstiges' }] }));
+  await page.goto('/materialien');
+  await expect(page.getByRole('heading', { name: 'Skill Beispiel' })).toBeVisible();
+  await expect(page.getByText('40 Punkte').first()).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Anmelden, um freizuschalten' })).toBeVisible();
+  await expect(page.getByRole('link', { name: 'Herunterladen' })).toHaveCount(0);
+  await expectNoPageOverflow(page);
+  // Die 401 auf /api/auth/me ist hier gewollt: so erkennt die App den Zustand "nicht angemeldet"
+  expectClean(problems.filter((x) => !x.includes('/api/auth/me') && !x.includes('Failed to load resource')));
+});

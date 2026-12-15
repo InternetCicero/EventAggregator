@@ -41,6 +41,16 @@ after(() => {
   fs.rmSync(fixtureDir, { recursive: true, force: true });
 });
 
+test('öffentliche Vorschau zeigt nur Titel und Preis, nie Datei oder Link', async () => {
+  const r = await fetch(`${base}/resources`);
+  assert.equal(r.status, 200);
+  const j = await r.json();
+  assert.equal(j.items.length, 1);
+  assert.deepEqual(Object.keys(j.items[0]).sort(), ['category', 'cost', 'description', 'id', 'title', 'type']);
+  const text = JSON.stringify(j);
+  assert.ok(!/testinhalt|\.md|"file"|"url"/.test(text), 'kein Dateiname und keine URL in der Vorschau');
+});
+
 test('ohne Anmeldung kein Zugriff; Liste zeigt Kosten, aber keinen Inhalt', async () => {
   assert.equal((await fetch(`${base}/me/resources`)).status, 401);
   assert.equal((await fetch(`${base}/me/resources/${RID}/content`)).status, 401);

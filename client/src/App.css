@@ -2790,14 +2790,18 @@ button.map-toggle {
 .attendees { margin-top: 0.5rem; }
 
 /* Werkzeugzeile: Segmente, Auswahl, Hauptaktion in einer Reihe */
-.toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; margin: 18px 0 20px; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; margin: 18px 0 20px; }
+.toolbar .segmented { align-self: center; }
 .toolbar .segmented .seg { min-height: 40px; padding: 8px 14px; font-size: 0.9rem; }
-.toolbar-field { display: flex; flex-direction: column; gap: 4px; }
+.toolbar-field { display: flex; flex-direction: row; align-items: center; gap: 10px; }
+.toolbar-field .filter-label { margin: 0; white-space: nowrap; }
 .toolbar-field select { padding: 9px 10px; min-height: 40px; border-radius: 4px; border: 1px solid var(--border); font-size: 0.9rem; font-family: inherit; color: var(--text); background: var(--surface); }
 .toolbar-main { margin-left: auto; min-height: 40px; }
 @media (max-width: 600px) {
   .toolbar-main { margin-left: 0; width: 100%; }
   .toolbar .segmented { width: 100%; }
+  .toolbar-field { width: 100%; }
+  .toolbar-field select { flex: 1; }
   .toolbar .segmented .seg { flex: 1; }
 }
 

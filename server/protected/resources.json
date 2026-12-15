@@ -43,5 +43,14 @@
     "cost": 40,
     "type": "datei",
     "file": "quantitative-analysis-skill.zip"
+  },
+  {
+    "id": "cv-vorlage-canva",
+    "title": "CV-Vorlage in Canva",
+    "description": "Einseitige CV-Vorlage mit Platzhaltern: Aufbau und Bullet-Struktur stehen, du trägst nur noch deine Inhalte ein.",
+    "category": "CV & Anschreiben",
+    "cost": 60,
+    "type": "link",
+    "url": "https://canva.link/53kiljvv86pkft4"
   }
 ]

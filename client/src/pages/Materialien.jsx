@@ -23,7 +23,7 @@ function MaterialCard({ m, from }) {
 }
 
 // Material mit Preis (Spec 2026-12-14-geschuetzte-ressourcen): gleiche Karte, Inhalt erst nach Freischaltung mit Punkten
-function PricedCard({ r, balance, onUnlock, onOpenLink }) {
+function PricedCard({ r, balance, anon, onUnlock, onOpenLink }) {
   return (
     <div className="event-card material-card">
       <div className="event-card-badges">
@@ -43,6 +43,10 @@ function PricedCard({ r, balance, onUnlock, onOpenLink }) {
             Herunterladen
           </a>
         )
+      ) : anon ? (
+        <Link className="btn-link" to="/anmelden">
+          Anmelden, um freizuschalten
+        </Link>
       ) : (
         <>
           <button type="button" disabled={balance < r.cost} onClick={() => onUnlock(r)}>
@@ -80,11 +84,16 @@ export default function Materialien() {
   const location = useLocation();
   const { status } = useAuth();
   const [priced, setPriced] = useState(null);
+  const [teasers, setTeasers] = useState(null);
   const [msg, setMsg] = useState(null);
   const load = useCallback(() => api.auth.resources().then(setPriced).catch((e) => setMsg(e.message)), []);
   useEffect(() => {
     if (status === 'user') load();
   }, [status, load]);
+  useEffect(() => {
+    // Ohne Konto: nur die Vorschau (Titel, Preis), kein Inhalt
+    if (status === 'anon') api.auth.resourceTeasers().then((r) => setTeasers(r.items)).catch(() => setTeasers([]));
+  }, [status]);
   const category = data.categories.includes(params.get('thema')) ? params.get('thema') : '';
   const format = FORMAT_LABEL[params.get('format')] ? params.get('format') : '';
   const access = ['frei', 'punkte'].includes(params.get('zugang')) ? params.get('zugang') : '';
@@ -115,7 +124,8 @@ export default function Materialien() {
     }
   }
 
-  const pricedItems = priced?.items ?? [];
+  const anon = status === 'anon';
+  const pricedItems = anon ? (teasers ?? []).map((t) => ({ ...t, unlocked: false })) : (priced?.items ?? []);
   const free = data.items.filter((m) => (!category || m.category === category) && (!format || m.type === format) && access !== 'punkte');
   const paid = pricedItems.filter((r) => (!category || r.category === category) && (!format || r.type === format) && access !== 'frei');
   const presentFormats = FORMATS.filter(([key]) => data.items.some((m) => m.type === key) || pricedItems.some((r) => r.type === key));
@@ -135,9 +145,9 @@ export default function Materialien() {
           Dein Guthaben: <strong>{priced.balance} Punkte</strong>
         </p>
       )}
-      {status === 'anon' && (
+      {anon && (
         <p className="hint">
-          <Link to="/anmelden">Melde dich an</Link>, um Punkte zu sammeln und weitere Materialien freizuschalten.
+          Die Materialien mit Punkten siehst du schon jetzt. <Link to="/anmelden">Melde dich an</Link>, um Punkte zu sammeln und sie freizuschalten.
         </p>
       )}
 
@@ -161,7 +171,7 @@ export default function Materialien() {
             <MaterialCard key={m.id} m={m} from={location.search} />
           ))}
           {paid.map((r) => (
-            <PricedCard key={r.id} r={r} balance={priced.balance} onUnlock={unlock} onOpenLink={openLink} />
+            <PricedCard key={r.id} r={r} balance={priced?.balance ?? 0} anon={anon} onUnlock={unlock} onOpenLink={openLink} />
           ))}
         </div>
       )}

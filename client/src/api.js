@@ -74,6 +74,7 @@ export const api = {
     respondRecommendation: (id, action) => fetch(`${BASE}/me/recommendations/${id}/${action}`, jsonRequest('POST', {})).then(handle),
     withdrawRecommendation: (id) => fetch(`${BASE}/me/recommendations/${id}`, { method: 'DELETE' }).then(handle),
     resources: () => fetch(`${BASE}/me/resources`).then(handle),
+    resourceTeasers: () => fetch(`${BASE}/resources`).then(handle),
     unlockResource: (id) => fetch(`${BASE}/me/resources/${encodeURIComponent(id)}/unlock`, jsonRequest('POST', {})).then(handle),
     resourceLink: (id) => fetch(`${BASE}/me/resources/${encodeURIComponent(id)}/content`).then(handle),
     signals: () => fetch(`${BASE}/me/signals`).then(handle),

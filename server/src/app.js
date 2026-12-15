@@ -36,6 +36,11 @@ app.use('/api/stats', statsRouter);
 
 // Konten nur, wenn ausdrücklich eingeschaltet (AUTH_ENABLED=true, Konfiguration wird beim Start geprüft)
 if (authEnabled()) {
+  // Öffentliche Vorschau der freischaltbaren Materialien (ohne Inhalt, ohne Konto)
+  app.get('/api/resources', createLimiter({ windowMs: 60_000, max: 30 }), (req, res) => {
+    res.setHeader('Cache-Control', 'public, max-age=300');
+    res.json({ items: require('./resources/service').teaser() });
+  });
   app.use('/api/auth', require('./routes/auth'));
   app.use('/api/me/data', require('./routes/userData'));
   app.use('/api/me', require('./routes/me'));
