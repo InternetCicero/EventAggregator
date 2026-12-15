@@ -70,4 +70,7 @@ function normalizeEmail(input) {
   return e;
 }
 
-module.exports = { randomToken, hashToken, emailLookup, safeEqualHex, encryptField, decryptField, normalizeEmail };
+// Schlüssel für den Abgleich von Kontaktlisten: HMAC über den vom Browser gebildeten SHA-256-Wert; ohne Pepper nicht nachzurechnen
+const matchKey = (clientHash) => hmac('contact-match', clientHash);
+
+module.exports = { matchKey, randomToken, hashToken, emailLookup, safeEqualHex, encryptField, decryptField, normalizeEmail };

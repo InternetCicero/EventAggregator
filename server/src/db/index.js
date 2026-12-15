@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 18;
+const CURRENT_SCHEMA_VERSION = 19;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -735,6 +735,16 @@ db.exec(`
 const inviteColumns = db.prepare('PRAGMA table_info(invites)').all().map((c) => c.name);
 if (!inviteColumns.includes('permanent')) {
   db.exec('ALTER TABLE invites ADD COLUMN permanent INTEGER NOT NULL DEFAULT 0');
+}
+
+// Stufe J3: „auffindbar“ für den Abgleich mit importierten Kontaktlisten. Gespeichert werden nur gesalzene Schlüssel (HMAC), nie E-Mail oder Adresse.
+const networkColumns = db.prepare('PRAGMA table_info(member_network)').all().map((c) => c.name);
+if (!networkColumns.includes('discoverable')) {
+  db.exec('ALTER TABLE member_network ADD COLUMN discoverable INTEGER NOT NULL DEFAULT 0');
+  db.exec('ALTER TABLE member_network ADD COLUMN match_email_key TEXT');
+  db.exec('ALTER TABLE member_network ADD COLUMN match_linkedin_key TEXT');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_member_network_match_email ON member_network(match_email_key) WHERE match_email_key IS NOT NULL');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_member_network_match_linkedin ON member_network(match_linkedin_key) WHERE match_linkedin_key IS NOT NULL');
 }
 
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {
