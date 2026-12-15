@@ -65,13 +65,14 @@ test('Navigation ist erreichbar und überlappt keine Inhalte', async ({ page }) 
   expect(mainBox.y, 'Inhalt beginnt unter der Navigation').toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
 });
 
-test('Entdecken-Feed: Events und Jobs, Chips filtern, ohne Überlauf', async ({ page }) => {
+test('Für dich: Events und Jobs, Chips filtern, ohne Überlauf', async ({ page }) => {
   const problems = watchPage(page);
-  await page.goto('/entdecken');
-  await expect(page.getByRole('heading', { name: 'Events', exact: true })).toBeVisible();
+  await page.goto('/entdecken'); // leitet auf /fuer-dich um
+  await expect(page).toHaveURL(/\/fuer-dich$/);
+  await expect(page.getByRole('heading', { name: /^Events \(\d+\)$/ })).toBeVisible();
   await expect(page.getByRole('heading', { name: 'Jobs & Praktika' })).toBeVisible();
   await page.getByRole('button', { name: 'Jobs', exact: true }).click();
-  await expect(page.getByRole('heading', { name: 'Events', exact: true })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: /^Events \(\d+\)$/ })).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Jobs', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expectNoPageOverflow(page);
   expectClean(problems);

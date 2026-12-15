@@ -1,9 +1,8 @@
-// Reiter der Bereiche Entdecken und Ich (siehe SectionTabs). Netzwerk bekommt seine Reiter mit den Stufen E bis G.
+// Reiter der Bereiche Entdecken und Ich (Für dich: ein Feed aus Events und Jobs, nach Profil sortiert) (siehe SectionTabs). Netzwerk bekommt seine Reiter mit den Stufen E bis G.
 export const DISCOVER_TABS = [
-  { to: '/entdecken', label: 'Feed' },
+  { to: '/fuer-dich', label: 'Für dich' },
   { to: '/', label: 'Events' },
   { to: '/jobs', label: 'Jobs & Praktika' },
-  { to: '/fuer-dich', label: 'Für dich' },
   { to: '/materialien', label: 'Materialien' },
   { to: '/einreichen', label: 'Event hinzufügen' },
   { to: '/jobs/einreichen', label: 'Stelle einreichen' },
