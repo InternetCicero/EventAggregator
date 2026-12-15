@@ -15,6 +15,9 @@ function Row({ m, children }) {
   );
 }
 
+const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
+const reasonText = (m) => [m.events > 0 && plural(m.events, 'gemeinsames Event', 'gemeinsame Events'), m.projects > 0 && plural(m.projects, 'gemeinsames Projekt', 'gemeinsame Projekte')].filter(Boolean).join(' · ');
+
 // Notiz zu einem Kontakt: nur für mich sichtbar, ein Satz
 function Note({ m, onSaved }) {
   const [editing, setEditing] = useState(false);
@@ -54,13 +57,20 @@ function Note({ m, onSaved }) {
 
 // Netzwerk -> Kontakte: eine Liste, Anfragen oben, „+ Kontakt“ als einzige Hauptaktion (Spec 2026-12-15-netzwerk-zielbild)
 export default function Kontakte() {
-  const { status } = useAuth();
+  const { status, refresh } = useAuth();
   const [data, setData] = useState(null);
+  const [suggestions, setSuggestions] = useState([]);
   const [msg, setMsg] = useState(null);
   const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState('alle');
   const [query, setQuery] = useState('');
-  const load = useCallback(() => api.auth.connections().then(setData).catch((e) => setMsg(e.message)), []);
+  const load = useCallback(
+    () =>
+      Promise.all([api.auth.connections(), api.auth.suggestions()])
+        .then(([c, s]) => (setData(c), setSuggestions(s.items)))
+        .catch((e) => setMsg(e.message)),
+    [],
+  );
   useEffect(() => {
     if (status === 'user') load();
   }, [status, load]);
@@ -78,6 +88,7 @@ export default function Kontakte() {
       const r = await fn();
       setMsg(r?.awarded ? `${ok} · +${r.awarded} XP` : ok);
       await load();
+      refresh(); // Punkt am Menüpunkt „Netzwerk“ aktualisieren
     } catch (e) {
       setMsg(e.message);
     }
@@ -108,6 +119,9 @@ export default function Kontakte() {
               </button>
               <button type="button" className={filter === 'anfragen' ? 'seg is-active' : 'seg'} aria-pressed={filter === 'anfragen'} onClick={() => setFilter('anfragen')}>
                 Anfragen{open > 0 ? ` (${open})` : ''}
+              </button>
+              <button type="button" className={filter === 'vorschlaege' ? 'seg is-active' : 'seg'} aria-pressed={filter === 'vorschlaege'} onClick={() => setFilter('vorschlaege')}>
+                Vorschläge{suggestions.length > 0 ? ` (${suggestions.length})` : ''}
               </button>
             </div>
             {filter === 'alle' && data.connected.length > 5 && (
@@ -143,6 +157,23 @@ export default function Kontakte() {
                   <Row key={m.publicId} m={m}>
                     <button type="button" className="btn-ghost" onClick={act(() => api.auth.removeConnection(m.publicId), 'Zurückgezogen')} aria-label={`Anfrage zurückziehen: ${m.displayName}`}>
                       Zurückziehen
+                    </button>
+                  </Row>
+                ))}
+              </ul>
+            </section>
+          )}
+          {filter === 'vorschlaege' && (
+            <section>
+              <h2 className="day-heading">Du kennst vielleicht</h2>
+              <p className="hint">Mitglieder, die bei denselben Events zugesagt oder am selben Projekt mitgearbeitet haben und ihre Teilnahme freigegeben haben.</p>
+              {suggestions.length === 0 && <p className="hint">Gerade keine Vorschläge. Sie erscheinen, sobald du Events zusagst oder bei Projekten mitmachst.</p>}
+              <ul className="attendance-list">
+                {suggestions.map((m) => (
+                  <Row key={m.publicId} m={m}>
+                    <span className="hint suggestion-reason">{reasonText(m)}</span>
+                    <button type="button" onClick={act(() => api.auth.connect(m.publicId), 'Anfrage gesendet')} aria-label={`Vernetzen mit ${m.displayName}`}>
+                      Vernetzen
                     </button>
                   </Row>
                 ))}

@@ -27,6 +27,12 @@ async function mock(page, { asked = null } = {}) {
     }
     return json(r, st.vis);
   });
+  await page.route('**/api/me/linkedin', (r) => {
+    const url = JSON.parse(r.request().postData()).url;
+    st.vis.linkedinUrl = url ? url.replace('de.', 'www.') : null;
+    if (!url) st.vis.linkedinVisible = false;
+    return json(r, { linkedinUrl: st.vis.linkedinUrl });
+  });
   await page.route('**/api/me/visibility/asked', (r) => {
     st.askedCalls += 1;
     st.vis.askedAt = 1;
@@ -77,6 +83,32 @@ test('Profil anlegen, freigeben, Seite ohne Überlauf', async ({ page }) => {
   await expect(page.getByRole('checkbox', { name: /Mein Profil ist/ })).toBeChecked();
   await expect(page.getByRole('checkbox', { name: /Wer ist dabei/ })).toBeEnabled();
   expect(st.vis.showProfile).toBe(true);
+  await expectNoPageOverflow(page);
+  expectClean(problems);
+});
+
+test('Rangliste nicht/nur Kontakte/alle und LinkedIn-Link nur für Verbundene (Stufe J2)', async ({ page }) => {
+  const problems = watchPage(page);
+  const st = await mock(page, { asked: 1 });
+  st.vis = { ...st.vis, hasProfile: true, profile: { publicId: 'abcdef123456', displayName: 'Lena K', bio: '', studySubject: '', city: '', goalKinds: [], styleType: null } };
+  await page.goto('/sichtbarkeit');
+  await page.getByRole('checkbox', { name: /Mein Profil ist/ }).click();
+  // Beim ersten Veröffentlichen ist „nur Kontakte“ vorgeschlagen
+  await expect(page.getByRole('radio', { name: /Nur meine Kontakte/ })).toBeChecked();
+  expect(st.vis.showLeaderboardContacts).toBe(true);
+  expect(st.vis.showLeaderboard).toBe(false);
+  await page.getByRole('radio', { name: /Alle Mitglieder/ }).click();
+  await expect.poll(() => st.vis.showLeaderboard).toBe(true);
+  await page.getByRole('radio', { name: /Ich erscheine nicht/ }).click();
+  await expect.poll(() => [st.vis.showLeaderboard, st.vis.showLeaderboardContacts]).toEqual([false, false]);
+  const link = page.getByRole('checkbox', { name: /Nur Verbundene sehen den Link/ });
+  await expect(link).toBeDisabled();
+  await page.getByLabel(/Dein LinkedIn-Profil/).fill('https://de.linkedin.com/in/lena-k');
+  await page.getByRole('button', { name: 'LinkedIn speichern' }).click();
+  await expect(page.getByText('LinkedIn-Adresse gespeichert.')).toBeVisible();
+  await expect(link).toBeEnabled();
+  await link.click();
+  await expect.poll(() => st.vis.linkedinVisible).toBe(true);
   await expectNoPageOverflow(page);
   expectClean(problems);
 });

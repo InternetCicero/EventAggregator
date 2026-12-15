@@ -271,6 +271,13 @@ Umgesetzt: Einladungscodes/QR (persönlich 14 Tage/1 Nutzung, Event 24 Stunden/2
 - **Punkt für Neues am Menüpunkt „Netzwerk“** und die Vorbelegung der Notiz mit dem Event-Namen aus den Zusagen folgen später.
 - Der Reiter „Rangliste“ ist entfallen, die Adresse `/netzwerk/rangliste` bleibt.
 
+## 11d. Umsetzungsstand J2
+
+Umgesetzt: **Vorschläge** („Du kennst vielleicht“, Filter in Kontakte; nur aus gemeinsamen Events und Projekten, höchstens 10, nur Personen, die ihre Teilnahme freigegeben haben), **Rangliste in drei Stufen** (nicht · nur Kontakte · alle; beim ersten Veröffentlichen ist „nur Kontakte“ vorgeschlagen), **LinkedIn-Link** im Profil (streng geprüft, unverifiziert, nur für Verbundene und nur mit Freigabe), **Punkt am Menüpunkt „Netzwerk“** (Zähler offener Anfragen kommt mit `/api/auth/me`), **Notiz-Vorbelegung** mit dem heutigen Event beim Event-Code und ein **fester Code** (Modus `profile`: kein Ablauf, beliebig oft nutzbar, höchstens einer, jederzeit beendbar). Abweichungen:
+
+- Die Frage „Auffindbar“ (Abschnitt 7) ist nach **J3** verschoben, weil sie ohne den Abgleich nichts bewirkt.
+- Der feste Code ist ein Merkmal (`invites.permanent`) und kein vierter Wert der Modus-Spalte, weil SQLite die Bedingung nicht ohne Neubau der Tabelle ändern kann.
+
 ## 12. Was in der Anfrage noch fehlte
 
 Ergänzt gegenüber den Ausgangsfragen:

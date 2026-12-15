@@ -3,6 +3,7 @@ import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../lib/auth';
 import { typeById } from '../lib/check/types';
+import { httpHref } from '../lib/safeUrl';
 
 const REASONS = [
   ['spam', 'Spam oder Werbung'],
@@ -86,6 +87,16 @@ export default function MitgliedProfil() {
           <>
             <dt>Sucht</dt>
             <dd>{p.goalKinds.join(', ')}</dd>
+          </>
+        )}
+        {p.linkedinUrl && httpHref(p.linkedinUrl) && (
+          <>
+            <dt>LinkedIn</dt>
+            <dd>
+              <a href={httpHref(p.linkedinUrl)} target="_blank" rel="noopener noreferrer nofollow">
+                Profil bei LinkedIn
+              </a>
+            </dd>
           </>
         )}
         {p.attended !== null && (
