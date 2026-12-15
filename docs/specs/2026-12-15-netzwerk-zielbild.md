@@ -84,6 +84,15 @@ Stand der Prüfung: 2026-12-15, nach Microsoft-Learn-Dokumentation. Einiges lie�
 
 **Konsequenz:** „Synchronisieren“ heißt bei uns **Import auf Knopfdruck mit Vorschlägen zum Abhaken**, nicht Hintergrundabgleich. Der Aufwand für Nutzer: einmal bei LinkedIn „Daten herunterladen“ anfordern (die Bereitstellung kann dauern, das ist LinkedIn-Seite), ZIP in den Importer ziehen, abhaken.
 
+**Anleitung im Importer („So geht’s“, vier Schritte, direkt im Dialog):**
+
+1. Bei LinkedIn am Computer anmelden (in der Handy-App gibt es die Funktion nach Quellenlage nicht) und oben auf **Ich** klicken.
+2. **Einstellungen & Datenschutz** → **Datenschutz** → **Deine Daten herunterladen** (je nach Sprache auch „Kopie deiner Daten anfordern“).
+3. **Nur bestimmte Daten wählen** und **Verbindungen**, **Profil**, **Stationen**, **Ausbildung** und **Fähigkeiten** ankreuzen, dann **Archiv anfordern**. Ausgewählte Daten sind meist nach wenigen Minuten fertig, das große Archiv kann bis zu 24 Stunden dauern. LinkedIn schickt den Download-Link per E-Mail, er gilt etwa 72 Stunden.
+4. ZIP herunterladen und **ungeöffnet** in den Importer ziehen (oder eine einzelne CSV-Datei). Wir lesen sie im Browser, nichts wird hochgeladen. Danach Vorschläge abhaken.
+
+Gestaltung: Die Schritte stehen als ruhige Liste neben dem Ablage-Feld, mit einem Link zu LinkedIn und dem Hinweis, dass der Fortschritt nicht verloren geht („Komm zurück, wenn die E-Mail da ist“). Wartet jemand auf die E-Mail, zeigt der Importer beim nächsten Besuch wieder Schritt 4. Der Importer erkennt die Dateien am **Inhalt der Kopfzeile** und nicht allein am Dateinamen, und weist bei fremden Dateien freundlich darauf hin. Menüwortlaut und Dateinamen ändern sich bei LinkedIn gelegentlich; die Anleitung wird deshalb vor Stufe J3 mit einem echten Export geprüft und als Text in der App gepflegt (nicht im Code verstreut).
+
 **Herkunft und Konflikte:** Jedes Profilfeld merkt sich Quelle und Datum („aus LinkedIn, 15.12.“). Ein erneuter Import zeigt nur **Unterschiede** zum Profil. **Von Hand Geändertes wird nie überschrieben.**
 
 **LinkedIn-URL als Schlüssel:** LinkedIn liefert beim Anmelden **keine** Profil-URL. Das Mitglied trägt die eigene URL freiwillig im Profil ein. Sie ist **nicht verifiziert** und wird nur als Suchschlüssel für den Abgleich genutzt. Missbrauch (falsche URL) bringt nichts, weil jede Verbindung von beiden Seiten bestätigt werden muss.
