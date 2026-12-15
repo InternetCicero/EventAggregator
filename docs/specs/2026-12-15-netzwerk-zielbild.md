@@ -224,9 +224,17 @@ Messgrößen: Anteil Nutzer mit mindestens einer Verbindung nach 7 Tagen, Anteil
 2. ~~Kontaktweg~~ **Entschieden (2026-12-15, Laurenz):** Der freigegebene LinkedIn-Link für Verbundene reicht. Keine E-Mail-Weitergabe, kein Chat.
 3. ~~Benachrichtigungen~~ **Entschieden (2026-12-15, Laurenz):** Zuerst nur der Punkt in der Oberfläche. E-Mail kommt später als Einstellung mit Standard „aus“.
 4. ~~Rangliste „Kontakte“ als Standard~~ **Entschieden (2026-12-15, Laurenz):** „Nur Kontakte“ ist die vorgeschlagene Voreinstellung in der Sichtbarkeits-Abfrage. Niedrigste Hürde, trotzdem privat.
-5. **Hochschul- oder Gruppen-Ebene:** Heute „Gruppe = gleiche Herkunft (Zugangscode)“. Soll es echte Hochschul-Gruppen geben? Später, nicht in J1 bis J5.
+5. **Hochschul- oder Gruppen-Ebene:** Heute „Gruppe = gleiche Herkunft (Zugangscode)“. Soll es echte Hochschul-Gruppen geben? **Entschieden (2026-12-15, Laurenz):** Nicht in J1 bis J5, aber auf die Liste „Später prüfen“ (Abschnitt 11a).
 6. **Vorstellen („Intro“):** Eine Verbindung stellt zwei weitere Kontakte vor. Wertvoll, aber braucht Nachrichten oder Benachrichtigungen. Nicht jetzt.
 7. **Freigabe Member Data Portability:** Wer beantragt sie, mit welcher Firmenseite? Klärung vor J5.
+
+## 11a. Später prüfen
+
+Ideen, die bewusst nicht in J1 bis J5 liegen und zu einem festen späteren Zeitpunkt (z. B. nach J3) neu bewertet werden:
+
+| Thema | Frage beim Review | Voraussetzung |
+|---|---|---|
+| **Hochschul-Gruppen** | Reicht „Gruppe = Herkunft des Zugangscodes“, oder braucht es echte Hochschul-Gruppen mit eigener Rangliste? | Genug Mitglieder je Hochschule, Daten zur Herkunft, geklärter Umgang mit Hochschulangaben im Profil |
 
 ## 12. Was in der Anfrage noch fehlte
 
