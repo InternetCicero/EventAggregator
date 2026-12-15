@@ -42,6 +42,7 @@ export const api = {
     logout: () => fetch(`${BASE}/auth/logout`, jsonRequest('POST', {})).then(handle),
     logoutAll: () => fetch(`${BASE}/auth/logout-all`, jsonRequest('POST', {})).then(handle),
     exportData: () => fetch(`${BASE}/auth/me/export`).then(handle),
+    unlinkLinkedin: () => fetch(`${BASE}/auth/linkedin`, { method: 'DELETE' }).then(handle),
     deleteAccount: () => fetch(`${BASE}/auth/me`, { method: 'DELETE' }).then(handle),
     getData: (kind) => fetch(`${BASE}/me/data/${kind}`).then(handle),
     // Der Server erwartet { data: … } (server/src/routes/userData.js)

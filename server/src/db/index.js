@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 19;
+const CURRENT_SCHEMA_VERSION = 20;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -699,6 +699,15 @@ db.exec(`
     linkedin_url TEXT,
     linkedin_visible INTEGER NOT NULL DEFAULT 0,
     updated_at INTEGER NOT NULL
+  );
+  -- Stufe J4: Verknüpfung mit einem Anmeldedienst (LinkedIn). Nur ein Suchwert der Kennung, nie Name oder Token.
+  CREATE TABLE IF NOT EXISTS auth_identities (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    provider TEXT NOT NULL CHECK (provider IN ('linkedin')),
+    subject_key TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, provider),
+    UNIQUE (provider, subject_key)
   );
   -- Stufe J6: Vorstellen ("Intro"). user_a ist immer die kleinere Nutzer-Nr. Antworten: 'yes' oder 'no'; die Note ist verschlüsselt.
   CREATE TABLE IF NOT EXISTS introductions (

@@ -33,10 +33,11 @@ class Client {
     this.ip = ip;
     this.jar = {};
   }
-  async req(method, path, { body, headers = {}, raw } = {}) {
+  async req(method, path, { body, headers = {}, raw, manual = false } = {}) {
     const cookie = Object.entries(this.jar).map(([k, v]) => `${k}=${v}`).join('; ');
     const res = await fetch(`${this.base}${path}`, {
       method,
+      redirect: manual ? 'manual' : 'follow',
       headers: {
         'x-forwarded-for': this.ip,
         ...(body !== undefined || method === 'POST' || method === 'PUT' ? { 'content-type': 'application/json' } : {}),

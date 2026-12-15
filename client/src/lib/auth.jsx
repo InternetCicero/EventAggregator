@@ -8,16 +8,18 @@ export function AuthProvider({ children }) {
   const [state, setState] = useState({ status: 'loading', user: null });
 
   const refresh = useCallback(async () => {
+    let linkedin = false; // „Mit LinkedIn anmelden“ ist auf dem Server eingerichtet
     try {
       const health = await api.getHealth();
       if (!health.accounts) return setState({ status: 'off', user: null });
+      linkedin = health.linkedin === true;
     } catch {
       return setState({ status: 'off', user: null });
     }
     try {
-      setState({ status: 'user', user: await api.auth.me() });
+      setState({ status: 'user', user: await api.auth.me(), linkedin });
     } catch (err) {
-      setState({ status: err.status === 401 ? 'anon' : 'off', user: null });
+      setState({ status: err.status === 401 ? 'anon' : 'off', user: null, linkedin });
     }
   }, []);
 
