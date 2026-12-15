@@ -10,6 +10,8 @@ import { rankJobs } from '../lib/matching';
 import { todayIso } from '../lib/matching/dates';
 import { isActive, loadProfile } from '../lib/matching/profile';
 import { useSignals } from '../lib/signals';
+import { useAuth } from '../lib/auth';
+import JobTeasers from '../components/JobTeasers';
 
 function browserStorage() {
   try {
@@ -28,12 +30,15 @@ export default function JobList() {
   const [profile] = useState(() => loadProfile(browserStorage()));
   const [onlyFitting, setOnlyFitting] = useState(false);
   const signals = useSignals();
+  const { status } = useAuth();
+  const locked = status === 'anon'; // Stellen gibt es nur mit Konto
 
   useEffect(() => {
     api.getJobsMeta().then(setMeta).catch(() => {});
   }, []);
 
   useEffect(() => {
+    if (status === 'loading' || status === 'anon') return;
     setLoading(true);
     setError(null);
     api
@@ -41,7 +46,7 @@ export default function JobList() {
       .then(setJobs)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [filters]);
+  }, [filters, status]);
 
   const active = isActive(profile);
   // Nach Passung sortiert; das Profil bleibt im Browser, mit Konto kommt nur das Erfahrungssignal dazu
@@ -67,37 +72,43 @@ export default function JobList() {
         </p>
       </div>
 
-      <JobFilters filters={filters} onChange={setFilters} meta={meta} resultCount={loading ? null : jobs.length} />
+      {locked ? (
+        <JobTeasers meta={meta} />
+      ) : (
+        <>
+        <JobFilters filters={filters} onChange={setFilters} meta={meta} resultCount={loading ? null : jobs.length} />
 
-      {error && <p className="error">Fehler: {error}</p>}
-      {!loading && !error && jobs.length === 0 && (
-        <p className="hint">
-          {anyFilter ? (
-            <>
-              Keine Stellen zu diesen Filtern.{' '}
-              <button type="button" className="link-button" onClick={() => setFilters(emptyJobFilters)}>
-                Filter zurücksetzen
-              </button>
-            </>
-          ) : (
-            <>
-              Noch keine Stellen. Kennst du eine? <Link to="/jobs/einreichen">Jetzt einreichen</Link>
-            </>
-          )}
-        </p>
-      )}
+        {error && <p className="error">Fehler: {error}</p>}
+        {!loading && !error && jobs.length === 0 && (
+          <p className="hint">
+            {anyFilter ? (
+              <>
+                Keine Stellen zu diesen Filtern.{' '}
+                <button type="button" className="link-button" onClick={() => setFilters(emptyJobFilters)}>
+                  Filter zurücksetzen
+                </button>
+              </>
+            ) : (
+              <>
+                Noch keine Stellen. Kennst du eine? <Link to="/jobs/einreichen">Jetzt einreichen</Link>
+              </>
+            )}
+          </p>
+        )}
 
-      {active && (
-        <label className="check-row">
-          <input type="checkbox" checked={onlyFitting} onChange={(e) => setOnlyFitting(e.target.checked)} /> Nur passende Stellen zeigen
-        </label>
+        {active && (
+          <label className="check-row">
+            <input type="checkbox" checked={onlyFitting} onChange={(e) => setOnlyFitting(e.target.checked)} /> Nur passende Stellen zeigen
+          </label>
+        )}
+        {active && <p className="hint">Nach Passung zu deinem Profil sortiert.</p>}
+        <div className="event-grid">
+          {shown.map((r) => (
+            <JobCard key={r.item.id} job={r.item} meta={meta} reasons={r.reasons} />
+          ))}
+        </div>
+        </>
       )}
-      {active && <p className="hint">Nach Passung zu deinem Profil sortiert.</p>}
-      <div className="event-grid">
-        {shown.map((r) => (
-          <JobCard key={r.item.id} job={r.item} meta={meta} reasons={r.reasons} />
-        ))}
-      </div>
     </div>
   );
 }
