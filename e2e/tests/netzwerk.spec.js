@@ -8,6 +8,8 @@ async function mock(page, { loggedIn = true } = {}) {
   const st = { calls: [], data: { connected: [{ publicId: 'aaaaaaaaaaaa', displayName: 'Ben', level: 2 }], incoming: [{ publicId: 'bbbbbbbbbbbb', displayName: 'Cara', level: 1 }], outgoing: [] }, conn: 'none', boards: [] };
   await page.route('**/api/health', (r) => json(r, { ok: true, accounts: true }));
   await page.route('**/api/auth/me', (r) => (loggedIn ? json(r, { email: 'a@example.com', origin: 'Test', createdAt: 1, lastLoginAt: 2 }) : json(r, { error: 'x' }, 401)));
+  // Profil und Merkliste im Konto (lib/profile/sync.js): leeres Konto, Speichern wird bestätigt
+  await page.route('**/api/me/data/*', (r) => (r.request().method() === 'PUT' ? json(r, { ok: true, updatedAt: 1 }) : json(r, { data: null, updatedAt: null })));
   await page.route('**/api/me/visibility', (r) => json(r, { askedAt: 1, showProfile: true, showAttendance: false, showLeaderboard: true, hasProfile: true, profile: null }));
   await page.route('**/api/me/attendance', (r) => json(r, { items: [] }));
   await page.route('**/api/me/stats', (r) => json(r, { attended: 0, going: 0, xp: 0, level: 1, from: 0, to: 25, intoLevel: 0, span: 25, byCategory: [], byMonth: [] }));

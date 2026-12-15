@@ -14,6 +14,8 @@ async function mock(page, { loggedIn = true } = {}) {
   await page.route('**/api/events?*', (r) => json(r, [EVENT]));
   await page.route('**/api/events', (r) => (r.request().method() === 'GET' ? json(r, [EVENT]) : r.continue()));
   await page.route('**/api/auth/me', (r) => (loggedIn ? json(r, { email: 'a@example.com', origin: 'Test', createdAt: 1, lastLoginAt: 2 }) : json(r, { error: 'x' }, 401)));
+  // Profil und Merkliste im Konto (lib/profile/sync.js): leeres Konto, Speichern wird bestätigt
+  await page.route('**/api/me/data/*', (r) => (r.request().method() === 'PUT' ? json(r, { ok: true, updatedAt: 1 }) : json(r, { data: null, updatedAt: null })));
   const stats = () => ({ attended: state.items.filter((i) => i.status === 'attended').length, going: state.items.filter((i) => i.status === 'going').length, xp: state.xp, level: 1, from: 0, to: 25, intoLevel: state.xp, span: 25, byCategory: [{ category: 'Networking', count: 1 }], byMonth: [{ month: iso.slice(0, 7), count: 1 }] });
   await page.route('**/api/me/visibility', (r) => json(r, { askedAt: 1, showProfile: false, showAttendance: false, showLeaderboard: false, hasProfile: false, profile: null }));
   await page.route('**/api/me/stats', (r) => json(r, stats()));

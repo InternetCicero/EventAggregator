@@ -46,9 +46,10 @@ export default function Datenschutz() {
       <p>
         Unter „Profil“ können Sie ein Profil anlegen: Interessen (Kategorien, Schlagwörter, Städte, Format, Zeitraum) und
         freiwillig Angaben zu Studium, Erfahrung, Fähigkeiten, Sprachen und Zielen. Es wird ausschließlich im Speicher Ihres
-        Browsers (localStorage) abgelegt und nie an unseren Server übertragen, es sei denn, Sie speichern es selbst in
-        Ihrem Konto (siehe „Konto“). Auch die Empfehlungen werden in Ihrem Browser berechnet: Ihr Browser lädt dieselbe Event-Liste wie
-        alle anderen Besucher und sortiert sie lokal. Wir erfahren also nicht, was in Ihrem Profil steht.
+        Browsers (localStorage) abgelegt und nicht an unseren Server übertragen. Haben Sie ein Konto und sind angemeldet,
+        wird es beim Speichern zusätzlich verschlüsselt in Ihrem Konto abgelegt, damit es auf anderen Geräten verfügbar ist
+        (siehe „Konto“); ohne Anmeldung bleibt es allein im Browser. Auch die Empfehlungen werden in Ihrem Browser berechnet: Ihr Browser lädt dieselbe Event-Liste wie
+        alle anderen Besucher und sortiert sie lokal. Für die Empfehlungen selbst braucht der Server Ihr Profil nicht.
       </p>
       <p>
         Das Speichern erfolgt nur, wenn Sie das Profil selbst anlegen, und ist für diese von Ihnen gewünschte Funktion
@@ -90,8 +91,8 @@ export default function Datenschutz() {
       <p>
         Mit dem Stern bei einem Event können Sie es merken. Die Merkliste liegt ausschließlich im Speicher Ihres Browsers
         (localStorage); gespeichert werden die Nummer des Events und ein kurzer Auszug (Titel, Datum, Ort, Link, Quelle,
-        Kategorie, gekürzte Beschreibung). Sie wird nie an unseren Server übertragen. Das Speichern geschieht nur auf Ihren
-        Klick und ist für diese von Ihnen gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Sie können
+        Kategorie, gekürzte Beschreibung). Ohne Anmeldung wird sie nicht an unseren Server übertragen; mit Konto wird sie zusätzlich
+        verschlüsselt im Konto abgelegt, damit sie auf anderen Geräten verfügbar ist. Das Speichern ist für diese von Ihnen gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Sie können
         Einträge über den Stern, „Alle entfernen“ oder durch Löschen der Website-Daten entfernen; vergangene Events löschen
         wir aus Ihrer Liste 14 Tage nach dem Ende selbst.
       </p>

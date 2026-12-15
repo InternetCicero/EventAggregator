@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import CvImport from '../components/CvImport';
@@ -8,6 +8,7 @@ import ProfileTabs from '../components/ProfileTabs';
 import { useAuth } from '../lib/auth';
 import { TYPES } from '../lib/check/types';
 import { completion } from '../lib/profile/summary';
+import { EVENT_SYNCED, deleteRemoteProfile } from '../lib/profile/sync';
 import { clearProfile, emptyProfile, hasContent, isActive, loadProfile, saveProfile } from '../lib/matching/profile';
 
 // Profil v2 (Spec 2026-12-11-profil-v2, Abschnitt 8): eine Seite für Interessen und persönliche Angaben.
@@ -41,6 +42,34 @@ export default function Profil() {
     api.getTags().then(setTags).catch(() => {});
   }, []);
 
+  // Abgleich mit dem Konto (components/ProfileSync.jsx): Stand von einem anderen Gerät übernehmen, Ergebnis des Sicherns anzeigen
+  const draftRef = useRef(draft);
+  const savedRef = useRef(saved);
+  draftRef.current = draft;
+  savedRef.current = saved;
+  useEffect(() => {
+    function onSynced(e) {
+      const r = e.detail || {};
+      if (r.source === 'pull' && r.changed && r.profile) {
+        const untouched = JSON.stringify(draftRef.current) === JSON.stringify(savedRef.current);
+        setSaved(r.profile);
+        if (untouched) {
+          setDraft(r.profile);
+          setMessage({ kind: 'ok', text: 'Dein Profil aus dem Konto wurde geladen.' });
+          if (!hasContent(savedRef.current)) setOpenMap(r.profile.goals.length ? { goals: true } : {});
+        }
+      } else if (r.source === 'push') {
+        setMessage(
+          r.ok
+            ? { kind: 'ok', text: 'Profil gespeichert und im Konto gesichert.' }
+            : { kind: 'warn', text: 'Profil auf diesem Gerät gespeichert, das Sichern im Konto hat nicht geklappt. Wir versuchen es beim nächsten Speichern erneut.' },
+        );
+      }
+    }
+    window.addEventListener(EVENT_SYNCED, onSynced);
+    return () => window.removeEventListener(EVENT_SYNCED, onSynced);
+  }, []);
+
   const style = saved.style ? TYPES.find((t) => t.id === saved.style.type) : null;
 
   function change(next) {
@@ -53,7 +82,7 @@ export default function Profil() {
     if (stored) {
       setSaved(stored);
       setDraft(stored);
-      setMessage({ kind: 'ok', text: 'Profil gespeichert.' });
+      setMessage({ kind: 'ok', text: status === 'user' ? 'Profil gespeichert. Wird im Konto gesichert …' : 'Profil gespeichert.' });
     } else {
       setSaved({ ...draft });
       setMessage({ kind: 'warn', text: 'Dein Browser erlaubt kein Speichern. Das Profil gilt nur, bis du die Seite schließt.' });
@@ -61,8 +90,9 @@ export default function Profil() {
   }
 
   function handleDelete() {
-    if (!confirm('Profil wirklich löschen? Es wird auf diesem Gerät entfernt und lässt sich nicht wiederherstellen.')) return;
+    if (!confirm(`Profil wirklich löschen? Es wird auf diesem Gerät${status === 'user' ? ' und in deinem Konto' : ''} entfernt und lässt sich nicht wiederherstellen.`)) return;
     clearProfile(browserStorage());
+    if (status === 'user') deleteRemoteProfile({ api, storage: browserStorage() });
     setSaved(emptyProfile());
     setDraft(emptyProfile());
     setOpenMap({ interests: true }); // wie bei einem neuen Profil
@@ -78,13 +108,16 @@ export default function Profil() {
       <div className="page-intro">
         <h1>Dein Profil</h1>
         <p className="hint">
-          Bleibt auf diesem Gerät
           {status === 'user' ? (
             <>
-              , im <Link to="/konto">Konto</Link> verschlüsselt speicherbar
+              Wird automatisch verschlüsselt in deinem <Link to="/konto">Konto</Link> gesichert, damit es auf jedem Gerät da ist.
             </>
-          ) : null}
-          . <Link to="/datenschutz">Mehr dazu</Link>
+          ) : (
+            <>
+              Bleibt auf diesem Gerät. Mit einem <Link to="/anmelden">Konto</Link> kannst du es auf jedem Gerät nutzen.
+            </>
+          )}{' '}
+          <Link to="/datenschutz">Mehr dazu</Link>
         </p>
       </div>
 

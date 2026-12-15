@@ -2848,3 +2848,105 @@ button.map-toggle {
 }
 .visibility-form fieldset { border: 1px solid var(--border); border-radius: 4px; }
 .material-unlock { margin-top: 32px; }
+
+/* ---------- Profilseite: Feinschliff (Lesbarkeit, Touch-Ziele, Hover) ---------- */
+/* Das globale button:hover färbt sonst die ganze Kartenzeile kupferfarben, Titel und Pfeil werden unlesbar */
+.pcard-head {
+  border-radius: 4px;
+}
+.pcard-toggle {
+  border-radius: 4px;
+  color: var(--heading);
+  background: transparent;
+  transition: background-color 0.15s;
+}
+.pcard-toggle:hover {
+  background: var(--navy-tint);
+  color: var(--heading);
+}
+.pcard.is-open .pcard-head {
+  border-bottom: 1px solid var(--border);
+}
+.pcard.is-open .pcard-body {
+  padding-top: 14px;
+}
+.pcard-head {
+  padding-right: 0;
+}
+button.pcard-add {
+  margin-right: 10px;
+  width: 12.5rem;
+  min-height: 36px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--heading);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+button.pcard-add:hover {
+  background: var(--navy-tint);
+  color: var(--heading);
+}
+.category-chip {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+.category-chip.is-in:hover {
+  background: var(--navy);
+}
+.keyword-input button {
+  white-space: nowrap;
+  min-height: 40px;
+}
+.profile-status.profile-message {
+  color: var(--navy);
+  font-style: normal;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .pcard-head {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+  .pcard-head h2 {
+    flex-basis: 100%;
+  }
+  button.pcard-add {
+    flex: 1 1 100%;
+    width: auto;
+    margin: 0 14px 12px;
+    min-height: 44px;
+  }
+  .pcard-static a.pcard-add {
+    flex: none;
+    margin: 0 14px 12px;
+    padding: 0;
+  }
+  .pcard.is-open .pcard-head {
+    border-bottom: none;
+  }
+  .category-chip {
+    min-height: 40px;
+  }
+  .keyword-input {
+    flex-direction: column;
+  }
+  .keyword-input button {
+    min-height: 44px;
+  }
+  .profile-savebar {
+    flex-wrap: wrap;
+  }
+  .profile-savebar .profile-status {
+    flex-basis: 100%;
+  }
+  .profile-savebar button[type='submit'] {
+    flex: 1;
+    min-height: 44px;
+  }
+}
+.pcard-static a.pcard-add {
+  margin-right: 14px;
+}

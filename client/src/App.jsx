@@ -25,6 +25,7 @@ import ProjektDetail from './pages/ProjektDetail';
 import Empfehlungen from './pages/Empfehlungen';
 import MitgliedProfil from './pages/MitgliedProfil';
 import VisibilityPrompt from './components/VisibilityPrompt';
+import ProfileSync from './components/ProfileSync';
 import { AuthProvider, useAuth } from './lib/auth';
 import { useSavedCount } from './lib/useSaved';
 import Materialien from './pages/Materialien';
@@ -98,6 +99,7 @@ export default function App() {
       </header>
 
       <main className="app-main">
+        <ProfileSync />
         <VisibilityPrompt />
         <Routes>
           <Route path="/" element={<EventList />} />

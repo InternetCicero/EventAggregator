@@ -14,6 +14,8 @@ async function mock(page, { asked = null } = {}) {
   await page.route('**/api/events?*', (r) => json(r, [EVENT]));
   await page.route('**/api/events', (r) => json(r, [EVENT]));
   await page.route('**/api/auth/me', (r) => json(r, { email: 'a@example.com', origin: 'Test', createdAt: 1, lastLoginAt: 2 }));
+  // Profil und Merkliste im Konto (lib/profile/sync.js): leeres Konto, Speichern wird bestätigt
+  await page.route('**/api/me/data/*', (r) => (r.request().method() === 'PUT' ? json(r, { ok: true, updatedAt: 1 }) : json(r, { data: null, updatedAt: null })));
   await page.route('**/api/me/stats', (r) => json(r, { attended: 1, going: 0, xp: 10, level: 1, from: 0, to: 25, intoLevel: 10, span: 25, byCategory: [], byMonth: [] }));
   await page.route('**/api/me/attendance', (r) => json(r, { items: [{ eventId: EVENT.id, status: 'attended', proof: null, title: EVENT.title, start: EVENT.start_date, category: 'Networking' }] }));
   await page.route('**/api/me/blocks', (r) => json(r, { items: [] }));

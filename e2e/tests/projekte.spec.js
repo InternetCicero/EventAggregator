@@ -9,6 +9,8 @@ async function mock(page) {
   const st = { posts: [], applied: false, created: null, reports: [] };
   await page.route('**/api/health', (r) => json(r, { ok: true, accounts: true }));
   await page.route('**/api/auth/me', (r) => json(r, { email: 'a@example.com', origin: 'Test', createdAt: 1, lastLoginAt: 2 }));
+  // Profil und Merkliste im Konto (lib/profile/sync.js): leeres Konto, Speichern wird bestätigt
+  await page.route('**/api/me/data/*', (r) => (r.request().method() === 'PUT' ? json(r, { ok: true, updatedAt: 1 }) : json(r, { data: null, updatedAt: null })));
   await page.route('**/api/me/visibility', (r) => json(r, { askedAt: 1, showProfile: true, showAttendance: false, showLeaderboard: false, hasProfile: true, profile: null }));
   await page.route('**/api/me/projects?*', (r) => json(r, { items: [{ ...PROJECT, mine: st.applied ? 'applied' : null }] }));
   await page.route('**/api/me/projects', (r) => {

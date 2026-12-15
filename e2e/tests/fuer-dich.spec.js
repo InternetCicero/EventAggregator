@@ -111,7 +111,7 @@ test('AC-5, AC-9, AC-10: Profil anlegen, Empfehlungen sehen, neu laden, löschen
 test('AC-11: Datenschutzerklärung beschreibt das Profil', async ({ page }) => {
   await page.goto('/datenschutz');
   await expect(page.getByRole('heading', { name: /Persönliches Profil/ })).toBeVisible();
-  await expect(page.locator('.legal-page')).toContainText('nie an unseren Server');
+  await expect(page.locator('.legal-page')).toContainText('nicht an unseren Server übertragen');
   // Profil v2: CV-Import und der Weg über die eigene KI sind beschrieben
   await expect(page.locator('.legal-page')).toContainText('CV einlesen (Beta)');
   await expect(page.locator('.legal-page')).toContainText('nicht hochgeladen und nicht gespeichert');
