@@ -8,6 +8,8 @@ const vibe = require('../db/vibe');
 const { validateJob } = require('../jobs/validateJob');
 const { extractJobFromUrl } = require('../scraper/extractFromUrl');
 const { createLimiter } = require('../middleware/rateLimit');
+const { requireUser } = require('../auth/middleware');
+const { authEnabled } = require('../config/assertAuthConfig');
 
 // Spec 2026-12-07-security-haertung (F2)
 const MAX_PENDING_SUBMISSIONS = 200;
@@ -33,7 +35,21 @@ router.get('/meta', (req, res) => {
   });
 });
 
-router.get('/', (req, res) => {
+// Stellen sind nur mit Konto sichtbar. Ohne Konten-Betrieb (AUTH_ENABLED aus) gibt es keine Anmeldung, dann bleibt alles offen.
+const membersOnly = (req, res, next) => (authEnabled() ? requireUser(req, res, next) : next());
+
+// Öffentliche Vorschau ohne Konto: nur grobe Eckdaten, nie Titel, Firma, Links, Kontakt oder Nummer (Spec 2026-12-15-jobs-nur-mit-konto)
+const TEASER_LIMIT = 12;
+router.get('/teaser', createLimiter({ windowMs: 60_000, max: 30 }), (req, res) => {
+  const jobs = jobsRepo.listJobs({ status: 'approved' });
+  res.setHeader('Cache-Control', 'public, max-age=300');
+  res.json({
+    total: jobs.length,
+    items: jobs.slice(0, TEASER_LIMIT).map((j) => ({ job_type: j.job_type, degree_level: j.degree_level, work_mode: j.work_mode, location: j.location })),
+  });
+});
+
+router.get('/', membersOnly, (req, res) => {
   const { job_type, degree_level, semester, work_mode, paid, language, sector, location, salary_given, search } =
     req.query;
   const jobs = jobsRepo.listJobs({
@@ -62,7 +78,7 @@ router.post('/extract-link', linkLimiter, async (req, res) => {
   }
 });
 
-router.get('/:id', (req, res) => {
+router.get('/:id', membersOnly, (req, res) => {
   const job = jobsRepo.getJob(req.params.id);
   if (!job || job.status !== 'approved') return res.status(404).json({ error: 'Nicht gefunden' });
   res.json(toPublic(job));

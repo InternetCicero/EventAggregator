@@ -131,6 +131,7 @@ export const api = {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
     return fetch(`${BASE}/jobs?${qs.toString()}`).then(handle);
   },
+  getJobsTeaser: () => fetch(`${BASE}/jobs/teaser`).then(handle),
   getJob: (id) => fetch(`${BASE}/jobs/${id}`).then(handle),
   submitJob: (data) =>
     fetch(`${BASE}/jobs`, {

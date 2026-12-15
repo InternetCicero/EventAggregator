@@ -8,6 +8,8 @@ import { DISCOVER_TABS } from '../lib/sections';
 import { TYPES } from '../lib/check/types';
 import { rankEvents, rankJobs } from '../lib/matching';
 import { useSignals } from '../lib/signals';
+import { useAuth } from '../lib/auth';
+import JobTeasers from '../components/JobTeasers';
 import { todayIso } from '../lib/matching/dates';
 import { isActive, loadProfile } from '../lib/matching/profile';
 import { goalProgress } from '../lib/profile/goalProgress';
@@ -73,13 +75,16 @@ export default function ForYou() {
   const [chip, setChip] = useState('alle');
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { status } = useAuth();
+  const locked = status === 'anon'; // Stellen gibt es nur mit Konto
 
   // Bearbeitet wird auf /profil; hier wird nur gelesen
   const [saved] = useState(() => loadProfile(browserStorage()));
 
   useEffect(() => {
     // Dieselbe Anfrage wie "Alle Events": ohne Profilangaben (Spec AC-10)
-    Promise.all([api.getEvents({}), api.getJobs({}), api.getJobsMeta().catch(() => null)])
+    if (status === 'loading') return;
+    Promise.all([api.getEvents({}), status === 'anon' ? Promise.resolve([]) : api.getJobs({}), api.getJobsMeta().catch(() => null)])
       .then(([e, j, m]) => {
         setEvents(e);
         setJobs(j);
@@ -87,7 +92,7 @@ export default function ForYou() {
       })
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, []);
+  }, [status]);
 
   const active = isActive(saved);
   const result = useMemo(() => rankEvents(events, saved, { today: todayIso() }), [events, saved]);
@@ -212,17 +217,20 @@ export default function ForYou() {
       {!loading && !error && showJobs && (
         <section className="for-you-group">
           <h2 className="day-heading">Jobs & Praktika</h2>
-          {jobs.length === 0 && (
+          {locked && <JobTeasers meta={meta} limit={cut ? 3 : undefined} />}
+          {!locked && jobs.length === 0 && (
             <p className="hint">
               Noch keine Stellen. <Link to="/jobs/einreichen">Eine einreichen</Link>
             </p>
           )}
-          <div className="event-grid">
-            {(cut ? orderedJobs.slice(0, SHORT) : orderedJobs).map((r) => (
-              <JobCard key={r.item.id} job={r.item} meta={meta} reasons={r.reasons} />
-            ))}
-          </div>
-          {cut && orderedJobs.length > SHORT && (
+          {!locked && (
+            <div className="event-grid">
+              {(cut ? orderedJobs.slice(0, SHORT) : orderedJobs).map((r) => (
+                <JobCard key={r.item.id} job={r.item} meta={meta} reasons={r.reasons} />
+              ))}
+            </div>
+          )}
+          {!locked && cut && orderedJobs.length > SHORT && (
             <p className="hint">
               <button type="button" className="link-button" onClick={() => setChip('jobs')}>
                 Alle {orderedJobs.length} Stellen zeigen

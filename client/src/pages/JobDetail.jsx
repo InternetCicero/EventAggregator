@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
+import { useAuth } from '../lib/auth';
 import { httpHref, httpOrMailHref } from '../lib/safeUrl';
 import { VibeDisplay } from '../components/VibeSliders';
 import {
@@ -51,11 +52,25 @@ export default function JobDetail() {
     api.getJobsMeta().then(setMeta).catch(() => {});
   }, []);
 
+  const { status } = useAuth();
+
   useEffect(() => {
+    if (status === 'loading' || status === 'anon') return;
     setJob(null);
     setError(null);
     api.getJob(id).then(setJob).catch((e) => setError(e.message));
-  }, [id]);
+  }, [id, status]);
+
+  if (status === 'anon') {
+    return (
+      <div className="job-detail">
+        <p className="hint">
+          Stellen sind nur mit Konto sichtbar. <Link to="/anmelden">Melde dich an</Link>, um sie zu öffnen.
+        </p>
+        <Link to="/jobs">← Zurück zu den Stellen</Link>
+      </div>
+    );
+  }
 
   if (error) {
     return (
