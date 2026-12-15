@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { eventNote } from '../lib/network/eventNote';
@@ -119,6 +120,9 @@ export default function InvitePanel() {
       {mode === 'event' && <p className="hint">Der Code gilt 24 Stunden, bis zu 200 Personen können ihn nutzen. Jede Person bekommt die Notiz automatisch als Herkunft und sieht sie vor dem Bestätigen.</p>}
       {mode === 'profile' && <p className="hint">Dein fester Code für Visitenkarte, Folie oder Profilbild: kein Ablauf, beliebig oft nutzbar, nur du bist darauf. Du kannst ihn jederzeit beenden und einen neuen erzeugen.</p>}
       {error && <p role="alert">{error}</p>}
+      <p className="hint">
+        Schon viele Kontakte bei LinkedIn? <Link to="/netzwerk/import">Kontakte importieren</Link>
+      </p>
       {items?.length === 0 && <p className="hint">Noch kein aktiver Code.</p>}
       <ul className="invite-list">
         {items?.map((i) => (

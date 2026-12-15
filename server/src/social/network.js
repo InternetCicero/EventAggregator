@@ -26,6 +26,7 @@ function upsert(userId, fields, now = Date.now()) {
 function setLinkedin(userId, input) {
   if (input === '' || input === null || input === undefined) {
     upsert(userId, { linkedin_url: null, linkedin_visible: 0 });
+    require('./contactMatch').refreshKeys(userId);
     return { linkedinUrl: null };
   }
   const url = normalizeLinkedin(input);
@@ -34,6 +35,7 @@ function setLinkedin(userId, input) {
     throw new SocialError('Bitte die Adresse deines LinkedIn-Profils angeben, z. B. https://www.linkedin.com/in/dein-name');
   }
   upsert(userId, { linkedin_url: url });
+  require('./contactMatch').refreshKeys(userId);
   return { linkedinUrl: url };
 }
 

@@ -312,3 +312,11 @@ Ergänzt gegenüber den Ausgangsfragen:
 ## 11e. Stand Stufe J6 (Vorstellen)
 
 Umgesetzt: Auf jedem Kontakt gibt es „Vorstellen“. Man wählt einen zweiten eigenen Kontakt, einen festen Grund (gleiches Ziel, Branche, Event, passt zu einem Projekt) und optional einen Satz (höchstens 140 Zeichen, ohne Links oder Kontaktdaten). Beide Seiten sehen die Vorstellung unter Kontakte („Vorstellungen“) und der Punkt am Menü zählt sie mit. Erst wenn beide annehmen, entsteht die Verbindung, beide bekommen die Notiz „Vorgestellt von …“, die vorstellende Person erhält 2 XP (höchstens 10 je Woche). Ablehnen bleibt für alle anderen unsichtbar. Grenzen: 5 Vorstellungen je Woche, 20 offene, 14 Tage Laufzeit, nur zwischen Paaren ohne bestehende Verbindung und ohne Blockade. Tests: `server/test/introductions.test.js`, e2e in `e2e/tests/netzwerk.spec.js`.
+
+## 11f. Stand Stufe J3 (Import und Abgleich)
+
+Umgesetzt: Unter Kontakte → „+ Kontakt“ führt „Kontakte importieren“ zu einer Seite mit der LinkedIn-Anleitung in vier Schritten. Gelesen werden die LinkedIn-ZIP (Connections.csv und Contacts.csv, ohne Entpacken), eine CSV (Google, Outlook) oder eine vCard. Alles passiert im Browser. Zum Abgleich gehen nur SHA-256-Werte von E-Mail und LinkedIn-Kennung an den Server, der sie mit einem eigenen Schlüssel umrechnet und mit den Werten der Mitglieder vergleicht, die unter Ich → Sichtbarkeit „auffindbar“ eingeschaltet haben (Standard aus, nur mit freigegebenem Profil). Treffer zeigen Name und Level mit „Vernetzen“. Grenzen: 2000 Werte je Anfrage, 10 Abgleiche je Tag.
+
+Abweichung vom Entwurf: Das Adressbuch wird gar nicht gespeichert, auch nicht verschlüsselt im Konto. Das ist einfacher und datensparsamer. Wer später erneut abgleichen will, lädt die Datei wieder hoch. Noch nicht umgesetzt: Profilvorschläge aus der LinkedIn-Datei Profile.csv (wie beim CV-Import), und „Einladen“ von Nicht-Mitgliedern (bleibt bewusst beim Zugangscode, den du vergibst).
+
+Datenschutz: Verarbeitungsverzeichnis (2c-2) und Datenschutzerklärung sind ergänzt. Die DSFA-Vorprüfung sollte mit „auffindbar“ erneut angeschaut werden.

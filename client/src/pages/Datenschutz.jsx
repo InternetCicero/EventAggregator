@@ -192,6 +192,17 @@ export default function Datenschutz() {
             <li>
               Kontakte und Rangliste, nur wenn Sie sich vernetzen oder die Rangliste freigeben: Wer mit wem vernetzt ist (nur für die
               Beteiligten sichtbar) und, bei Freigabe, Ihr Name, Level und Ihre XP in der Rangliste für angemeldete Mitglieder.
+              Dazu gehören Einladungscodes zum Vernetzen (verschlüsselt, mit Ablauf), Ihre privaten Notizen zu Kontakten (verschlüsselt, nur für
+              Sie sichtbar), Vorstellungen zwischen zwei Ihrer Kontakte (beide müssen zustimmen) und, wenn Sie es eintragen, der Link zu Ihrem
+              LinkedIn-Profil, den nur Ihre Kontakte sehen.
+            </li>
+            <li>
+              Kontakte importieren und „auffindbar“, nur wenn Sie es selbst einschalten bzw. nutzen: Eine importierte Kontaktliste (z. B. der
+              LinkedIn-Export) wird nur in Ihrem Browser gelesen und weder hochgeladen noch gespeichert. Zum Abgleich gehen ausschließlich
+              Prüfwerte (SHA-256) von E-Mail-Adressen und LinkedIn-Kennungen an den Server; sie werden dort sofort mit den Werten von Mitgliedern
+              verglichen und nicht aufbewahrt. Wer „auffindbar“ einschaltet (Standard: aus), dessen E-Mail-Adresse und LinkedIn-Kennung werden
+              als gesalzene Prüfwerte gespeichert, bis die Einstellung ausgeschaltet oder das Konto gelöscht wird. Treffer sehen nur Name und
+              Level und können eine Anfrage senden.
             </li>
             <li>
               Projekte und Empfehlungen, nur wenn Sie sie selbst anlegen: Projekttexte und wer mitmacht (für angemeldete Mitglieder
