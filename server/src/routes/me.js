@@ -90,6 +90,11 @@ router.get('/invites/:token', wrap((req, res) => res.json(invites.preview(req.au
 router.post('/invites/:token/redeem', wrap((req, res) => res.json(invites.redeem(req.auth.userId, req.params.token, req.body || {}))));
 router.get('/suggestions', (req, res) => res.json(require('../social/suggestions').list(req.auth.userId)));
 router.put('/linkedin', wrap((req, res) => res.json(require('../social/network').setLinkedin(req.auth.userId, req.body?.url ?? ''))));
+// Kontakte importieren: Abgleich per Hash, „auffindbar“ (Standard aus)
+const contactMatch = require('../social/contactMatch');
+const matchLimiter = createLimiter({ windowMs: 24 * 3600_000, max: 10, key: (req) => `match:${req.auth.userId}`, message: 'Heute schon oft abgeglichen. Versuche es morgen wieder.' });
+router.put('/discoverable', wrap((req, res) => res.json(contactMatch.setDiscoverable(req.auth.userId, req.body?.on === true))));
+router.post('/import/match', matchLimiter, wrap((req, res) => res.json(contactMatch.match(req.auth.userId, req.body?.hashes))));
 // Vorstellen („Intro“)
 const intros = require('../social/introductions');
 router.get('/introductions', (req, res) => res.json(intros.listFor(req.auth.userId)));

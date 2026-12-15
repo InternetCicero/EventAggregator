@@ -62,6 +62,12 @@ async function mock(page, { loggedIn = true } = {}) {
     st.calls.push(`note:${JSON.parse(r.request().postData()).note}`);
     return json(r, { note: JSON.parse(r.request().postData()).note });
   });
+  // Kontakte importieren (Stufe J3); echte Logik: server/test/contact-match.test.js
+  st.matchBodies = [];
+  await page.route('**/api/me/import/match', (r) => {
+    st.matchBodies.push(r.request().postDataJSON());
+    return json(r, { items: [{ publicId: 'iiiiiiiiiiii', displayName: 'Ida', level: 2 }] });
+  });
   // Vorstellungen (Spec 7c); echte Logik: server/test/introductions.test.js
   st.intros = [];
   await page.route('**/api/me/introductions', (r) => {
@@ -271,4 +277,35 @@ test('Kontakte: „+ Kontakt“ steht bündig zur Segmentleiste', async ({ page 
     expect(Math.abs(btn.width - seg.width)).toBeLessThanOrEqual(0.5);
   }
   await expectNoPageOverflow(page);
+});
+
+test('Kontakte importieren: LinkedIn-Datei lesen, nur Hashes senden, Treffer vernetzen', async ({ page }) => {
+  const problems = watchPage(page);
+  const st = await mock(page);
+  await page.goto('/netzwerk/import');
+  await expect(page.getByRole('heading', { name: 'So geht’s mit LinkedIn' })).toBeVisible();
+  const csv = 'Notes:\n"Manche E-Mail-Adressen fehlen."\n\nFirst Name,Last Name,URL,Email Address,Company,Position,Connected On\nIda,Muster,https://www.linkedin.com/in/ida-muster,,X,Y,01 Nov 2026\nJan,K,,jan@example.org,X,Y,01 Nov 2026\n';
+  await page.locator('input[type=file]').setInputFiles({ name: 'Connections.csv', mimeType: 'text/csv', buffer: Buffer.from(csv) });
+  await expect(page.getByText(/2 Kontakte aus CSV gelesen/)).toBeVisible();
+  await expectNoPageOverflow(page);
+  await page.getByRole('button', { name: 'Mit Mitgliedern abgleichen' }).click();
+  await expect(page.getByRole('heading', { name: 'Gefunden (1)' })).toBeVisible();
+  const sent = JSON.stringify(st.matchBodies);
+  expect(sent).not.toContain('example.org');
+  expect(sent).not.toContain('ida-muster');
+  expect(st.matchBodies[0].hashes).toHaveLength(2);
+  expect(st.matchBodies[0].hashes.every((h) => /^[0-9a-f]{64}$/.test(h.h))).toBe(true);
+  await page.getByRole('button', { name: 'Vernetzen mit Ida' }).click();
+  expect(st.calls).toContain('connect');
+  await expect(page.getByText('Anfrage an Ida gesendet.')).toBeVisible();
+  expectClean(problems);
+});
+
+test('Kontakte importieren: Datei ohne brauchbare Spalten gibt einen Hinweis', async ({ page }) => {
+  const problems = watchPage(page);
+  await mock(page);
+  await page.goto('/netzwerk/import');
+  await page.locator('input[type=file]').setInputFiles({ name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') });
+  await expect(page.getByText('Darin war nichts, womit ein Abgleich geht.')).toBeVisible();
+  expectClean(problems);
 });

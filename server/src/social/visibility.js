@@ -13,6 +13,7 @@ function get(userId) {
     showLeaderboardContacts: Boolean(net.leaderboard_contacts) && hasProfile && Boolean(row?.show_profile),
     linkedinVisible: Boolean(net.linkedin_visible) && Boolean(net.linkedin_url) && hasProfile && Boolean(row?.show_profile),
     linkedinUrl: net.linkedin_url ?? null,
+    discoverable: Boolean(net.discoverable) && hasProfile && Boolean(row?.show_profile),
     askedAt: row?.asked_at ?? null,
     showProfile: Boolean(row?.show_profile) && hasProfile,
     showAttendance: Boolean(row?.show_attendance) && hasProfile && Boolean(row?.show_profile),

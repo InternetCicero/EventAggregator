@@ -22,4 +22,4 @@ Freiwillige, ausdrücklich freigegebene Profile von Studierenden (Anzeigename, K
 
 ## Ergebnis (vorläufig)
 
-Höchstens ein Kriterium trifft ansatzweise zu (Bewertung durch Level). Eine DSFA ist nach dieser Vorarbeit voraussichtlich **nicht** erforderlich. Die Entscheidung ist zu dokumentieren und mit wachsendem Funktionsumfang (Stufen F bis I: Vernetzen, Rangliste, Projekte, Empfehlungen) erneut zu prüfen. Risikominderung: privat als Standard, getrennte Freigaben, Blockieren, Melden, Ausblenden, Löschung, Zugangscodes.
+Höchstens ein Kriterium trifft ansatzweise zu (Bewertung durch Level). Eine DSFA ist nach dieser Vorarbeit voraussichtlich **nicht** erforderlich. Die Entscheidung ist zu dokumentieren und mit wachsendem Funktionsumfang (Stufen F bis I: Vernetzen, Rangliste, Projekte, Empfehlungen; Netzwerk J1 bis J6: Codes, Import mit „auffindbar“, Vorstellen) erneut zu prüfen. Risikominderung: privat als Standard, getrennte Freigaben, Blockieren, Melden, Ausblenden, Löschung, Zugangscodes.

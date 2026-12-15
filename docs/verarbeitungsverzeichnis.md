@@ -60,6 +60,18 @@ Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten 
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. b (Kontakte), lit. a (Rangliste, Freigabe widerrufbar) |
 | Löschfristen | mit dem Konto; Kontakte jederzeit lösbar |
 
+### 2c-2. Kontakte importieren und „auffindbar“ (Netzwerk Stufe J3)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Mitglieder wiederfinden, die man schon kennt, ohne Suche oder Verzeichnis |
+| Daten | Kontaktliste des Nutzers nur im Browser (wird nicht übertragen oder gespeichert). Zum Abgleich: SHA-256-Werte von E-Mail und LinkedIn-Kennung, serverseitig mit HMAC (Schlüssel aus dem Pepper) in einen Suchwert umgerechnet, nur für die Dauer der Anfrage. Für auffindbare Mitglieder: gesalzene Suchwerte ihrer E-Mail und LinkedIn-Kennung (`member_network.match_*_key`) |
+| Sichtbarkeit | Treffer sehen nur Name und Level. Auffindbar nur nach Einschalten (Standard aus) und nur mit freigegebenem Profil |
+| Schutz | höchstens 2000 Werte je Anfrage und 10 Abgleiche je Tag; Nichttreffer werden nicht gespeichert oder protokolliert; Blockierte und bereits Verbundene tauchen nicht auf |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. a (Einschalten von „auffindbar“, jederzeit widerrufbar); lit. b für die Nutzung des Abgleichs |
+| Löschfristen | Suchwerte werden beim Ausschalten gelöscht, sonst mit dem Konto |
+| Hinweis | Mit dem Abgleich erfährt der Nutzer nur von Mitgliedern, die es erlaubt haben. Das Risiko, per Raten einzelner Adressen Treffer zu prüfen, ist durch Opt-in, Tageslimit und Profilfreigabe begrenzt. |
+
 ### 2d. Projekte und Empfehlungen (Vision Stufe G)
 
 | Feld | Inhalt |
