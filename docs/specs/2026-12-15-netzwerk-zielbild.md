@@ -261,6 +261,16 @@ Laurenz hat dort schon gute Ideen identifiziert. Diese Unterlagen waren in der N
 |---|---|---|
 | (noch offen) | | |
 
+## 11c. Umsetzungsstand J1 (Abweichungen von diesem Entwurf)
+
+Umgesetzt: Einladungscodes/QR (persönlich 14 Tage/1 Nutzung, Event 24 Stunden/200 Nutzungen, höchstens 3 aktive), Herkunftsnotiz für beide Seiten, private verschlüsselte Notiz je Kontakt, Kontakte-Seite mit Filter und „+ Kontakt“, Umschalter Liste · Rangliste, Rangliste „Meine Kontakte“, Export ohne Code. Abweichungen:
+
+- **Vorschau nur mit Anmeldung** (`GET /api/me/invites/:token`) statt öffentlich: kein öffentlicher Zugriff auf Namen, einheitliche 404.
+- **Code im Besitz des Einladenden verschlüsselt gespeichert** (zusätzlich zum Hash), damit der QR erneut angezeigt werden kann.
+- **Rangliste „Kontakte“** zeigt Verbundene mit der bestehenden Ranglisten-Freigabe. Die Dreifach-Freigabe (`none`/`contacts`/`all`) und „nur Kontakte“ als Voreinstellung (Entscheidung 4) folgen in J2 mit der Sichtbarkeits-Abfrage.
+- **Punkt für Neues am Menüpunkt „Netzwerk“** und die Vorbelegung der Notiz mit dem Event-Namen aus den Zusagen folgen später.
+- Der Reiter „Rangliste“ ist entfallen, die Adresse `/netzwerk/rangliste` bleibt.
+
 ## 12. Was in der Anfrage noch fehlte
 
 Ergänzt gegenüber den Ausgangsfragen:
