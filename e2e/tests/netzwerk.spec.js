@@ -252,3 +252,23 @@ test('Kontakte: zwei Kontakte einander vorstellen (Grund und ein Satz)', async (
   expect(st.calls).toContain('introduce:aaaaaaaaaaaa>hhhhhhhhhhhh:event:Beide beim Gründerabend');
   expectClean(problems);
 });
+
+test('Kontakte: „+ Kontakt“ steht bündig zur Segmentleiste', async ({ page }, testInfo) => {
+  await mock(page);
+  await page.goto('/');
+  await page.getByRole('navigation', { name: 'Hauptmenü' }).getByRole('link', { name: 'Netzwerk' }).click();
+  const button = page.getByRole('button', { name: '+ Kontakt' });
+  await expect(button).toBeVisible();
+  const seg = await page.locator('.toolbar .segmented').first().boundingBox();
+  const btn = await button.boundingBox();
+  if (testInfo.project.name === 'desktop') {
+    // gleiche Höhe und gleiche Ober-/Unterkante in einer Reihe
+    expect(Math.abs(btn.y - seg.y)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(btn.height - seg.height)).toBeLessThanOrEqual(0.5);
+  } else {
+    // Mobil: eigene Zeile, volle Breite wie die Segmentleiste
+    expect(Math.abs(btn.x - seg.x)).toBeLessThanOrEqual(0.5);
+    expect(Math.abs(btn.width - seg.width)).toBeLessThanOrEqual(0.5);
+  }
+  await expectNoPageOverflow(page);
+});
