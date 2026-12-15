@@ -233,6 +233,68 @@ Werte (alle Pflicht bei eingeschalteten Konten, `PUBLIC_ORIGIN` nur mit `https:/
 sudo bash /opt/eventaggregator/deploy/backup.sh
 ```
 
+## 11. IPv6 und DNS für student.laurenz-polanski.de
+
+**Warum:** Bei manitu gilt für alle Subdomains ein Platzhalter `*.laurenz-polanski.de` (A und AAAA), der auf das Webhosting der Hauptseite zeigt. `student` hat einen eigenen A-Eintrag auf die VM, aber keinen eigenen AAAA-Eintrag. Geräte mit IPv6 landen deshalb beim manitu-Server: dort erscheint die Hauptseite mit der Warnung „Nicht sicher", weil das Zertifikat nicht zu `student.` passt. Die VM braucht darum eine eigene IPv6-Adresse, auf die ein AAAA-Eintrag für `student` zeigt.
+
+**Variante A, ohne Änderung in der Cloud (aktuell gewählt):** Nur bei manitu die IPv6-Antwort für `student` entfernen, sodass nur noch IPv4 (die VM) übrig bleibt.
+
+1. Im manitu-DNS der Domain die Einträge ansehen. Gibt es einen eigenen **AAAA**-Eintrag für `student`, löschen.
+2. Gibt es keinen, kommt die Antwort vom Platzhalter-AAAA `*` (Ziel `2a00:1828:3000::1:35c0:2`). Diesen AAAA-Eintrag `*` löschen. Die Hauptseite behält ihren eigenen AAAA-Eintrag für `laurenz-polanski.de`. Andere Subdomains, die nur über den Platzhalter liefen, haben danach kein IPv6 mehr und laufen nur noch über IPv4, das ist unkritisch. Die A-Einträge bleiben unverändert.
+3. Kontrolle mit dem DoH-Befehl unten: die AAAA-Antwort für `student` muss leer sein. Wegen der TTL von 24 Stunden kann es bis zu einen Tag dauern, bis alle Geräte den neuen Stand haben.
+
+**Variante B, mit IPv6 auf der VM (später, falls gewünscht):**
+
+**Reihenfolge für Variante B (zuerst die VM, dann DNS, sonst läuft IPv6 ins Leere):**
+
+1. **Subnetz auf Dual-Stack stellen** (Cloud Console: VPC-Netzwerk, Subnetz der Region `us-central1`, Bearbeiten, IP-Stack-Typ „IPv4 und IPv6", IPv6-Zugriffstyp „Extern"). Zeigt die Console das für das Standardnetz nicht an, das Netzwerk zuerst auf den Modus „benutzerdefiniert" umstellen (verlustfrei). Als Befehl, mit dem Namen des Subnetzes aus der Konsole:
+
+```bash
+gcloud compute networks subnets update SUBNETZ --region=us-central1 --stack-type=IPV4_IPV6 --ipv6-access-type=EXTERNAL --project=n8n-kalender-498513
+```
+
+2. **Die VM auf Dual-Stack stellen** (VM stoppen ist nicht nötig, die Netzwerkschnittstelle wird geändert):
+
+```bash
+gcloud compute instances network-interfaces update event-aggregator --network-interface=nic0 --stack-type=IPV4_IPV6 --zone=us-central1-a --project=n8n-kalender-498513
+```
+
+3. **Die IPv6-Adresse ablesen** (Feld `ipv6AccessConfigs[0].externalIpv6`):
+
+```bash
+gcloud compute instances describe event-aggregator --zone=us-central1-a --project=n8n-kalender-498513 --format="value(networkInterfaces[0].ipv6AccessConfigs[0].externalIpv6)"
+```
+
+4. **Firewall für IPv6 öffnen.** Die Regeln „HTTP/HTTPS zulassen" gelten nur für IPv4. Eigene Regeln anlegen (Netzwerk anpassen, falls nicht `default`):
+
+```bash
+gcloud compute firewall-rules create allow-http-https-ipv6 --network=default --direction=INGRESS --action=ALLOW --rules=tcp:80,tcp:443 --source-ranges=::/0 --project=n8n-kalender-498513
+```
+
+5. **nginx hört auf IPv6.** In `/etc/nginx/sites-available/eventaggregator` muss im HTTPS-Block neben `listen 443 ssl;` auch `listen [::]:443 ssl;` stehen (certbot trägt es meist ein, sonst ergänzen). Dann:
+
+```bash
+sudo nginx -t && sudo systemctl reload nginx
+```
+
+6. **Von der VM aus prüfen**, dass IPv6 antwortet (`ADRESSE` durch die IPv6 aus Schritt 3 ersetzen):
+
+```bash
+curl -6 -sI --resolve student.laurenz-polanski.de:443:[ADRESSE] https://student.laurenz-polanski.de/ | head -3
+```
+
+7. **Erst jetzt DNS bei manitu:** Für `student` einen eigenen **AAAA**-Eintrag mit der IPv6 aus Schritt 3 anlegen. Der A-Eintrag auf `35.208.233.8` bleibt. Die TTL beträgt 24 Stunden, bis alle Geräte den neuen Stand haben, kann es einen Tag dauern. Ohne den eigenen AAAA-Eintrag gewinnt weiter der Platzhalter.
+
+**Kontrolle** (zeigt die Einträge, die öffentliche Resolver sehen; bei Variante A darf keine Adresse zurückkommen):
+
+```bash
+curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=student.laurenz-polanski.de&type=AAAA'
+```
+
+Bei Variante B muss die Antwort die IPv6 der VM zeigen, nicht `2a00:1828:3000::1:35c0:2` (manitu). Dann im Browser `https://student.laurenz-polanski.de` öffnen: Schloss-Symbol, Student Hub.
+
+**Bei Problemen:** Als Notlösung den Platzhalter-AAAA `*` bei manitu löschen, falls der Anbieter das erlaubt. Dann haben aber auch andere Subdomains keinen IPv6-Eintrag mehr. Und: `ping6`/IPv6 von der VM nach außen funktioniert nur, wenn das Subnetz „Extern" ist.
+
 ## Bekannte Grenzen dieser Konfiguration
 
 - **1GB RAM**: Chromium (Playwright) läuft, aber nicht mehrere Scrape-Läufe
