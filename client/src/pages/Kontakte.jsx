@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import ContactsSwitch from '../components/ContactsSwitch';
+import InvitePanel from '../components/InvitePanel';
 import NetworkTabs from '../components/NetworkTabs';
 import { useAuth } from '../lib/auth';
 
@@ -13,11 +15,51 @@ function Row({ m, children }) {
   );
 }
 
-// Netzwerk -> Kontakte: Anfragen, vernetzte Mitglieder (Spec 2026-12-14-vernetzen-rangliste)
+// Notiz zu einem Kontakt: nur für mich sichtbar, ein Satz
+function Note({ m, onSaved }) {
+  const [editing, setEditing] = useState(false);
+  const [text, setText] = useState(m.note || '');
+  const [error, setError] = useState(null);
+  const save = async (e) => {
+    e.preventDefault();
+    try {
+      await api.auth.setConnectionNote(m.publicId, text);
+      setEditing(false);
+      setError(null);
+      onSaved();
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+  if (!editing)
+    return (
+      <>
+        {m.note && <span className="contact-note">„{m.note}“</span>}
+        <button type="button" className="btn-ghost" onClick={() => setEditing(true)} aria-label={`Notiz zu ${m.displayName} ${m.note ? 'ändern' : 'hinzufügen'}`}>
+          {m.note ? 'Notiz ändern' : 'Notiz'}
+        </button>
+      </>
+    );
+  return (
+    <form className="contact-note-form" onSubmit={save}>
+      <input type="text" value={text} maxLength={200} aria-label={`Notiz zu ${m.displayName}`} placeholder="Woher kennst du die Person?" onChange={(e) => setText(e.target.value)} />
+      <button type="submit">Speichern</button>
+      <button type="button" className="btn-ghost" onClick={() => setEditing(false)}>
+        Abbrechen
+      </button>
+      {error && <span role="alert">{error}</span>}
+    </form>
+  );
+}
+
+// Netzwerk -> Kontakte: eine Liste, Anfragen oben, „+ Kontakt“ als einzige Hauptaktion (Spec 2026-12-15-netzwerk-zielbild)
 export default function Kontakte() {
   const { status } = useAuth();
   const [data, setData] = useState(null);
   const [msg, setMsg] = useState(null);
+  const [adding, setAdding] = useState(false);
+  const [filter, setFilter] = useState('alle');
+  const [query, setQuery] = useState('');
   const load = useCallback(() => api.auth.connections().then(setData).catch((e) => setMsg(e.message)), []);
   useEffect(() => {
     if (status === 'user') load();
@@ -40,45 +82,60 @@ export default function Kontakte() {
       setMsg(e.message);
     }
   };
+  const open = (data?.incoming.length ?? 0) + (data?.outgoing.length ?? 0);
+  const needle = query.trim().toLowerCase();
+  const connected = data?.connected.filter((m) => !needle || m.displayName.toLowerCase().includes(needle) || (m.note || '').toLowerCase().includes(needle)) ?? [];
   return (
     <div className="event-list-page">
       <NetworkTabs />
       <div className="page-intro">
         <h1>Kontakte</h1>
-        <p className="hint">Vernetzt seid ihr, wenn beide zustimmen. Das bringt beiden XP. Mitglieder findest du bei Events unter „Wer ist dabei?“.</p>
+        <p className="hint">Vernetzt seid ihr, wenn beide zustimmen. Das bringt beiden XP. Mitglieder findest du bei Events unter „Wer ist dabei?“ oder du vernetzt dich per Code.</p>
       </div>
+      <div className="toolbar">
+        <ContactsSwitch />
+        <button type="button" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>
+          + Kontakt
+        </button>
+      </div>
+      {adding && <InvitePanel />}
       {data && (
         <>
-          <section>
-            <h2 className="day-heading">Anfragen an dich ({data.incoming.length})</h2>
-            {data.incoming.length === 0 && <p className="hint">Keine offenen Anfragen.</p>}
-            <ul className="attendance-list">
-              {data.incoming.map((m) => (
-                <Row key={m.publicId} m={m}>
-                  <button type="button" onClick={act(() => api.auth.acceptConnection(m.publicId), 'Vernetzt')}>
-                    Annehmen
-                  </button>
-                  <button type="button" className="btn-ghost" onClick={act(() => api.auth.declineConnection(m.publicId), 'Abgelehnt')}>
-                    Ablehnen
-                  </button>
-                </Row>
-              ))}
-            </ul>
-          </section>
-          <section>
-            <h2 className="day-heading">Vernetzt ({data.connected.length})</h2>
-            {data.connected.length === 0 && <p className="hint">Noch niemand. Schau bei einem Event auf „Wer ist dabei?“.</p>}
-            <ul className="attendance-list">
-              {data.connected.map((m) => (
-                <Row key={m.publicId} m={m}>
-                  <button type="button" className="btn-ghost" onClick={act(() => api.auth.removeConnection(m.publicId), 'Getrennt')} aria-label={`Verbindung trennen: ${m.displayName}`}>
-                    Trennen
-                  </button>
-                </Row>
-              ))}
-            </ul>
-          </section>
-          {data.outgoing.length > 0 && (
+          <div className="toolbar">
+            <div className="segmented" role="group" aria-label="Filter">
+              <button type="button" className={filter === 'alle' ? 'seg is-active' : 'seg'} aria-pressed={filter === 'alle'} onClick={() => setFilter('alle')}>
+                Alle
+              </button>
+              <button type="button" className={filter === 'anfragen' ? 'seg is-active' : 'seg'} aria-pressed={filter === 'anfragen'} onClick={() => setFilter('anfragen')}>
+                Anfragen{open > 0 ? ` (${open})` : ''}
+              </button>
+            </div>
+            {filter === 'alle' && data.connected.length > 5 && (
+              <label className="contact-search">
+                <span className="visually-hidden">In Kontakten suchen</span>
+                <input type="search" value={query} placeholder="In deinen Kontakten suchen" onChange={(e) => setQuery(e.target.value)} />
+              </label>
+            )}
+          </div>
+          {(data.incoming.length > 0 || filter === 'anfragen') && (
+            <section>
+              <h2 className="day-heading">Anfragen an dich ({data.incoming.length})</h2>
+              {data.incoming.length === 0 && <p className="hint">Keine offenen Anfragen.</p>}
+              <ul className="attendance-list">
+                {data.incoming.map((m) => (
+                  <Row key={m.publicId} m={m}>
+                    <button type="button" onClick={act(() => api.auth.acceptConnection(m.publicId), 'Vernetzt')}>
+                      Annehmen
+                    </button>
+                    <button type="button" className="btn-ghost" onClick={act(() => api.auth.declineConnection(m.publicId), 'Abgelehnt')}>
+                      Ablehnen
+                    </button>
+                  </Row>
+                ))}
+              </ul>
+            </section>
+          )}
+          {data.outgoing.length > 0 && (filter === 'anfragen' || data.connected.length === 0) && (
             <section>
               <h2 className="day-heading">Deine offenen Anfragen ({data.outgoing.length})</h2>
               <ul className="attendance-list">
@@ -86,6 +143,23 @@ export default function Kontakte() {
                   <Row key={m.publicId} m={m}>
                     <button type="button" className="btn-ghost" onClick={act(() => api.auth.removeConnection(m.publicId), 'Zurückgezogen')} aria-label={`Anfrage zurückziehen: ${m.displayName}`}>
                       Zurückziehen
+                    </button>
+                  </Row>
+                ))}
+              </ul>
+            </section>
+          )}
+          {filter === 'alle' && (
+            <section>
+              <h2 className="day-heading">Vernetzt ({data.connected.length})</h2>
+              {data.connected.length === 0 && <p className="hint">Noch niemand. Zeig einen Code mit „+ Kontakt“ oder schau bei einem Event auf „Wer ist dabei?“.</p>}
+              {data.connected.length > 0 && connected.length === 0 && <p className="hint">Keine Treffer.</p>}
+              <ul className="attendance-list">
+                {connected.map((m) => (
+                  <Row key={m.publicId} m={m}>
+                    <Note m={m} onSaved={load} />
+                    <button type="button" className="btn-ghost" onClick={act(() => api.auth.removeConnection(m.publicId), 'Getrennt')} aria-label={`Verbindung trennen: ${m.displayName}`}>
+                      Trennen
                     </button>
                   </Row>
                 ))}

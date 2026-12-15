@@ -20,6 +20,7 @@ import Statistik from './pages/Statistik';
 import Sichtbarkeit from './pages/Sichtbarkeit';
 import Kontakte from './pages/Kontakte';
 import Rangliste from './pages/Rangliste';
+import Einladung from './pages/Einladung';
 import Projekte from './pages/Projekte';
 import ProjektDetail from './pages/ProjektDetail';
 import Empfehlungen from './pages/Empfehlungen';
@@ -124,6 +125,7 @@ export default function App() {
           <Route path="/sichtbarkeit" element={<Sichtbarkeit />} />
           <Route path="/netzwerk" element={<Kontakte />} />
           <Route path="/netzwerk/rangliste" element={<Rangliste />} />
+          <Route path="/netzwerk/einladung/:token" element={<Einladung />} />
           <Route path="/netzwerk/projekte" element={<Projekte />} />
           <Route path="/netzwerk/projekte/:id" element={<ProjektDetail />} />
           <Route path="/netzwerk/empfehlungen" element={<Empfehlungen />} />
