@@ -95,6 +95,11 @@ export default function Sichtbarkeit() {
       const next = { ...current(), showLeaderboard: value === 'alle', showLeaderboardContacts: value !== 'nicht' };
       setVis({ ...(await api.auth.setVisibility(next)), profile: vis.profile });
     }, 'Gespeichert.');
+  const setDiscoverable = (e) =>
+    run(async () => {
+      await api.auth.setDiscoverable(e.target.checked);
+      setVis({ ...(await api.auth.visibility()), profile: vis.profile });
+    }, e.target.checked ? 'Du bist jetzt über Kontaktlisten auffindbar.' : 'Du bist nicht mehr über Kontaktlisten auffindbar.');
   const saveLinkedin = (e) => {
     e.preventDefault();
     return run(async () => {
@@ -205,6 +210,12 @@ export default function Sichtbarkeit() {
           <label className="check-row">
             <input type="checkbox" checked={Boolean(vis.linkedinVisible)} disabled={!vis.showProfile || !vis.linkedinUrl || busy} onChange={setFlag('linkedinVisible')} /> Nur Verbundene sehen den Link zu meinem LinkedIn-Profil
           </label>
+          <label className="check-row">
+            <input type="checkbox" checked={Boolean(vis.discoverable)} disabled={!vis.showProfile || busy} onChange={setDiscoverable} /> Andere dürfen mich über ihre importierte Kontaktliste finden
+          </label>
+          <p className="hint">
+            Wer meine E-Mail-Adresse oder meinen LinkedIn-Link schon kennt, sieht mich dann als Treffer und kann mir eine Anfrage schicken. Verglichen werden nur Prüfwerte, nie die Adresse selbst. Standard: aus.
+          </p>
           {vis.profile?.hiddenByAdmin && <p className="hint">Dein Profil wurde vom Betreiber ausgeblendet.</p>}
           {vis.profile?.publicId && vis.showProfile && (
             <p>

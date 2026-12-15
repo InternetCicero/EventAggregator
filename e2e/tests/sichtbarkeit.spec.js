@@ -33,6 +33,10 @@ async function mock(page, { asked = null } = {}) {
     if (!url) st.vis.linkedinVisible = false;
     return json(r, { linkedinUrl: st.vis.linkedinUrl });
   });
+  await page.route('**/api/me/discoverable', (r) => {
+    st.vis.discoverable = JSON.parse(r.request().postData()).on === true;
+    return json(r, { discoverable: st.vis.discoverable });
+  });
   await page.route('**/api/me/visibility/asked', (r) => {
     st.askedCalls += 1;
     st.vis.askedAt = 1;
@@ -109,6 +113,22 @@ test('Rangliste nicht/nur Kontakte/alle und LinkedIn-Link nur für Verbundene (S
   await expect(link).toBeEnabled();
   await link.click();
   await expect.poll(() => st.vis.linkedinVisible).toBe(true);
+  await expectNoPageOverflow(page);
+  expectClean(problems);
+});
+
+test('Sichtbarkeit: „auffindbar“ für Kontaktlisten ist standardmäßig aus und lässt sich einschalten', async ({ page }) => {
+  const problems = watchPage(page);
+  const st = await mock(page, { asked: 1 });
+  st.vis = { ...st.vis, showProfile: true, hasProfile: true, profile: { publicId: 'abcdef123456', displayName: 'Lena K', bio: '', studySubject: '', city: '', goalKinds: [], styleType: null } };
+  await page.goto('/sichtbarkeit');
+  const box = page.getByRole('checkbox', { name: /über ihre importierte Kontaktliste finden/ });
+  await expect(box).toBeVisible();
+  await expect(box).not.toBeChecked();
+  await box.click();
+  await expect.poll(() => st.vis.discoverable).toBe(true);
+  await expect(page.getByText('Du bist jetzt über Kontaktlisten auffindbar.')).toBeVisible();
+  await expect(box).toBeChecked();
   await expectNoPageOverflow(page);
   expectClean(problems);
 });
