@@ -123,7 +123,7 @@ const profile = (auth) => ({
   lastLoginAt: auth.lastLoginAt,
 });
 
-router.get('/me', requireUser, (req, res) => res.json(profile(req.auth)));
+router.get('/me', requireUser, (req, res) => res.json({ ...profile(req.auth), network: { incoming: require('../social/connections').countIncoming(req.auth.userId) } }));
 
 router.get('/me/export', requireUser, (req, res) => {
   const data = {};

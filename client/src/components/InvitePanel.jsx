@@ -1,11 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
+import { eventNote } from '../lib/network/eventNote';
 import QrCode from './QrCode';
 
 const MODES = [
   ['personal', 'Persönlich'],
   ['event', 'Event (24 Stunden)'],
+  ['profile', 'Fester Code'],
 ];
+const TITLES = { personal: 'Persönlicher Code', event: 'Event-Code', profile: 'Fester Code' };
 const inviteUrl = (token) => `${window.location.origin}/netzwerk/einladung/${token}`;
 const until = (ts) => new Date(ts).toLocaleString('de-DE', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
 
@@ -22,11 +25,12 @@ function Code({ item, onEnd }) {
   };
   return (
     <li className="invite-code">
-      <QrCode text={url} label={item.mode === 'event' ? 'QR-Code für dein Event' : 'QR-Code für deine Einladung'} />
+      <QrCode text={url} label={item.mode === 'event' ? 'QR-Code für dein Event' : item.mode === 'profile' ? 'QR-Code für dein Profil' : 'QR-Code für deine Einladung'} />
       <div className="invite-meta">
-        <strong>{item.mode === 'event' ? 'Event-Code' : 'Persönlicher Code'}</strong>
+        <strong>{TITLES[item.mode]}</strong>
         <span className="hint">
-          {item.note ? `„${item.note}“ · ` : ''}gilt bis {until(item.expiresAt)} · {item.uses} von {item.maxUses} genutzt
+          {item.note ? `„${item.note}“ · ` : ''}
+          {item.expiresAt ? `gilt bis ${until(item.expiresAt)} · ${item.uses} von ${item.maxUses} genutzt` : `ohne Ablauf · ${item.uses}× genutzt`}
         </span>
         <div className="profile-actions">
           <button type="button" onClick={copy}>
@@ -37,7 +41,7 @@ function Code({ item, onEnd }) {
               Teilen
             </button>
           )}
-          <button type="button" className="btn-ghost" onClick={() => onEnd(item.id)} aria-label={`Code beenden: ${item.mode === 'event' ? 'Event-Code' : 'Persönlicher Code'}`}>
+          <button type="button" className="btn-ghost" onClick={() => onEnd(item.id)} aria-label={`Code beenden: ${TITLES[item.mode]}`}>
             Beenden
           </button>
         </div>
@@ -58,6 +62,19 @@ export default function InvitePanel() {
   useEffect(() => {
     load();
   }, [load]);
+  // Event-Modus: Notiz mit dem Event von heute vorbelegen, wenn man dort zugesagt hat (nur ein Vorschlag, änderbar)
+  const [prefilled, setPrefilled] = useState(false);
+  useEffect(() => {
+    if (mode !== 'event' || prefilled) return undefined;
+    let live = true;
+    api.auth
+      .attendance()
+      .then((r) => live && (setNote((n) => n || eventNote(r.items)), setPrefilled(true)))
+      .catch(() => {});
+    return () => {
+      live = false;
+    };
+  }, [mode, prefilled]);
   const create = async () => {
     setBusy(true);
     setError(null);
@@ -92,7 +109,7 @@ export default function InvitePanel() {
           ))}
         </div>
         <label className="invite-note">
-          <span>{mode === 'event' ? 'Notiz für alle, die du hier triffst' : 'Notiz (nur für euch beide, optional)'}</span>
+          <span>{mode === 'event' ? 'Notiz für alle, die du hier triffst' : mode === 'profile' ? 'Notiz für alle, die dich so finden (optional)' : 'Notiz (nur für euch beide, optional)'}</span>
           <input type="text" value={note} maxLength={60} placeholder="z. B. Karrieremesse TU, 15.12." onChange={(e) => setNote(e.target.value)} />
         </label>
         <button type="button" onClick={create} disabled={busy || (items?.length ?? 0) >= max}>
@@ -100,6 +117,7 @@ export default function InvitePanel() {
         </button>
       </div>
       {mode === 'event' && <p className="hint">Der Code gilt 24 Stunden, bis zu 200 Personen können ihn nutzen. Jede Person bekommt die Notiz automatisch als Herkunft und sieht sie vor dem Bestätigen.</p>}
+      {mode === 'profile' && <p className="hint">Dein fester Code für Visitenkarte, Folie oder Profilbild: kein Ablauf, beliebig oft nutzbar, nur du bist darauf. Du kannst ihn jederzeit beenden und einen neuen erzeugen.</p>}
       {error && <p role="alert">{error}</p>}
       {items?.length === 0 && <p className="hint">Noch kein aktiver Code.</p>}
       <ul className="invite-list">

@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 16;
+const CURRENT_SCHEMA_VERSION = 18;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -692,6 +692,33 @@ db.exec(`
     updated_at INTEGER NOT NULL,
     PRIMARY KEY (user_id, other_user_id)
   );
+  -- Stufe J2: Netzwerk-Einstellungen je Mitglied (Rangliste nur für Kontakte, LinkedIn-Link nur für Verbundene)
+  CREATE TABLE IF NOT EXISTS member_network (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    leaderboard_contacts INTEGER NOT NULL DEFAULT 0,
+    linkedin_url TEXT,
+    linkedin_visible INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  );
+  -- Stufe J6: Vorstellen ("Intro"). user_a ist immer die kleinere Nutzer-Nr. Antworten: 'yes' oder 'no'; die Note ist verschlüsselt.
+  CREATE TABLE IF NOT EXISTS introductions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    introducer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_a INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_b INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    reason TEXT NOT NULL CHECK (reason IN ('ziel', 'branche', 'event', 'projekt')),
+    note_enc TEXT,
+    resp_a TEXT CHECK (resp_a IN ('yes', 'no')),
+    resp_b TEXT CHECK (resp_b IN ('yes', 'no')),
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done', 'declined')),
+    created_at INTEGER NOT NULL,
+    done_at INTEGER,
+    UNIQUE (introducer_id, user_a, user_b),
+    CHECK (user_a < user_b)
+  );
+  CREATE INDEX IF NOT EXISTS idx_intro_a ON introductions(user_a, status);
+  CREATE INDEX IF NOT EXISTS idx_intro_b ON introductions(user_b, status);
+  CREATE INDEX IF NOT EXISTS idx_intro_introducer ON introductions(introducer_id, created_at);
   -- Stufe I: freigeschaltete geschützte Ressourcen (Punkte = verdiente XP minus ausgegebene Kosten)
   CREATE TABLE IF NOT EXISTS unlocks (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -702,6 +729,13 @@ db.exec(`
     PRIMARY KEY (user_id, resource_id)
   );
 `);
+
+// Stufe J2: fester Code (ohne Ablauf, mehrfach nutzbar). Kein neuer Modus in der CHECK-Bedingung (SQLite kann sie nicht ändern,
+// ohne die Tabelle samt Nutzungen neu zu bauen), sondern ein Merkmal.
+const inviteColumns = db.prepare('PRAGMA table_info(invites)').all().map((c) => c.name);
+if (!inviteColumns.includes('permanent')) {
+  db.exec('ALTER TABLE invites ADD COLUMN permanent INTEGER NOT NULL DEFAULT 0');
+}
 
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {
   db.pragma(`user_version = ${CURRENT_SCHEMA_VERSION}`);

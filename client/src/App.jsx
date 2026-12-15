@@ -58,11 +58,13 @@ function useTracking() {
 
 // Netzwerk gibt es nur mit Konto (Vision: Kern trägt allein, Netzwerk obendrauf)
 function NetworkLink({ sectionClass }) {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   if (status !== 'user') return null;
+  const open = user?.network?.incoming ?? 0;
   return (
     <NavLink to="/netzwerk" end className={sectionClass('netzwerk')}>
       Netzwerk
+      {open > 0 && <span className="nav-dot" role="img" aria-label={`, ${open} offene ${open === 1 ? 'Anfrage' : 'Anfragen'}`} />}
     </NavLink>
   );
 }

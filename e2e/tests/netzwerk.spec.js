@@ -4,15 +4,18 @@ const { watchPage, expectClean, expectNoPageOverflow } = require('./helpers');
 
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
+const INTRO = [{ id: 7, reason: 'projekt', note: 'Ihr sucht beide Leute fürs Hackathon-Team.', introducer: { publicId: 'aaaaaaaaaaaa', displayName: 'Ben' }, other: { publicId: 'gggggggggggg', displayName: 'Gero', level: 3 }, createdAt: Date.now() }];
+
 async function mock(page, { loggedIn = true } = {}) {
-  const st = { calls: [], data: { connected: [{ publicId: 'aaaaaaaaaaaa', displayName: 'Ben', level: 2, note: 'Beim Kaffee' }], incoming: [{ publicId: 'bbbbbbbbbbbb', displayName: 'Cara', level: 1 }], outgoing: [] }, conn: 'none', boards: [] };
+  const st = { calls: [], data: { connected: [{ publicId: 'aaaaaaaaaaaa', displayName: 'Ben', level: 2, note: 'Beim Kaffee' }], incoming: [{ publicId: 'bbbbbbbbbbbb', displayName: 'Cara', level: 1 }], outgoing: [] }, conn: 'none', boards: [], attendance: [], suggestions: [{ publicId: 'ffffffffffff', displayName: 'Finn', level: 1, events: 2, projects: 1 }] };
   await page.route('**/api/health', (r) => json(r, { ok: true, accounts: true }));
-  await page.route('**/api/auth/me', (r) => (loggedIn ? json(r, { email: 'a@example.com', origin: 'Test', createdAt: 1, lastLoginAt: 2 }) : json(r, { error: 'x' }, 401)));
+  await page.route('**/api/auth/me', (r) => (loggedIn ? json(r, { email: 'a@example.com', origin: 'Test', createdAt: 1, lastLoginAt: 2, network: { incoming: st.data.incoming.length } }) : json(r, { error: 'x' }, 401)));
   // Profil und Merkliste im Konto (lib/profile/sync.js): leeres Konto, Speichern wird bestätigt
   await page.route('**/api/me/data/*', (r) => (r.request().method() === 'PUT' ? json(r, { ok: true, updatedAt: 1 }) : json(r, { data: null, updatedAt: null })));
   await page.route('**/api/me/visibility', (r) => json(r, { askedAt: 1, showProfile: true, showAttendance: false, showLeaderboard: true, hasProfile: true, profile: null }));
-  await page.route('**/api/me/attendance', (r) => json(r, { items: [] }));
+  await page.route('**/api/me/attendance', (r) => json(r, { items: st.attendance }));
   await page.route('**/api/me/stats', (r) => json(r, { attended: 0, going: 0, xp: 0, level: 1, from: 0, to: 25, intoLevel: 0, span: 25, byCategory: [], byMonth: [] }));
+  await page.route('**/api/me/suggestions', (r) => json(r, { items: st.suggestions }));
   await page.route('**/api/me/connections', (r) => json(r, st.data));
   await page.route('**/api/me/connections/*/accept', (r) => {
     st.calls.push('accept');
@@ -38,7 +41,7 @@ async function mock(page, { loggedIn = true } = {}) {
   await page.route('**/api/me/invites', (r) => {
     if (r.request().method() === 'POST') {
       const body = r.request().postDataJSON();
-      const item = { id: st.invites.length + 1, token: 'abcdefghijklmnopqrstuv', mode: body.mode, note: body.note, expiresAt: Date.now() + 86_400_000, maxUses: body.mode === 'event' ? 200 : 1, uses: 0, active: true };
+      const item = { id: st.invites.length + 1, token: 'abcdefghijklmnopqrstuv', mode: body.mode, note: body.note, expiresAt: body.mode === 'profile' ? null : Date.now() + 86_400_000, maxUses: body.mode === 'event' ? 200 : body.mode === 'profile' ? 1_000_000 : 1, uses: 0, active: true };
       st.invites.push(item);
       st.calls.push(`invite:${body.mode}:${body.note}`);
       return json(r, item, 201);
@@ -59,6 +62,26 @@ async function mock(page, { loggedIn = true } = {}) {
     st.calls.push(`note:${JSON.parse(r.request().postData()).note}`);
     return json(r, { note: JSON.parse(r.request().postData()).note });
   });
+  // Vorstellungen (Spec 7c); echte Logik: server/test/introductions.test.js
+  st.intros = [];
+  await page.route('**/api/me/introductions', (r) => {
+    if (r.request().method() === 'POST') {
+      const b = r.request().postDataJSON();
+      st.calls.push(`introduce:${b.a}>${b.b}:${b.reason}:${b.note}`);
+      return json(r, { status: 'pending' }, 201);
+    }
+    return json(r, { items: st.intros });
+  });
+  await page.route('**/api/me/introductions/*/accept', (r) => {
+    st.calls.push('intro-accept');
+    st.intros = [];
+    return json(r, { status: 'connected', awarded: 5, introducerAwarded: 2 });
+  });
+  await page.route('**/api/me/introductions/*/decline', (r) => {
+    st.calls.push('intro-decline');
+    st.intros = [];
+    return json(r, { status: 'declined' });
+  });
   return st;
 }
 
@@ -78,6 +101,7 @@ test('Kontakte: Anfrage annehmen gibt XP, Rangliste mit eigenem Rang', async ({ 
   await page.getByRole('navigation', { name: 'Hauptmenü' }).getByRole('link', { name: 'Netzwerk' }).click();
   await expect(page.getByRole('heading', { name: 'Anfragen an dich (1)' })).toBeVisible();
   await expect(page.locator('.app-nav a.active')).toHaveText('Netzwerk');
+  await expect(page.getByRole('navigation', { name: 'Hauptmenü' }).getByRole('img', { name: /1 offene Anfrage/ })).toBeVisible();
   await page.getByRole('button', { name: 'Annehmen' }).click();
   await expect(page.getByText('Vernetzt · +5 XP')).toBeVisible();
   expect(st.calls).toContain('accept');
@@ -153,4 +177,78 @@ test('Einladung ohne Konto: Hinweis zur Anmeldung, keine Anfragen an /api/me', a
   await page.goto('/netzwerk/einladung/abcdefghijklmnopqrstuv');
   await expect(page.getByText(/Zugangscode/)).toBeVisible();
   expect(calls).toEqual([]);
+});
+
+test('Kontakte: Vorschläge mit Begründung, ein Tipp zum Vernetzen', async ({ page }) => {
+  const problems = watchPage(page);
+  const st = await mock(page);
+  await page.goto('/netzwerk');
+  await page.getByRole('button', { name: 'Vorschläge (1)' }).click();
+  await expect(page.getByText('2 gemeinsame Events · 1 gemeinsames Projekt')).toBeVisible();
+  await page.getByRole('button', { name: 'Vernetzen mit Finn' }).click();
+  expect(st.calls).toContain('connect');
+  await expectNoPageOverflow(page);
+  expectClean(problems);
+});
+
+test('„+ Kontakt“: fester Code ohne Ablauf; Event-Notiz mit dem heutigen Event vorbelegt', async ({ page }) => {
+  const problems = watchPage(page);
+  const st = await mock(page);
+  const today = new Date();
+  today.setHours(10, 0, 0, 0);
+  st.attendance = [{ eventId: 5, status: 'going', title: 'Karrieremesse TU', start: today.toISOString().slice(0, 19), category: 'Networking' }];
+  await page.goto('/netzwerk');
+  await page.getByRole('button', { name: '+ Kontakt' }).click();
+  await page.getByRole('button', { name: 'Event (24 Stunden)' }).click();
+  const dd = String(today.getDate()).padStart(2, '0');
+  const mm = String(today.getMonth() + 1).padStart(2, '0');
+  await expect(page.getByLabel('Notiz für alle, die du hier triffst')).toHaveValue(`Karrieremesse TU, ${dd}.${mm}.`);
+  await page.getByRole('button', { name: 'Fester Code' }).click();
+  await page.getByRole('button', { name: 'Code erzeugen' }).click();
+  await expect(page.getByRole('img', { name: 'QR-Code für dein Profil' })).toBeVisible();
+  await expect(page.getByText('ohne Ablauf · 0× genutzt')).toBeVisible();
+  expect(st.calls.some((c) => c.startsWith('invite:profile:'))).toBe(true);
+  await expectNoPageOverflow(page);
+  expectClean(problems);
+});
+
+test('Kontakte: Vorstellung erhalten, annehmen gibt XP', async ({ page }) => {
+  const problems = watchPage(page);
+  const st = await mock(page);
+  st.intros = INTRO;
+  await page.goto('/netzwerk');
+  await expect(page.getByRole('heading', { name: 'Vorstellungen (1)' })).toBeVisible();
+  await expect(page.getByText('stellt dir')).toBeVisible();
+  await expect(page.getByText('Ihr sucht beide Leute fürs Hackathon-Team.')).toBeVisible();
+  await page.getByRole('button', { name: 'Vorstellung von Gero annehmen' }).click();
+  await expect(page.getByText('Zugesagt · +5 XP')).toBeVisible();
+  expect(st.calls).toContain('intro-accept');
+  await expect(page.getByRole('heading', { name: 'Vorstellungen' })).toHaveCount(0);
+  expectClean(problems);
+});
+
+test('Kontakte: Vorstellung ablehnen', async ({ page }) => {
+  const problems = watchPage(page);
+  const st = await mock(page);
+  st.intros = INTRO;
+  await page.goto('/netzwerk');
+  await page.getByRole('button', { name: 'Vorstellung von Gero ablehnen' }).click();
+  expect(st.calls).toContain('intro-decline');
+  expectClean(problems);
+});
+
+test('Kontakte: zwei Kontakte einander vorstellen (Grund und ein Satz)', async ({ page }) => {
+  const problems = watchPage(page);
+  const st = await mock(page);
+  st.data.connected.push({ publicId: 'hhhhhhhhhhhh', displayName: 'Hanna', level: 1, note: '' });
+  await page.goto('/netzwerk');
+  await page.getByRole('button', { name: 'Ben vorstellen', exact: true }).click();
+  await page.getByLabel('Ben vorstellen an').selectOption('hhhhhhhhhhhh');
+  await page.getByLabel('Grund der Vorstellung').selectOption('event');
+  await page.getByLabel('Ein Satz zur Vorstellung').fill('Beide beim Gründerabend');
+  await expectNoPageOverflow(page);
+  await page.locator('.intro-form').getByRole('button', { name: 'Vorstellen', exact: true }).click();
+  await expect(page.getByText('Vorstellung gesendet. Beide müssen zustimmen.')).toBeVisible();
+  expect(st.calls).toContain('introduce:aaaaaaaaaaaa>hhhhhhhhhhhh:event:Beide beim Gründerabend');
+  expectClean(problems);
 });

@@ -95,7 +95,10 @@ function viewByPublicId(viewerId, publicId) {
   const connection = p.user_id === viewerId ? null : require('./connections').stateWith(viewerId, p.user_id);
   const doneProjects = require('../projects/service').doneProjects(p.user_id).map(({ id, title, category }) => ({ id, title, category }));
   const recommendations = require('../projects/recommendations').approvedFor(p.user_id);
-  return { ...shape(p), level, attended, self: p.user_id === viewerId, connection, projects: doneProjects, recommendations };
+  // LinkedIn-Link nur für Verbundene und nur, wenn das Mitglied ihn freigegeben hat (Spec 2026-12-15-netzwerk-zielbild, Abschnitt 5)
+  const net = require('./network').get(p.user_id);
+  const linkedinUrl = connection === 'connected' && net.linkedin_visible && net.linkedin_url ? net.linkedin_url : null;
+  return { ...shape(p), level, attended, self: p.user_id === viewerId, connection, linkedinUrl, projects: doneProjects, recommendations };
 }
 
 const userIdOfPublicId = (publicId) => (typeof publicId === 'string' && /^[a-z0-9]{12}$/.test(publicId) ? db.prepare('SELECT user_id FROM public_profiles WHERE public_id = ?').get(publicId)?.user_id ?? null : null);

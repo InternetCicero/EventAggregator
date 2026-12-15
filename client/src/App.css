@@ -2972,7 +2972,19 @@ button.pcard-add:hover {
 .invite-meta { display: grid; gap: 8px; min-width: 0; flex: 1 1 200px; }
 .invite-preview { display: grid; gap: 12px; max-width: 480px; }
 .contact-note { font-style: italic; overflow-wrap: anywhere; }
+.intro-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 100%; }
+.intro-form input { flex: 1 1 200px; width: auto; min-height: 40px; box-sizing: border-box; }
+.intro-form select { min-height: 40px; max-width: 100%; }
+.intro-card { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .contact-note-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 100%; }
 .contact-note-form input { flex: 1 1 200px; width: auto; }
 .contact-search { flex: 1 1 200px; max-width: 320px; }
 .segmented a.seg { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* Netzwerk J2: Punkt für offene Anfragen am Menüpunkt, LinkedIn-Link, Vorschläge */
+.nav-dot { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: #c0552b; vertical-align: super; }
+.suggestion-reason { font-size: 0.9rem; }
+.visibility-radios { display: grid; gap: 6px; border: 0; padding: 0; margin: 8px 0; }
+.linkedin-field { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.linkedin-field .filter-field { flex: 1 1 260px; min-width: 0; }
+.linkedin-field input { width: 100%; min-height: 40px; box-sizing: border-box; }

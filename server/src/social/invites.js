@@ -13,6 +13,8 @@ const DAY = 24 * HOUR;
 const MODES = {
   personal: { ttl: 14 * DAY, maxUses: 1 },
   event: { ttl: 24 * HOUR, maxUses: 200 },
+  // Fester Code (Visitenkarte, Folie, Profilbild): kein Ablauf, beliebig oft nutzbar, jederzeit beendbar. Nur einer je Mitglied.
+  profile: { ttl: 3650 * DAY, maxUses: 1_000_000, permanent: true },
 };
 const MAX_ACTIVE = 3;
 const MAX_REDEEMS_PER_DAY = 30;
@@ -28,9 +30,9 @@ function shape(row, now) {
   return {
     id: row.id,
     token: decryptField(row.token_enc, ctx(row.inviter_id)),
-    mode: row.mode,
+    mode: row.permanent ? 'profile' : row.mode,
     note: row.note,
-    expiresAt: row.expires_at,
+    expiresAt: row.permanent ? null : row.expires_at,
     maxUses: row.max_uses,
     uses: usesOf(row.id),
     active: isActive(row, now),
@@ -43,18 +45,19 @@ function create(userId, input = {}, now = Date.now()) {
   if (!visibility.get(userId).showProfile) throw new SocialError('Veröffentliche zuerst dein Profil (Ich → Sichtbarkeit), damit sich andere mit dir vernetzen können.', 403);
   const active = db.prepare('SELECT * FROM invites WHERE inviter_id = ? AND ended_at IS NULL AND expires_at > ?').all(userId, now).filter((r) => isActive(r, now));
   if (active.length >= MAX_ACTIVE) throw new SocialError(`Höchstens ${MAX_ACTIVE} aktive Codes. Beende einen, um einen neuen zu erzeugen.`, 429);
+  const cfg = MODES[mode];
+  if (cfg.permanent && active.some((r) => r.permanent)) throw new SocialError('Du hast schon einen festen Code. Beende ihn, um einen neuen zu erzeugen.', 409);
   const note = notes.clean(input.note ?? '', NOTE_MAX);
   const token = randomToken(16); // 128 Bit, 22 Zeichen
-  const cfg = MODES[mode];
   const id = db
-    .prepare('INSERT INTO invites (inviter_id, token_hash, token_enc, mode, note, max_uses, created_at, expires_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
-    .run(userId, hashToken('invite', token), encryptField(token, ctx(userId)), mode, note, cfg.maxUses, now, now + cfg.ttl).lastInsertRowid;
+    .prepare('INSERT INTO invites (inviter_id, token_hash, token_enc, mode, note, max_uses, created_at, expires_at, permanent) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(userId, hashToken('invite', token), encryptField(token, ctx(userId)), cfg.permanent ? 'event' : mode, note, cfg.maxUses, now, now + cfg.ttl, cfg.permanent ? 1 : 0).lastInsertRowid;
   return shape(db.prepare('SELECT * FROM invites WHERE id = ?').get(id), now);
 }
 
 // Aktive Codes und die der letzten 7 Tage (mit Zähler)
 function list(userId, now = Date.now()) {
-  const rows = db.prepare('SELECT * FROM invites WHERE inviter_id = ? AND created_at >= ? ORDER BY id DESC LIMIT 20').all(userId, now - 7 * DAY);
+  const rows = db.prepare('SELECT * FROM invites WHERE inviter_id = ? AND (created_at >= ? OR (permanent = 1 AND ended_at IS NULL)) ORDER BY id DESC LIMIT 20').all(userId, now - 7 * DAY);
   return { items: rows.map((r) => shape(r, now)), maxActive: MAX_ACTIVE };
 }
 
@@ -78,7 +81,7 @@ function preview(viewerId, token, now = Date.now()) {
   const row = find(token, now);
   const p = publicOf(row.inviter_id);
   if (!p || row.inviter_id === viewerId || !profiles.viewByPublicId(viewerId, p.public_id)) throw invalid();
-  return { inviter: { publicId: p.public_id, displayName: p.display_name }, note: row.note, mode: row.mode, expiresAt: row.expires_at, connection: connections.stateWith(viewerId, row.inviter_id) };
+  return { inviter: { publicId: p.public_id, displayName: p.display_name }, note: row.note, mode: row.permanent ? 'profile' : row.mode, expiresAt: row.permanent ? null : row.expires_at, connection: connections.stateWith(viewerId, row.inviter_id) };
 }
 
 // Einlösen: Die einladende Seite hat beim Erzeugen vorab zugestimmt, die scannende Seite bestätigt mit diesem Aufruf.

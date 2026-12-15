@@ -5,6 +5,7 @@ const XP = {
   attend_confirmed: 10, // Aufschlag, wenn ein Mitteilnehmer die Teilnahme bestätigt (Stufe E)
   confirm_given: 2, // fremde Teilnahme bestätigt (Stufe E)
   connection: 5, // Vernetzen bestätigt (Stufe F)
+  intro_made: 2, // zwei Kontakte vorgestellt und beide haben angenommen (Stufe J6)
   project_joined: 5, // Zusage im Projekt angenommen (Stufe G)
   project_done: 30, // Projekt beidseitig abgeschlossen (Stufe G)
   project_owner_bonus: 5, // je bestätigtem Mitglied, höchstens 4 (Stufe G)

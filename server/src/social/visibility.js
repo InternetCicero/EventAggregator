@@ -1,5 +1,6 @@
 // Sichtbarkeit je Mitglied (Vision Abschnitt 7): alles privat, bis das Mitglied etwas ausdrücklich freigibt.
 const db = require('../db/index');
+const network = require('./network');
 
 const FLAGS = ['showProfile', 'showAttendance', 'showLeaderboard'];
 const COLS = { showProfile: 'show_profile', showAttendance: 'show_attendance', showLeaderboard: 'show_leaderboard' };
@@ -7,7 +8,11 @@ const COLS = { showProfile: 'show_profile', showAttendance: 'show_attendance', s
 function get(userId) {
   const row = db.prepare('SELECT * FROM member_visibility WHERE user_id = ?').get(userId);
   const hasProfile = Boolean(db.prepare('SELECT 1 FROM public_profiles WHERE user_id = ?').get(userId));
+  const net = network.get(userId);
   return {
+    showLeaderboardContacts: Boolean(net.leaderboard_contacts) && hasProfile && Boolean(row?.show_profile),
+    linkedinVisible: Boolean(net.linkedin_visible) && Boolean(net.linkedin_url) && hasProfile && Boolean(row?.show_profile),
+    linkedinUrl: net.linkedin_url ?? null,
     askedAt: row?.asked_at ?? null,
     showProfile: Boolean(row?.show_profile) && hasProfile,
     showAttendance: Boolean(row?.show_attendance) && hasProfile && Boolean(row?.show_profile),
@@ -20,8 +25,12 @@ function get(userId) {
 function set(userId, input, now = Date.now()) {
   const wanted = {};
   for (const f of FLAGS) wanted[f] = input?.[f] === true;
+  // Netzwerk-Flags (J2): fehlt ein Wert, bleibt der bisherige erhalten, damit ältere Aufrufer sie nicht zurücksetzen
+  const before = get(userId);
+  const wantedContacts = input?.showLeaderboardContacts === undefined ? before.showLeaderboardContacts : input.showLeaderboardContacts === true;
+  const wantedLinkedin = input?.linkedinVisible === undefined ? before.linkedinVisible : input.linkedinVisible === true;
   const hasProfile = Boolean(db.prepare('SELECT 1 FROM public_profiles WHERE user_id = ?').get(userId));
-  if (!hasProfile && FLAGS.some((f) => wanted[f])) {
+  if (!hasProfile && (FLAGS.some((f) => wanted[f]) || wantedContacts || wantedLinkedin)) {
     const err = new Error('Lege zuerst dein öffentliches Profil an.');
     err.status = 400;
     throw err;
@@ -30,6 +39,13 @@ function set(userId, input, now = Date.now()) {
     wanted.showAttendance = false;
     wanted.showLeaderboard = false;
   }
+  const off = !wanted.showProfile;
+  if (wantedLinkedin && !off && !network.get(userId).linkedin_url) {
+    const err = new Error('Trage zuerst deine LinkedIn-Adresse ein.');
+    err.status = 400;
+    throw err;
+  }
+  network.upsert(userId, { leaderboard_contacts: !off && (wantedContacts || wanted.showLeaderboard), linkedin_visible: !off && wantedLinkedin }, now);
   db.prepare(
     `INSERT INTO member_visibility (user_id, asked_at, show_profile, show_attendance, show_leaderboard, updated_at) VALUES (?, ?, ?, ?, ?, ?)
      ON CONFLICT(user_id) DO UPDATE SET asked_at = COALESCE(asked_at, excluded.asked_at), show_profile = excluded.show_profile,
