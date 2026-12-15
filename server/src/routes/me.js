@@ -88,6 +88,8 @@ router.get('/invites', (req, res) => res.json(invites.list(req.auth.userId)));
 router.delete('/invites/:id', wrap((req, res) => res.json(invites.end(req.auth.userId, inviteId(req)))));
 router.get('/invites/:token', wrap((req, res) => res.json(invites.preview(req.auth.userId, req.params.token))));
 router.post('/invites/:token/redeem', wrap((req, res) => res.json(invites.redeem(req.auth.userId, req.params.token, req.body || {}))));
+router.get('/suggestions', (req, res) => res.json(require('../social/suggestions').list(req.auth.userId)));
+router.put('/linkedin', wrap((req, res) => res.json(require('../social/network').setLinkedin(req.auth.userId, req.body?.url ?? ''))));
 router.get('/leaderboard', (req, res) => {
   const r = leaderboard.board(req.auth.userId, { scope: req.query.scope || 'alle', period: req.query.period || 'woche' });
   if (!r) return res.status(400).json({ error: 'Ungültige Auswahl' });

@@ -15,17 +15,19 @@ function board(viewerId, { scope = 'alle', period = 'woche' } = {}, now = Date.n
   const rows = db
     .prepare(
       `SELECT p.user_id, p.public_id, p.display_name, p.display_name_key,
-         COALESCE((SELECT SUM(x.points) FROM xp_ledger x WHERE x.user_id = p.user_id AND x.created_at >= ?), 0) AS xp,
+         COALESCE((SELECT SUM(x.points) FROM xp_ledger x WHERE x.user_id = p.user_id AND x.created_at >= @from), 0) AS xp,
          COALESCE((SELECT SUM(x.points) FROM xp_ledger x WHERE x.user_id = p.user_id), 0) AS total
        FROM public_profiles p
        JOIN member_visibility v ON v.user_id = p.user_id
        JOIN users u ON u.id = p.user_id
-       WHERE v.show_profile = 1 AND v.show_leaderboard = 1 AND p.hidden_by_admin = 0 AND u.status = 'active'
-         AND (? = 0 OR u.origin_code_id = ?)
-         AND (? = 0 OR p.user_id = ? OR p.user_id IN (SELECT CASE WHEN c.user_a = ? THEN c.user_b ELSE c.user_a END FROM connections c WHERE (c.user_a = ? OR c.user_b = ?) AND c.status = 'confirmed'))
-         AND (p.user_id = ? OR NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ? AND b.blocked_user_id = p.user_id) OR (b.user_id = p.user_id AND b.blocked_user_id = ?)))`,
+       LEFT JOIN member_network n ON n.user_id = p.user_id
+       WHERE v.show_profile = 1 AND p.hidden_by_admin = 0 AND u.status = 'active'
+         AND (v.show_leaderboard = 1 OR (@contacts = 1 AND COALESCE(n.leaderboard_contacts, 0) = 1))
+         AND (@group = 0 OR u.origin_code_id = @origin)
+         AND (@contacts = 0 OR p.user_id = @viewer OR p.user_id IN (SELECT CASE WHEN c.user_a = @viewer THEN c.user_b ELSE c.user_a END FROM connections c WHERE (c.user_a = @viewer OR c.user_b = @viewer) AND c.status = 'confirmed'))
+         AND (p.user_id = @viewer OR NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = @viewer AND b.blocked_user_id = p.user_id) OR (b.user_id = p.user_id AND b.blocked_user_id = @viewer)))`,
     )
-    .all(from, scope === 'gruppe' ? 1 : 0, origin, scope === 'kontakte' ? 1 : 0, viewerId, viewerId, viewerId, viewerId, viewerId, viewerId, viewerId)
+    .all({ from, group: scope === 'gruppe' ? 1 : 0, origin, contacts: scope === 'kontakte' ? 1 : 0, viewer: viewerId })
     .filter((r) => r.xp > 0 || r.user_id === viewerId)
     .sort((a, b) => b.xp - a.xp || a.display_name_key.localeCompare(b.display_name_key));
   let rank = 0;

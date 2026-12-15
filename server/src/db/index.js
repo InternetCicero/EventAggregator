@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 16;
+const CURRENT_SCHEMA_VERSION = 17;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -692,6 +692,14 @@ db.exec(`
     updated_at INTEGER NOT NULL,
     PRIMARY KEY (user_id, other_user_id)
   );
+  -- Stufe J2: Netzwerk-Einstellungen je Mitglied (Rangliste nur für Kontakte, LinkedIn-Link nur für Verbundene)
+  CREATE TABLE IF NOT EXISTS member_network (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    leaderboard_contacts INTEGER NOT NULL DEFAULT 0,
+    linkedin_url TEXT,
+    linkedin_visible INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  );
   -- Stufe I: freigeschaltete geschützte Ressourcen (Punkte = verdiente XP minus ausgegebene Kosten)
   CREATE TABLE IF NOT EXISTS unlocks (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -702,6 +710,13 @@ db.exec(`
     PRIMARY KEY (user_id, resource_id)
   );
 `);
+
+// Stufe J2: fester Code (ohne Ablauf, mehrfach nutzbar). Kein neuer Modus in der CHECK-Bedingung (SQLite kann sie nicht ändern,
+// ohne die Tabelle samt Nutzungen neu zu bauen), sondern ein Merkmal.
+const inviteColumns = db.prepare('PRAGMA table_info(invites)').all().map((c) => c.name);
+if (!inviteColumns.includes('permanent')) {
+  db.exec('ALTER TABLE invites ADD COLUMN permanent INTEGER NOT NULL DEFAULT 0');
+}
 
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {
   db.pragma(`user_version = ${CURRENT_SCHEMA_VERSION}`);

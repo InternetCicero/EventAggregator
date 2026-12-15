@@ -133,6 +133,19 @@ function list(viewerId) {
   };
 }
 
+// Zahl der offenen Anfragen an mich (für den Punkt am Menüpunkt „Netzwerk“); nur sichtbare, nicht blockierte Gegenüber
+function countIncoming(viewerId) {
+  return db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM connections c
+       JOIN public_profiles p ON p.user_id = CASE WHEN c.user_a = ? THEN c.user_b ELSE c.user_a END
+       JOIN member_visibility v ON v.user_id = p.user_id
+       WHERE (c.user_a = ? OR c.user_b = ?) AND c.status = 'pending' AND c.requested_by <> ? AND v.show_profile = 1 AND p.hidden_by_admin = 0
+         AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ? AND b.blocked_user_id = p.user_id) OR (b.user_id = p.user_id AND b.blocked_user_id = ?))`,
+    )
+    .get(viewerId, viewerId, viewerId, viewerId, viewerId, viewerId).n;
+}
+
 // Private Notiz zu einem verbundenen Mitglied
 function setNote(viewerId, publicId, input) {
   const other = profiles.userIdOfPublicId(publicId);
@@ -141,4 +154,4 @@ function setNote(viewerId, publicId, input) {
   return { note: notes.set(viewerId, other, input) };
 }
 
-module.exports = { request, accept, decline, remove, list, stateWith, connectDirect, setNote, MAX_REQUESTS_PER_DAY };
+module.exports = { request, accept, decline, remove, list, stateWith, connectDirect, setNote, countIncoming, MAX_REQUESTS_PER_DAY };
