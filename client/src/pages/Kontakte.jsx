@@ -15,6 +15,65 @@ function Row({ m, children }) {
   );
 }
 
+export const INTRO_REASONS = { ziel: 'gleiches Ziel', branche: 'gleiche Branche', event: 'gleiches Event', projekt: 'passt zu einem Projekt' };
+
+// „Vorstellen“: zwei eigene Kontakte einander vorstellen. Fester Grund, optional ein Satz, beide müssen annehmen.
+function Introduce({ m, others, onDone }) {
+  const [open, setOpen] = useState(false);
+  const [other, setOther] = useState('');
+  const [reason, setReason] = useState('ziel');
+  const [note, setNote] = useState('');
+  const [error, setError] = useState(null);
+  if (others.length === 0) return null;
+  if (!open)
+    return (
+      <button type="button" className="btn-ghost" onClick={() => setOpen(true)} aria-label={`${m.displayName} vorstellen`}>
+        Vorstellen
+      </button>
+    );
+  const send = async (e) => {
+    e.preventDefault();
+    try {
+      await api.auth.introduce(m.publicId, other, reason, note);
+      setOpen(false);
+      onDone('Vorstellung gesendet. Beide müssen zustimmen.');
+    } catch (err) {
+      setError(err.message);
+    }
+  };
+  return (
+    <form className="intro-form" onSubmit={send}>
+      <label>
+        <span className="visually-hidden">Wem möchtest du {m.displayName} vorstellen?</span>
+        <select value={other} required onChange={(e) => setOther(e.target.value)} aria-label={`${m.displayName} vorstellen an`}>
+          <option value="">… vorstellen an</option>
+          {others.map((o) => (
+            <option key={o.publicId} value={o.publicId}>
+              {o.displayName}
+            </option>
+          ))}
+        </select>
+      </label>
+      <label>
+        <span className="visually-hidden">Grund</span>
+        <select value={reason} onChange={(e) => setReason(e.target.value)} aria-label="Grund der Vorstellung">
+          {Object.entries(INTRO_REASONS).map(([k, v]) => (
+            <option key={k} value={k}>
+              {v}
+            </option>
+          ))}
+        </select>
+      </label>
+      <input type="text" value={note} maxLength={140} placeholder="Ein Satz dazu (optional)" aria-label="Ein Satz zur Vorstellung" onChange={(e) => setNote(e.target.value)} />
+      <button type="submit">Vorstellen</button>
+      <button type="button" className="btn-ghost" onClick={() => setOpen(false)}>
+        Abbrechen
+      </button>
+      {error && <span role="alert">{error}</span>}
+    </form>
+  );
+}
+
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
 const reasonText = (m) => [m.events > 0 && plural(m.events, 'gemeinsames Event', 'gemeinsame Events'), m.projects > 0 && plural(m.projects, 'gemeinsames Projekt', 'gemeinsame Projekte')].filter(Boolean).join(' · ');
 
@@ -60,14 +119,15 @@ export default function Kontakte() {
   const { status, refresh } = useAuth();
   const [data, setData] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
+  const [intros, setIntros] = useState([]);
   const [msg, setMsg] = useState(null);
   const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState('alle');
   const [query, setQuery] = useState('');
   const load = useCallback(
     () =>
-      Promise.all([api.auth.connections(), api.auth.suggestions()])
-        .then(([c, s]) => (setData(c), setSuggestions(s.items)))
+      Promise.all([api.auth.connections(), api.auth.suggestions(), api.auth.introductions()])
+        .then(([c, s, i]) => (setData(c), setSuggestions(s.items), setIntros(i.items)))
         .catch((e) => setMsg(e.message)),
     [],
   );
@@ -93,7 +153,7 @@ export default function Kontakte() {
       setMsg(e.message);
     }
   };
-  const open = (data?.incoming.length ?? 0) + (data?.outgoing.length ?? 0);
+  const open = (data?.incoming.length ?? 0) + (data?.outgoing.length ?? 0) + intros.length;
   const needle = query.trim().toLowerCase();
   const connected = data?.connected.filter((m) => !needle || m.displayName.toLowerCase().includes(needle) || (m.note || '').toLowerCase().includes(needle)) ?? [];
   return (
@@ -131,6 +191,28 @@ export default function Kontakte() {
               </label>
             )}
           </div>
+          {intros.length > 0 && (
+            <section>
+              <h2 className="day-heading">Vorstellungen ({intros.length})</h2>
+              <ul className="attendance-list">
+                {intros.map((i) => (
+                  <li key={i.id} className="intro-card">
+                    <span>
+                      <Link to={`/netzwerk/profil/${i.introducer.publicId}`}>{i.introducer.displayName}</Link> stellt dir{' '}
+                      <Link to={`/netzwerk/profil/${i.other.publicId}`}>{i.other.displayName}</Link> vor ({INTRO_REASONS[i.reason] ?? i.reason}).
+                    </span>
+                    {i.note && <span className="contact-note">„{i.note}“</span>}
+                    <button type="button" onClick={act(() => api.auth.answerIntroduction(i.id, true), 'Zugesagt')} aria-label={`Vorstellung von ${i.other.displayName} annehmen`}>
+                      Annehmen
+                    </button>
+                    <button type="button" className="btn-ghost" onClick={act(() => api.auth.answerIntroduction(i.id, false), 'Abgelehnt')} aria-label={`Vorstellung von ${i.other.displayName} ablehnen`}>
+                      Ablehnen
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {(data.incoming.length > 0 || filter === 'anfragen') && (
             <section>
               <h2 className="day-heading">Anfragen an dich ({data.incoming.length})</h2>
@@ -189,6 +271,7 @@ export default function Kontakte() {
                 {connected.map((m) => (
                   <Row key={m.publicId} m={m}>
                     <Note m={m} onSaved={load} />
+                    <Introduce m={m} others={data.connected.filter((o) => o.publicId !== m.publicId)} onDone={(t) => (setMsg(t), load())} />
                     <button type="button" className="btn-ghost" onClick={act(() => api.auth.removeConnection(m.publicId), 'Getrennt')} aria-label={`Verbindung trennen: ${m.displayName}`}>
                       Trennen
                     </button>

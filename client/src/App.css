@@ -2972,6 +2972,10 @@ button.pcard-add:hover {
 .invite-meta { display: grid; gap: 8px; min-width: 0; flex: 1 1 200px; }
 .invite-preview { display: grid; gap: 12px; max-width: 480px; }
 .contact-note { font-style: italic; overflow-wrap: anywhere; }
+.intro-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 100%; }
+.intro-form input { flex: 1 1 200px; width: auto; min-height: 40px; box-sizing: border-box; }
+.intro-form select { min-height: 40px; max-width: 100%; }
+.intro-card { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 .contact-note-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 100%; }
 .contact-note-form input { flex: 1 1 200px; width: auto; }
 .contact-search { flex: 1 1 200px; max-width: 320px; }

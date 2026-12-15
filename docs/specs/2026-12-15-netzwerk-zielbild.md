@@ -308,3 +308,7 @@ Ergänzt gegenüber den Ausgangsfragen:
 - Member Snapshot API (`learn.microsoft.com/en-us/linkedin/dma/member-data-portability/shared/member-snapshot-api`)
 - Nicht belegt: Aufbau und Dateinamen des LinkedIn-Datenexports (aus Erfahrung, vor J3 mit einem echten Export prüfen)
 - Nicht lesbar geprüft: LinkedIn-Hilfeseite zu verbotener Software (Abruf gesperrt), Snapshot-Domänenliste, LinkedIn-API-Nutzungsbedingungen
+
+## 11e. Stand Stufe J6 (Vorstellen)
+
+Umgesetzt: Auf jedem Kontakt gibt es „Vorstellen“. Man wählt einen zweiten eigenen Kontakt, einen festen Grund (gleiches Ziel, Branche, Event, passt zu einem Projekt) und optional einen Satz (höchstens 140 Zeichen, ohne Links oder Kontaktdaten). Beide Seiten sehen die Vorstellung unter Kontakte („Vorstellungen“) und der Punkt am Menü zählt sie mit. Erst wenn beide annehmen, entsteht die Verbindung, beide bekommen die Notiz „Vorgestellt von …“, die vorstellende Person erhält 2 XP (höchstens 10 je Woche). Ablehnen bleibt für alle anderen unsichtbar. Grenzen: 5 Vorstellungen je Woche, 20 offene, 14 Tage Laufzeit, nur zwischen Paaren ohne bestehende Verbindung und ohne Blockade. Tests: `server/test/introductions.test.js`, e2e in `e2e/tests/netzwerk.spec.js`.
