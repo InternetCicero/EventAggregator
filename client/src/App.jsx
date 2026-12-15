@@ -32,7 +32,6 @@ import Materialien from './pages/Materialien';
 import MaterialDetail from './pages/MaterialDetail';
 import { browserTracker, isTrackedPath, trackingAllowed } from './lib/stats';
 import { sectionOf } from './lib/sections';
-import Entdecken from './pages/Entdecken';
 import './App.css';
 
 // Der Check lädt erst beim Öffnen
@@ -86,7 +85,7 @@ export default function App() {
             <span className="brand-word">Student Hub</span>
           </NavLink>
           <nav className="app-nav" aria-label="Hauptmenü">
-            <NavLink to="/entdecken" className={sectionClass('entdecken')}>
+            <NavLink to="/fuer-dich" className={sectionClass('entdecken')}>
               Entdecken
             </NavLink>
             <NetworkLink sectionClass={sectionClass} />
@@ -103,7 +102,7 @@ export default function App() {
         <VisibilityPrompt />
         <Routes>
           <Route path="/" element={<EventList />} />
-          <Route path="/entdecken" element={<Entdecken />} />
+          <Route path="/entdecken" element={<Navigate to="/fuer-dich" replace />} />
           <Route path="/fuer-dich" element={<ForYou />} />
           <Route path="/merkliste" element={<Saved />} />
           <Route path="/fuer-dich/check" element={<Suspense fallback={<p className="hint">Lädt …</p>}><Check /></Suspense>} />

@@ -9,12 +9,15 @@ Die Kopfzeile zeigt nur noch **Entdecken** und **Ich** (Admin steht im Footer). 
 
 | Bereich | Reiter |
 |---|---|
-| Entdecken | Feed (`/entdecken`), Events (`/`), Jobs & Praktika, Für dich, Materialien, Event hinzufügen, Stelle einreichen |
+| Entdecken | Für dich (`/fuer-dich`), Events (`/`), Jobs & Praktika, Materialien, Event hinzufügen, Stelle einreichen |
 | Ich | Profil, Merkliste (Zähler am Menüpunkt), mit Konto Zusagen, Statistik, Konto; ohne Konto, wenn Konten an sind, Anmelden |
 
-- `/entdecken` zeigt Events (nach Passung sortiert, wenn ein Profil aktiv ist) und Jobs; Chips „Alle / Events / Jobs“. Das Profil bleibt im Browser. Job-Passung kommt mit Stufe H.
+- „Für dich“ (`/fuer-dich`) ist der eine Feed für Events und Jobs; der frühere Reiter „Feed“ ist darin aufgegangen und `/entdecken` leitet dorthin um. Oben stehen Profilkopf, Ziel und Check-Einstieg, darunter die Chips „Alle / Events / Jobs“. Mit aktivem Profil sind Events in „Passt sehr gut“ und „Könnte dich interessieren“ gruppiert, Jobs nach Passung sortiert; ohne Profil gilt die zeitliche Sortierung. In „Alle“ je Art die ersten 6. Das Profil bleibt im Browser.
 - Alle bisherigen Adressen bleiben gültig. Die Zuordnung zu einem Bereich steht in `client/src/lib/sections.js` (`sectionOf`).
 
 ## Akzeptanz
 
-Getestet in `e2e/tests/fuer-dich.spec.js` (Menüpunkte, aktiver Bereich und Reiter je Adresse), `layout.spec.js` (Feed, Überlauf), `merkliste.spec.js` (Zähler).
+Getestet in `e2e/tests/fuer-dich.spec.js` (Menüpunkte, aktiver Bereich und Reiter je Adresse), `layout.spec.js` (Für dich mit Chips, Überlauf), `merkliste.spec.js` (Zähler).
+
+## Änderung 2026-12-15
+„Feed“ und „Für dich“ zeigten dieselben Events mit demselben Ranking und sind zu einem Reiter „Für dich“ zusammengelegt (Seite `ForYou.jsx`, `Entdecken.jsx` entfällt).
