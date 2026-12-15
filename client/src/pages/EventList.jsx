@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import EventCard from '../components/EventCard';
+import RecentEvents from '../components/RecentEvents';
 import EventFilters from '../components/EventFilters';
 import MapToggle from '../components/map/MapToggle';
 import SectionTabs from '../components/SectionTabs';
@@ -130,6 +131,8 @@ export default function EventList() {
           </div>
         </section>
       ))}
+
+      <RecentEvents filters={filters} selectedTags={selectedTags} onToggleTag={onToggleTag} />
     </div>
   );
 }

@@ -81,7 +81,7 @@ function createEvent(data) {
   return info.lastInsertRowid;
 }
 
-function listEvents({ status = 'approved', category, format, tag, from, to, search, onlyDuplicates } = {}) {
+function listEvents({ status = 'approved', category, format, tag, from, to, search, onlyDuplicates, endedFrom, endedBefore } = {}) {
   let query = 'SELECT * FROM events WHERE status = @status';
   const params = { status };
 
@@ -101,12 +101,18 @@ function listEvents({ status = 'approved', category, format, tag, from, to, sear
     query += ' AND start_date <= @to';
     params.to = to;
   }
+  // Bereits beendete Events: Ende (oder Start, wenn es kein Ende gibt) im Fenster [endedFrom, endedBefore)
+  if (endedFrom && endedBefore) {
+    query += ' AND COALESCE(end_date, start_date) >= @endedFrom AND COALESCE(end_date, start_date) < @endedBefore';
+    params.endedFrom = endedFrom;
+    params.endedBefore = endedBefore;
+  }
   if (search) {
     query += ' AND (title LIKE @search OR description LIKE @search OR location LIKE @search)';
     params.search = `%${search}%`;
   }
   if (onlyDuplicates) query += ' AND duplicate_of IS NOT NULL';
-  query += ' ORDER BY start_date ASC';
+  query += endedFrom && endedBefore ? ' ORDER BY start_date DESC' : ' ORDER BY start_date ASC';
 
   let events = db.prepare(query).all(params);
   events = attachListings(attachTags(events));

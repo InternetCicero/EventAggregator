@@ -40,3 +40,19 @@ test('mit eigenem "from" in der Vergangenheit sind alte Events abrufbar', async 
   const titles = (await (await fetch(`${base}/events?from=${iso(-30)}`)).json()).map((e) => e.title);
   assert.ok(titles.includes('Vorbei'));
 });
+
+test('/events/recent: beendete Events der letzten Tage, neueste zuerst', async () => {
+  eventsRepo.createEvent({ title: 'Gestern', category: 'Sonstiges', start_date: `${iso(-1)}T18:00`, status: 'approved' });
+  eventsRepo.createEvent({ title: 'Zu alt', category: 'Sonstiges', start_date: `${iso(-20)}T18:00`, status: 'approved' });
+  eventsRepo.createEvent({ title: 'Wartet', category: 'Sonstiges', start_date: `${iso(-2)}T18:00`, status: 'pending' });
+  const titles = (await (await fetch(`${base}/events/recent`)).json()).map((e) => e.title);
+  // "Laeuft noch" endet erst in der Zukunft, "Heute" ist nicht vorbei, "Zu alt" liegt außerhalb der 14 Tage
+  assert.deepEqual(titles, ['Gestern', 'Vorbei']);
+});
+
+test('/events/recent: days erweitert das Fenster, höchstens 60', async () => {
+  const wide = (await (await fetch(`${base}/events/recent?days=30`)).json()).map((e) => e.title);
+  assert.ok(wide.includes('Zu alt'));
+  const bad = await fetch(`${base}/events/recent?days=abc`);
+  assert.equal(bad.status, 200);
+});

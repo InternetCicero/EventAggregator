@@ -24,6 +24,9 @@ function seed() {
     url: 'https://example.com/event',
     status: 'approved',
   });
+  // Beendete Events: eines im 14-Tage-Fenster, eines davor
+  eventsRepo.createEvent({ title: 'Gerade vorbei', category: 'Networking', start_date: `${day(-3)}T18:00`, location: 'Hamburg', status: 'approved' });
+  eventsRepo.createEvent({ title: 'Schon lange vorbei', category: 'Networking', start_date: `${day(-30)}T18:00`, status: 'approved' });
   eventsRepo.createEvent({
     title: LONG_WORD,
     description: LONG_WORD,
