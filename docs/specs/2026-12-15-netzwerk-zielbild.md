@@ -145,6 +145,22 @@ Zwei getrennte Dinge:
 
 Reihenfolge für neue Leute: Zugangscode → Konto → Profil sichtbar schalten → dann vernetzen (QR, Link, Vorschlag, Event). Dadurch bleibt die Kontrolle über das Wachstum bei Laurenz, und jede Verbindung findet unter geprüften Mitgliedern statt. Die Rangliste „Gruppe“ bleibt an der Herkunft des Zugangscodes.
 
+## 7c. Vorstellen („Intro“), Stufe J6
+
+Problem: Die wertvollsten Kontakte entstehen über Menschen, denen man schon vertraut. Heute kann niemand zwei Bekannte zusammenbringen.
+
+**Ablauf (ohne Chat, in drei Tipps):**
+
+1. Auf dem Kontakt von A: **„Vorstellen“** → zweiten Kontakt C aus der eigenen Liste wählen. Es sind nur Personen wählbar, die beide mit A verbunden sind und einander nicht blockiert haben.
+2. Grund aus fester Liste wählen („Gleiches Ziel“, „Gleiche Branche“, „Gleiches Event“, „Passt zu deinem Projekt“) plus optional ein Satz (140 Zeichen, gleiche Kontaktdaten- und Link-Filter wie im Profil).
+3. B und C sehen je eine Karte in **Netzwerk → Kontakte → Anfragen**: „A stellt dir C vor, weil …“. Nehmen **beide** an, sind B und C verbunden (Notiz: „Vorgestellt von A“). Lehnt eine Seite ab, erfährt A nichts davon.
+
+**XP:** Die Verbindung B–C bringt die normalen +5 XP. A bekommt +2 XP, wenn beide annehmen (Deckel 10 XP je Woche), weil Vertrauen weitergeben belohnt werden soll, aber nicht zum Farmen taugt.
+
+**Grenzen:** höchstens 5 Vorstellungen je Woche und 2 offene je Paar, nur zwischen eigenen Verbindungen, Ablauf nach 14 Tagen, Melden und Blockieren wirken auch hier. Keine Vorstellung an Personen, die A selbst nicht sehen darf.
+
+**Daten:** Tabelle `introductions` (`introducer_id`, `a_id`, `b_id`, `reason`, `note`, `status`, Zeitstempel, `ON DELETE CASCADE`), Routen `POST /api/me/introductions`, `POST …/:id/accept`, `POST …/:id/decline`. Zwei-Konten-Tests wie bei Verbindungen.
+
 ## 8. Technische Definition
 
 ### 8.1 Datenmodell (Server, SQLite wie bisher)
@@ -215,6 +231,7 @@ Jede Stufe geht einzeln live und bringt für sich Nutzen.
 | **J3** | **Importer**: LinkedIn-Export und CSV/vCard, Profil-Vorschläge, **Abgleich** mit Mitgliedern, privates Adressbuch (verschlüsselt) | Löst „manuell ausfüllen“ und „bestehende Kontakte mitbringen“ |
 | **J4** | **Mit LinkedIn anmelden** (OIDC) | Reibungsarm, aber nur Identität. Eher spät |
 | **J5** | **Prüfung der Member Data Portability API**: Zugang, Domänen, Freigabe. Danach Entscheidung, ob „Stand jetzt holen“ den Datei-Weg ergänzt | Erst entscheiden, wenn Fakten da sind |
+| **J6** | **Vorstellen („Intro“)** (Abschnitt 7c) und Ideen aus Tranzid, sobald bekannt | Setzt Kontakte und den Punkt in der Oberfläche voraus |
 
 Messgrößen: Anteil Nutzer mit mindestens einer Verbindung nach 7 Tagen, Anteil der Einladungen, die zu Verbindungen führen, Treffer je Import, Abbruchquote im Importer, Meldungen und Blockierungen je 100 Verbindungen.
 
@@ -225,8 +242,8 @@ Messgrößen: Anteil Nutzer mit mindestens einer Verbindung nach 7 Tagen, Anteil
 3. ~~Benachrichtigungen~~ **Entschieden (2026-12-15, Laurenz):** Zuerst nur der Punkt in der Oberfläche. E-Mail kommt später als Einstellung mit Standard „aus“.
 4. ~~Rangliste „Kontakte“ als Standard~~ **Entschieden (2026-12-15, Laurenz):** „Nur Kontakte“ ist die vorgeschlagene Voreinstellung in der Sichtbarkeits-Abfrage. Niedrigste Hürde, trotzdem privat.
 5. **Hochschul- oder Gruppen-Ebene:** Heute „Gruppe = gleiche Herkunft (Zugangscode)“. Soll es echte Hochschul-Gruppen geben? **Entschieden (2026-12-15, Laurenz):** Nicht in J1 bis J5, aber auf die Liste „Später prüfen“ (Abschnitt 11a).
-6. **Vorstellen („Intro“):** Eine Verbindung stellt zwei weitere Kontakte vor. Wertvoll, aber braucht Nachrichten oder Benachrichtigungen. Nicht jetzt.
-7. **Freigabe Member Data Portability:** Wer beantragt sie, mit welcher Firmenseite? Klärung vor J5.
+6. ~~Vorstellen („Intro“)~~ **Entschieden (2026-12-15, Laurenz):** Kommt rein, als Stufe J6 (Abschnitt 7c). Es braucht keinen Chat, weil die Benachrichtigung (Punkt in der Oberfläche) schon entschieden ist. **Offen:** Ideen aus Tranzid, die als gut identifiziert wurden, sollen hier einfließen. Sie lagen mir nicht vor (siehe Abschnitt 11b).
+7. **Freigabe Member Data Portability:** Das ist eine EU-Schnittstelle (Digital Markets Act), über die LinkedIn-Mitglieder im EWR und der Schweiz ihre Daten an eine App übergeben können. Für eine App für viele Nutzer verlangt LinkedIn voraussichtlich ein Entwicklerkonto mit **LinkedIn-Unternehmensseite** des Betreibers und eine Freigabe der Berechtigung für Dritt-Apps. Wer beantragt (Laurenz als Person oder eine Organisation) und mit welcher Seite, ist offen und wird vor J5 geklärt. Es blockiert J1 bis J4 nicht.
 
 ## 11a. Später prüfen
 
@@ -235,6 +252,14 @@ Ideen, die bewusst nicht in J1 bis J5 liegen und zu einem festen späteren Zeitp
 | Thema | Frage beim Review | Voraussetzung |
 |---|---|---|
 | **Hochschul-Gruppen** | Reicht „Gruppe = Herkunft des Zugangscodes“, oder braucht es echte Hochschul-Gruppen mit eigener Rangliste? | Genug Mitglieder je Hochschule, Daten zur Herkunft, geklärter Umgang mit Hochschulangaben im Profil |
+
+## 11b. Ideen aus Tranzid (noch zu sammeln)
+
+Laurenz hat dort schon gute Ideen identifiziert. Diese Unterlagen waren in der Notion-Suche, in den Projektnotizen und in den Projektdateien nicht auffindbar. Sobald sie vorliegen, werden sie hier je Idee mit „Problem, Lösung, Stufe“ eingeordnet, nach derselben Regel wie oben: nur aufnehmen, was ein Problem löst und die Oberfläche nicht um neue Knöpfe erweitert.
+
+| Idee | Problem | Passt zu Stufe |
+|---|---|---|
+| (noch offen) | | |
 
 ## 12. Was in der Anfrage noch fehlte
 
