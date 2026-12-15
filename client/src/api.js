@@ -81,6 +81,7 @@ export const api = {
     blocks: () => fetch(`${BASE}/me/blocks`).then(handle),
     block: (publicId) => fetch(`${BASE}/me/blocks/${encodeURIComponent(publicId)}`, jsonRequest('PUT', {})).then(handle),
     unblock: (publicId) => fetch(`${BASE}/me/blocks/${encodeURIComponent(publicId)}`, { method: 'DELETE' }).then(handle),
+    removeData: (kind) => fetch(`${BASE}/me/data/${kind}`, { method: 'DELETE' }).then(handle),
     putData: (kind, data) => fetch(`${BASE}/me/data/${kind}`, jsonRequest('PUT', { data })).then(handle),
   },
 
