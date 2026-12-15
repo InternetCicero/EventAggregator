@@ -44,6 +44,7 @@ Regel aus der Anforderung: **Jede Funktion muss ein Problem lösen.** Was kein P
 | LinkedIn-Export-Import ins Profil | „Ich will mein Profil nicht noch einmal abtippen.“ | Vorschläge zum Abhaken, wie beim CV |
 | Mit LinkedIn anmelden (später) | „Noch ein Passwort, noch eine Mail bestätigen.“ | Name und verifizierte E-Mail vorbelegt |
 | Notiz je Kontakt (privat, kurz) | „Woher kenne ich die Person?“ | Ein Satz, nur für mich sichtbar |
+| **Event-QR** (24 Stunden, mit Herkunftsnotiz) | „Ich treffe auf dem Event 30 Leute und will nicht mit jedem einzeln Kontakt austauschen.“ | QR einmal einrichten („Karrieremesse TU, 15.12.“, gilt 24 h), jeder Scan verbindet und setzt bei beiden automatisch dieselbe Notiz |
 
 Bewusst **nicht**: Nachrichten/Chat, Mitgliedersuche, Mitgliederverzeichnis, Feed, Kontaktanfragen per E-Mail an Fremde, Gruppen, Mini-CRM mit Pipeline.
 
@@ -64,7 +65,7 @@ Regeln für den ganzen Bereich:
 
 **Je Kontakt** (öffentliches Profil, bestehende Seite erweitert): Name, Level, Stadt, Studienfach, Arbeitstyp, Ziele, gemeinsame Events und Projekte, abgeschlossene Projekte, Empfehlungen, Wochenrang (nur wenn freigegeben). Neu: **LinkedIn-Link**, wenn das Mitglied ihn freigegeben hat, **nur für Verbundene** sichtbar (strenge Prüfung auf `linkedin.com/in/…`, sonst bleibt der Link-Filter aktiv). Der Link ist die einzige „Kontaktmöglichkeit“; wir bauen keine Nachrichten.
 
-**Nur für mich:** kurze Notiz je Kontakt (200 Zeichen), Herkunft („beim Event X“, „per Einladung“).
+**Nur für mich:** kurze Notiz je Kontakt (200 Zeichen), Herkunft („beim Event X“, „per Einladung“). Die Notiz ist schon beim Vernetzen einstellbar: Beim Erzeugen eines QR-Codes (Abschnitt 7a) legt man sie einmal fest, sie wird bei jedem Scan automatisch eingetragen und bleibt danach je Kontakt änderbar.
 
 **Nicht sichtbar für andere:** wer in meinem Adressbuch steht, mein Importstand, meine Notizen, ob ich eine Anfrage abgelehnt habe.
 
@@ -103,6 +104,25 @@ Ziel: Kontakte einlesen und mit Mitgliedern abgleichen, **ohne** dass wir eine A
 
 **Grenzen:** Nur wer die Kontaktdaten **bereits kennt**, kann einen Treffer erzeugen (Schutz gegen Aufzählen). Die Rate-Limits verhindern Raten ganzer Adresslisten. Kein Versand von Einladungs-E-Mails durch uns (kein Spam, kein Datenschutzproblem mit Dritten).
 
+## 7a. Einladungslink und Event-QR
+
+Ein Menüpunkt, zwei Voreinstellungen. „+ Kontakt“ → **QR / Link** zeigt sofort einen persönlichen Code und darunter **eine** Auswahl:
+
+| Modus | Laufzeit | Nutzungen | Typischer Fall |
+|---|---|---|---|
+| **Persönlich** (Standard) | 14 Tage | 1 | Einzelne Person einladen |
+| **Event** | **24 Stunden** | bis 200 | Auf einem Event: jeder, der den Code scannt, wird verbunden |
+
+**Herkunftsnotiz:** Im Event-Modus gibt es ein Feld „Notiz für alle, die du hier triffst“ (60 Zeichen, vorbelegt mit dem Event-Namen und Datum, wenn man zu dem Event zugesagt hat, z. B. „Karrieremesse TU, 15.12.“). Mit jedem Scan passiert:
+
+1. Verbindung kommt zustande (die einladende Seite hat beim Erzeugen vorab zugestimmt, die scannende Seite tippt einmal „Vernetzen“).
+2. **Beide Seiten bekommen die Notiz automatisch als private Notiz** zum neuen Kontakt. Danach ist sie je Kontakt änderbar und nur für die jeweilige Person sichtbar.
+3. Die scannende Person sieht den Text **vor** dem Bestätigen („Du vernetzt dich beim Event: Karrieremesse TU, 15.12.“) und kann ihn für sich ändern. Deshalb darf die Notiz nur die Herkunft beschreiben, keine Beurteilung der Person.
+
+**Ablauf:** Der Code ist nach 24 Stunden ungültig, die Seite „Meine Codes“ (unter „+ Kontakt“) zeigt, wie viele gescannt haben, und man kann den Code vorzeitig beenden. Ein Code kann auch ohne Event-Bezug mit eigener Notiz erzeugt werden (z. B. „Hackathon-Team“).
+
+**Grenzen und Risiken:** Ein Event-Code ist eine **offene Einladung** an alle, die ihn sehen (auch auf einem Foto). Deshalb: nur 24 Stunden, höchstens 3 aktive Codes je Person, 200 Nutzungen, Scans zählen für die bestehenden XP-Deckel (Wochendeckel, je Paar einmalig), jede Verbindung lässt sich mit „Trennen“ entfernen, Blockieren und Melden bleiben möglich. Die scannende Seite muss ein Konto und ein sichtbares Profil haben; wer keins hat, legt es an und kommt danach zurück zur Bestätigung.
+
 ## 8. Technische Definition
 
 ### 8.1 Datenmodell (Server, SQLite wie bisher)
@@ -110,7 +130,7 @@ Ziel: Kontakte einlesen und mit Mitgliedern abgleichen, **ohne** dass wir eine A
 | Tabelle | Inhalt |
 |---|---|
 | `lookup_keys` | `user_id`, `kind` (`email`, `linkedin`), `key_hash` (HMAC mit Pepper aus Umgebungsvariable). Nur für Mitglieder mit „auffindbar“. `ON DELETE CASCADE` |
-| `invites` | `token` (zufällig, 128 Bit, nur Hash gespeichert), `inviter_id`, `expires_at` (14 Tage), `max_uses` (1, bei QR am Event bis 20), `created_at` |
+| `invites` | `token` (zufällig, 128 Bit, nur Hash gespeichert), `inviter_id`, `expires_at` (Persönlich 14 Tage, Event 24 Stunden), `max_uses` (1 bzw. 200), `note` (≤ 60, optional), `event_id` (optional), `ended_at`, `created_at` |
 | `member_links` | `user_id`, `linkedin_url` (streng validiert), `show_to_connected` (bool) |
 | `connection_notes` | `user_id`, `other_public_id`, `note` ≤ 200, `source` aus fester Liste |
 | `member_visibility` | Spalte `findable` ergänzen; Spalte `leaderboard_scope`: `none` · `contacts` · `all` ersetzt das heutige Ja/Nein |
@@ -121,9 +141,10 @@ Ziel: Kontakte einlesen und mit Mitgliedern abgleichen, **ohne** dass wir eine A
 
 | Methode und Pfad | Zweck |
 |---|---|
-| `POST /api/me/invites` | Einladungslink erzeugen, Antwort: URL und Ablauf |
+| `POST /api/me/invites` | Einladungslink/QR erzeugen: `mode` (`personal`, `event`), optional `note`, `eventId`. Antwort: URL, Ablauf, Nutzungen. Höchstens 3 aktive Codes |
+| `GET /api/me/invites` · `DELETE /api/me/invites/:id` | Eigene Codes mit Zähler; vorzeitig beenden |
 | `GET /api/invites/:token` | Vorschau ohne Anmeldung: nur Anzeigename der einladenden Person (nur wenn Profil sichtbar), sonst neutraler Text. Einheitliche 404 bei ungültig/abgelaufen/verbraucht |
-| `POST /api/me/invites/:token/redeem` | Nach Anmeldung: legt Anfrage an, die einladende Seite hat durch das Erzeugen **vorab zugestimmt**, die Verbindung gilt nach dem Tipp der Empfängerseite als bestätigt. Normale XP-Regeln und Deckel gelten weiter |
+| `POST /api/me/invites/:token/redeem` | Nach Anmeldung: legt Anfrage an, die einladende Seite hat durch das Erzeugen **vorab zugestimmt**, die Verbindung gilt nach dem Tipp der Empfängerseite als bestätigt. Die Notiz des Codes wird für **beide** Seiten als private Notiz (`source = invite`) gesetzt, die scannende Seite kann sie vorher ändern. Normale XP-Regeln und Deckel gelten weiter |
 | `POST /api/me/contacts/match` | Abgleich (Abschnitt 7) |
 | `PUT /api/me/lookup` | „Auffindbar“ und eigene LinkedIn-URL setzen |
 | `PUT /api/me/connections/:publicId/note` | Private Notiz |
@@ -151,7 +172,7 @@ Umschalter **Kontakte · Gruppe · Alle**. „Kontakte“ zeigt nur Verbundene, 
 |---|---|
 | Aufzählen von Mitgliedern über den Abgleich | Nur bei „auffindbar“, nur Schlüssel von Kontakten, die der Nutzer schon hat, Rate-Limits, Pepper-Hash, keine Nicht-Treffer speichern |
 | Einladungslinks werden weitergegeben oder erraten | 128 Bit zufällig, nur Hash gespeichert, Ablauf, Nutzungsgrenze, einheitliche 404 |
-| Einladungs-Farming für XP | XP erst nach Bestätigung, je Paar einmalig, Wochendeckel bleibt, Einladungs-Verbindungen zählen für den Deckel mit |
+| Einladungs-Farming für XP, offener Event-Code | 24 h Laufzeit, 200 Nutzungen, höchstens 3 aktive Codes, XP erst nach Bestätigung, je Paar einmalig, Wochendeckel bleibt, Einladungs-Verbindungen zählen für den Deckel mit |
 | Falsche LinkedIn-URL, Identitätsvortäuschung | URL nur Hinweis, nie Beweis; Verbindung nur mit beidseitiger Bestätigung; Melden und Blockieren |
 | Kontoübernahme über LinkedIn-Anmeldung | Keine Zusammenführung per E-Mail ohne Anmeldung, `state`/PKCE, nur `sub` speichern |
 | Daten Dritter im Adressbuch | Nur im Browser und verschlüsselt im Konto, nie im Klartext auf dem Server, nie an andere Nutzer, Löschung und Export |
@@ -167,7 +188,7 @@ Jede Stufe geht einzeln live und bringt für sich Nutzen.
 
 | Stufe | Inhalt | Warum zuerst |
 |---|---|---|
-| **J1** | „+ Kontakt“ mit **Einladungslink/QR**, Kontakte-Seite als eine Liste mit Filter, Umschalter Liste · Rangliste mit Bereich **Kontakte**, private Notiz, Punkt für Neues am Menüpunkt | Löst das größte Problem (man erreicht niemanden), ohne LinkedIn, ohne neue Datenschutzfragen |
+| **J1** | „+ Kontakt“ mit **Einladungslink/QR** (Persönlich und Event-Modus mit 24 h und Herkunftsnotiz), Kontakte-Seite als eine Liste mit Filter, Umschalter Liste · Rangliste mit Bereich **Kontakte**, private Notiz, Punkt für Neues am Menüpunkt | Löst das größte Problem (man erreicht niemanden), ohne LinkedIn, ohne neue Datenschutzfragen |
 | **J2** | **Vorschläge** aus gemeinsamen Events und Projekten, „Auffindbar“-Abfrage, eigene LinkedIn-URL im Profil (optional, nur für Verbundene) | Macht Netzwerk lebendig |
 | **J3** | **Importer**: LinkedIn-Export und CSV/vCard, Profil-Vorschläge, **Abgleich** mit Mitgliedern, privates Adressbuch (verschlüsselt) | Löst „manuell ausfüllen“ und „bestehende Kontakte mitbringen“ |
 | **J4** | **Mit LinkedIn anmelden** (OIDC) | Reibungsarm, aber nur Identität. Eher spät |
