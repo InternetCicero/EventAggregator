@@ -1,0 +1,217 @@
+# Spec: Netzwerk – Zielbild (Vision Stufe J, Konzept)
+
+- **Status:** Entwurf, wartet auf Freigabe. Reines Konzept, **kein Code in diesem PR**.
+- **Autor:** Laurenz Polanski (mit Claude)
+- **Erstellt:** 2026-12-15
+- **Baut auf:** `docs/vision.md` (Schicht 2), `2026-12-14-sichtbarkeit.md`, `2026-12-14-vernetzen-rangliste.md`, `2026-12-11-profil-v2.md`, `2026-12-08-konten.md`
+- **Zweck:** Beantwortet, wie Kontakte hinzukommen, wo man sie und die Rangliste sieht, was LinkedIn realistisch erlaubt, und wie der Bereich einfach bleibt. Zerlegt das Ganze in kleine Stufen, die einzeln live gehen können.
+
+## 1. Ausgangslage (Stand `main`)
+
+Das Netzwerk ist ein Anfang, aber noch ohne Weg nach außen:
+
+| Vorhanden | Lücke |
+|---|---|
+| Bereich **Netzwerk** mit Reitern Kontakte, Projekte, Empfehlungen, Rangliste | Vier Reiter, die Rangliste ist von den Kontakten getrennt |
+| Vernetzen mit gegenseitiger Bestätigung, je Paar +5 XP, Limits, Blockieren, Melden | Man findet Mitglieder **nur** über „Wer ist dabei?“ bei einem Event. Wer nicht am selben Event war, ist unerreichbar |
+| Öffentliches Profil (`public_id`, Kurztext, Stadt, Ziele, Projekte, Empfehlungen) | Kein Weg, Bekannte, die nicht Mitglied sind, mitzubringen; keine bestehenden Kontakte importieren |
+| Rangliste Top 50, „alle“ oder „Gruppe“ | Keine Sicht „nur meine Kontakte“ |
+| CV-Import im Browser (PDF/Text/Prompt) | Kein LinkedIn-Weg; Profil muss weiter viel von Hand gepflegt werden |
+
+Leitplanken, die weiter gelten: privat ist Standard, kein Mitgliederverzeichnis, keine Suche, keine Nachrichten, keine KI auf unserer Seite, Kern darf Netzwerk nie voraussetzen.
+
+## 2. Antworten auf die Leitfragen (Kurzfassung)
+
+| Frage | Antwort |
+|---|---|
+| Wie fügt man Kontakte hinzu? | Ein einziger Einstieg **„+ Kontakt“** in Netzwerk → Kontakte, mit drei Wegen: **Einladungslink/QR** (persönlich, auch für Nicht-Mitglieder), **Import** (LinkedIn-Export oder CSV/vCard, Abgleich mit Mitgliedern) und **Vorschläge** (von selbst: gleiche Events und Projekte). Dazu bleibt „Wer ist dabei?“ |
+| Wo sieht man die Rangliste? | Im selben Bereich: **Netzwerk → Kontakte** bekommt einen Umschalter **Liste · Rangliste**. In der Rangliste wählt man **Kontakte · Gruppe · Alle**. Der Reiter „Rangliste“ entfällt |
+| Wie Profile mit LinkedIn synchronisieren? | Realistisch **nicht als Dauer-Sync**. Drei Stufen: (1) Datenexport-Upload (`Profile`, `Positions`, `Education`, `Skills`, `Connections`), im Browser ausgewertet, sofort möglich; (2) „Mit LinkedIn anmelden“ nur für Identität (Name, verifizierte E-Mail); (3) Member Data Portability API als Prüfpunkt für die EU. Details in Abschnitt 6 |
+| Wie bleibt es clean, ohne viele Buttons? | Eine Handlung pro Ort, Rest automatisch (Abschnitt 4) |
+| Wo sieht man seine Kontakte, was davon? | Netzwerk → Kontakte → Liste; Detailseite je Kontakt (Abschnitt 5) |
+
+## 3. Funktionen und das Problem, das jede löst
+
+Regel aus der Anforderung: **Jede Funktion muss ein Problem lösen.** Was kein Problem löst, kommt nicht rein.
+
+| Funktion | Problem | Wirkung für den Nutzer |
+|---|---|---|
+| Einladungslink/QR | „Ich kenne jemanden, der nicht hier ist, oder wir haben uns gerade getroffen.“ | Ein Tippen teilen, die andere Person tippt einmal zurück |
+| Abgleich beim Import | „Wer von meinen 500 LinkedIn-Kontakten ist schon hier?“ | Liste „3 deiner Kontakte sind schon da“, je ein Tipp zum Anfragen |
+| Vorschläge | „Ich weiß nicht, wen ich hier ansprechen soll.“ | Wenige Karten: gemeinsame Events oder Projekte, nach Passung |
+| Kontakt-Liste mit Filter | „Wo ist die Person von letzter Woche?“ | Eine Liste, Filter Alle · Anfragen · Vorschläge, Suche nur in den eigenen Kontakten |
+| Rangliste unter Kontakten | „Wie stehe ich im Vergleich zu denen, die ich kenne?“ | Motivation ohne Fremde einzubeziehen |
+| LinkedIn-Export-Import ins Profil | „Ich will mein Profil nicht noch einmal abtippen.“ | Vorschläge zum Abhaken, wie beim CV |
+| Mit LinkedIn anmelden (später) | „Noch ein Passwort, noch eine Mail bestätigen.“ | Name und verifizierte E-Mail vorbelegt |
+| Notiz je Kontakt (privat, kurz) | „Woher kenne ich die Person?“ | Ein Satz, nur für mich sichtbar |
+
+Bewusst **nicht**: Nachrichten/Chat, Mitgliedersuche, Mitgliederverzeichnis, Feed, Kontaktanfragen per E-Mail an Fremde, Gruppen, Mini-CRM mit Pipeline.
+
+## 4. Einfachheit: das Knopf-Budget
+
+Regeln für den ganzen Bereich:
+
+1. **Keine neuen Hauptbereiche und keine neuen Reiter.** Netzwerk hat danach drei Reiter statt vier: **Kontakte** (Liste · Rangliste), **Projekte**, **Empfehlungen**.
+2. **Genau eine Hauptaktion je Seite.** Kontakte: **„+ Kontakt“**. Alles andere ist ein Eintrag in diesem Menü oder passiert automatisch.
+3. **Automatisch statt Knopf:** Abgleich nach Import, Vorschläge, Vorbelegung des Profils, Abhaken statt Tippen, Anfrage annehmen mit einem Tipp. Einstellungen nur dort, wo eine Entscheidung wirklich beim Nutzer liegt (Sichtbarkeit).
+4. **Ein Importer für alles.** Der heutige Knopf „CV einlesen“ wird zu **„Importieren“** mit Quellen CV und LinkedIn-Export. Keine zweite Import-Oberfläche.
+5. **Leere Zustände erklären den nächsten Schritt**, statt Platzhalter zu zeigen.
+6. **Neu in der Oberfläche insgesamt:** 1 Menü („+ Kontakt“), 1 Umschalter (Liste · Rangliste), 1 Auswahl in der Rangliste, 1 optionaler Knopf („Mit LinkedIn anmelden“). Mehr nicht.
+
+## 5. Kontakte: was man sieht
+
+**Liste** (Netzwerk → Kontakte): eine Liste, kein Stapel aus drei Abschnitten. Offene Anfragen stehen oben mit Zähler, ein Punkt am Menüpunkt „Netzwerk“ zeigt Neues (es gibt weiter keine E-Mail-Benachrichtigung). Filter: Alle · Anfragen · Vorschläge. Suche nur über die eigenen Kontakte, im Browser.
+
+**Je Kontakt** (öffentliches Profil, bestehende Seite erweitert): Name, Level, Stadt, Studienfach, Arbeitstyp, Ziele, gemeinsame Events und Projekte, abgeschlossene Projekte, Empfehlungen, Wochenrang (nur wenn freigegeben). Neu: **LinkedIn-Link**, wenn das Mitglied ihn freigegeben hat, **nur für Verbundene** sichtbar (strenge Prüfung auf `linkedin.com/in/…`, sonst bleibt der Link-Filter aktiv). Der Link ist die einzige „Kontaktmöglichkeit“; wir bauen keine Nachrichten.
+
+**Nur für mich:** kurze Notiz je Kontakt (200 Zeichen), Herkunft („beim Event X“, „per Einladung“).
+
+**Nicht sichtbar für andere:** wer in meinem Adressbuch steht, mein Importstand, meine Notizen, ob ich eine Anfrage abgelehnt habe.
+
+## 6. LinkedIn: was realistisch geht
+
+Stand der Prüfung: 2026-12-15, nach Microsoft-Learn-Dokumentation. Einiges ließ sich ohne App-Zugang nicht abschließend klären und ist als **Prüfpunkt** markiert.
+
+| Weg | Realistisch? | Was man bekommt | Bewertung |
+|---|---|---|---|
+| **Anmelden mit LinkedIn (OpenID Connect)** | Ja, Self-Serve-Produkt im Entwicklerportal | Bereiche `openid`, `profile`, `email`: Kennung (`sub`), Name, Foto, Sprache, E-Mail (optional, Verifizierungsflag). **Keine** Überschrift, keine Stationen, keine Kontakte | Nur Identität. Hilft beim Konto, nicht beim Profil |
+| **Verbindungen/Profil über die normale LinkedIn-API** | Nein für uns. Die Profil- und Kontakte-Schnittstellen sind Partnerprogrammen vorbehalten | – | Nicht planen |
+| **Member Data Portability API (EU/DMA)** | **Prüfpunkt.** Nach Doku nur für Mitglieder im EWR und der Schweiz. Selbstbedienung über Entwickler-App mit Zustimmung des Mitglieds, Berechtigung `r_dma_portability_self_serve`. Für Dritt-Apps gibt es eine eigene Berechtigung (`r_dma_portability_3rd_party`), bei der LinkedIn Freigabe verlangen kann | Snapshot-Abruf zu einem Zeitpunkt, dokumentiert u. a. für **PROFILE** (Vorname, Nachname, Überschrift, Zusammenfassung, Branche, Ort, Websites). Ob Stationen, Ausbildung, Fähigkeiten und **Kontakte** als Domänen enthalten sind, steht auf einer Unterseite, die wir nicht geprüft haben. Änderungsprotokoll nur 28 Tage | Kein Dauer-Sync, sondern „jetzt Stand holen“. Lohnt sich erst, wenn Freigabe und Domänen geklärt sind |
+| **LinkedIn-Datenexport hochladen** | **Ja, sofort.** Mitglieder können ihre Daten selbst herunterladen (Archiv u. a. mit `Profile`, `Positions`, `Education`, `Skills`, `Connections`) | Alles, was man selbst sieht: Stationen, Ausbildung, Fähigkeiten und die eigene Kontaktliste mit Name, Firma, Position, LinkedIn-URL, selten E-Mail | **Hauptweg.** Rechtlich sauber (eigene Daten, eigene Handlung), Auswertung im Browser wie beim CV |
+| **PDF „Profil speichern“** | Ja, funktioniert bereits mit dem CV-Import | Text des Profils | Zweiter Weg, kostet nichts |
+| Scraping, Browser-Erweiterung, Login mit LinkedIn-Passwort, Auto-Sync der Kontakte | **Nein.** LinkedIn untersagt automatisiertes Auslesen (Hilfeseite „Prohibited software and extensions“, vom Server nicht abrufbar, daher nicht im Wortlaut geprüft). Dazu Konto-Risiko für die Nutzer | – | Ausgeschlossen |
+
+**Konsequenz:** „Synchronisieren“ heißt bei uns **Import auf Knopfdruck mit Vorschlägen zum Abhaken**, nicht Hintergrundabgleich. Der Aufwand für Nutzer: einmal bei LinkedIn „Daten herunterladen“ anfordern (die Bereitstellung kann dauern, das ist LinkedIn-Seite), ZIP in den Importer ziehen, abhaken.
+
+**Herkunft und Konflikte:** Jedes Profilfeld merkt sich Quelle und Datum („aus LinkedIn, 15.12.“). Ein erneuter Import zeigt nur **Unterschiede** zum Profil. **Von Hand Geändertes wird nie überschrieben.**
+
+**LinkedIn-URL als Schlüssel:** LinkedIn liefert beim Anmelden **keine** Profil-URL. Das Mitglied trägt die eigene URL freiwillig im Profil ein. Sie ist **nicht verifiziert** und wird nur als Suchschlüssel für den Abgleich genutzt. Missbrauch (falsche URL) bringt nichts, weil jede Verbindung von beiden Seiten bestätigt werden muss.
+
+## 7. Import und Abgleich bestehender Kontakte
+
+Ziel: Kontakte einlesen und mit Mitgliedern abgleichen, **ohne** dass wir eine Adressliste Fremder sammeln.
+
+**Ablauf:**
+
+1. Quelle wählen: LinkedIn-Export (`Connections.csv`), CSV oder vCard. Auswertung **im Browser**.
+2. Browser bildet je Kontakt Schlüssel aus normalisierter **LinkedIn-URL** und, falls vorhanden, **E-Mail** (SHA-256 über die normalisierte Form).
+3. Der Browser sendet **nur diese Schlüssel**, nie Namen, Firmen oder Listen. Obergrenze 2000 je Abgleich, 1 Abgleich je Stunde, 5 je Tag.
+4. Der Server hasht die Schlüssel mit einem geheimen Zusatz (Pepper) erneut und vergleicht mit den Schlüsseln der Mitglieder, die **auffindbar** gestellt haben. Treffer: nur `public_id`, Anzeigename, Level. Nicht-Treffer werden **sofort verworfen, nicht gespeichert, nicht protokolliert**.
+5. Ergebnis: Karte „3 deiner Kontakte sind schon hier“ mit **„Anfragen“** je Person. Alle anderen Kontakte bleiben im privaten Adressbuch (Abschnitt 8) und bekommen **„Einladen“** (Link, den man selbst verschickt).
+
+**Auffindbar:** Mitglieder entscheiden einmalig und jederzeit änderbar („Dürfen Bekannte dich über deine E-Mail-Adresse oder LinkedIn-URL finden?“). **Standard: aus**, Frage steht in der bestehenden Sichtbarkeits-Abfrage. Ohne Zustimmung gibt der Abgleich nie einen Treffer, also auch keine Auskunft, ob eine Person Mitglied ist.
+
+**Grenzen:** Nur wer die Kontaktdaten **bereits kennt**, kann einen Treffer erzeugen (Schutz gegen Aufzählen). Die Rate-Limits verhindern Raten ganzer Adresslisten. Kein Versand von Einladungs-E-Mails durch uns (kein Spam, kein Datenschutzproblem mit Dritten).
+
+## 8. Technische Definition
+
+### 8.1 Datenmodell (Server, SQLite wie bisher)
+
+| Tabelle | Inhalt |
+|---|---|
+| `lookup_keys` | `user_id`, `kind` (`email`, `linkedin`), `key_hash` (HMAC mit Pepper aus Umgebungsvariable). Nur für Mitglieder mit „auffindbar“. `ON DELETE CASCADE` |
+| `invites` | `token` (zufällig, 128 Bit, nur Hash gespeichert), `inviter_id`, `expires_at` (14 Tage), `max_uses` (1, bei QR am Event bis 20), `created_at` |
+| `member_links` | `user_id`, `linkedin_url` (streng validiert), `show_to_connected` (bool) |
+| `connection_notes` | `user_id`, `other_public_id`, `note` ≤ 200, `source` aus fester Liste |
+| `member_visibility` | Spalte `findable` ergänzen; Spalte `leaderboard_scope`: `none` · `contacts` · `all` ersetzt das heutige Ja/Nein |
+
+**Privates Adressbuch** (importierte Kontakte, die nicht auf der Plattform sind): bleibt **im Browser** und wird, wie Profil und Merkliste, **verschlüsselt im Konto gesichert** (bestehender Mechanismus `user_data`, `sync.js`). Der Server sieht nie Klartext, höchstens 2000 Einträge, nur Name, Firma, Position, Schlüssel, Notiz. Löschbar mit einem Tipp, Teil von Export und Konto-Löschung.
+
+### 8.2 Schnittstellen (Entwurf)
+
+| Methode und Pfad | Zweck |
+|---|---|
+| `POST /api/me/invites` | Einladungslink erzeugen, Antwort: URL und Ablauf |
+| `GET /api/invites/:token` | Vorschau ohne Anmeldung: nur Anzeigename der einladenden Person (nur wenn Profil sichtbar), sonst neutraler Text. Einheitliche 404 bei ungültig/abgelaufen/verbraucht |
+| `POST /api/me/invites/:token/redeem` | Nach Anmeldung: legt Anfrage an, die einladende Seite hat durch das Erzeugen **vorab zugestimmt**, die Verbindung gilt nach dem Tipp der Empfängerseite als bestätigt. Normale XP-Regeln und Deckel gelten weiter |
+| `POST /api/me/contacts/match` | Abgleich (Abschnitt 7) |
+| `PUT /api/me/lookup` | „Auffindbar“ und eigene LinkedIn-URL setzen |
+| `PUT /api/me/connections/:publicId/note` | Private Notiz |
+| `GET /api/me/leaderboard?scope=kontakte` | Rangliste nur unter den eigenen Verbindungen |
+| `GET /api/me/suggestions` | Vorschläge aus gemeinsamen Events und Projekten, höchstens 10, nur sichtbare Mitglieder |
+| `GET /api/auth/linkedin/start`, `…/callback` | Anmelden mit LinkedIn (Stufe J3) |
+
+Alle Pfade nehmen die Nutzer-Nr. nur aus der Sitzung, adressieren Dritte nur über `public_id`.
+
+### 8.3 Mit LinkedIn anmelden (Stufe J3)
+
+OpenID Connect, Authorization-Code-Fluss mit `state` und PKCE, Bereiche `openid profile email`. Gespeichert wird nur `sub` (Tabelle `auth_identities`). **Kein automatisches Zusammenführen** mit bestehenden Konten über die E-Mail-Adresse, außer bei bestätigter E-Mail **und** vorheriger Anmeldung im Konto (Schutz gegen Kontoübernahme). Neue Konten brauchen weiter einen Zugangscode, solange die Öffnung nicht entschieden ist. Es werden keine LinkedIn-Token aufbewahrt, kein Zugriff über die Anmeldung hinaus.
+
+### 8.4 Import ins Profil
+
+Neuer Parser neben `cvParse.js`: liest die ZIP im Browser (nur benötigte Dateien, Größen- und Dateizahl-Grenzen gegen Zip-Bomben, nur CSV), erzeugt die gleichen Vorschläge wie der CV-Import (`cvSuggest.js`: Studium, Stationen, Fähigkeiten). **Kein Upload**, keine Speicherung der Datei.
+
+### 8.5 Rangliste
+
+Umschalter **Kontakte · Gruppe · Alle**. „Kontakte“ zeigt nur Verbundene, die mindestens `leaderboard_scope = contacts` gewählt haben, plus mich. Wer „alle“ wählt, erscheint auch dort. Wer „keine“ wählt, erscheint nirgends. Eigener Rang weiterhin nur der eigenen Person.
+
+## 9. Sicherheit und Datenschutz
+
+| Bedrohung | Gegenmaßnahme |
+|---|---|
+| Aufzählen von Mitgliedern über den Abgleich | Nur bei „auffindbar“, nur Schlüssel von Kontakten, die der Nutzer schon hat, Rate-Limits, Pepper-Hash, keine Nicht-Treffer speichern |
+| Einladungslinks werden weitergegeben oder erraten | 128 Bit zufällig, nur Hash gespeichert, Ablauf, Nutzungsgrenze, einheitliche 404 |
+| Einladungs-Farming für XP | XP erst nach Bestätigung, je Paar einmalig, Wochendeckel bleibt, Einladungs-Verbindungen zählen für den Deckel mit |
+| Falsche LinkedIn-URL, Identitätsvortäuschung | URL nur Hinweis, nie Beweis; Verbindung nur mit beidseitiger Bestätigung; Melden und Blockieren |
+| Kontoübernahme über LinkedIn-Anmeldung | Keine Zusammenführung per E-Mail ohne Anmeldung, `state`/PKCE, nur `sub` speichern |
+| Daten Dritter im Adressbuch | Nur im Browser und verschlüsselt im Konto, nie im Klartext auf dem Server, nie an andere Nutzer, Löschung und Export |
+| Bösartige ZIP/CSV | Größen- und Dateigrenzen, nur Text verarbeiten, kein Entpacken auf die Platte, Ausgabe nur als Text (React) |
+| CSV-Formeln | Werte nie als Formel exportieren (`=`, `+`, `-`, `@` am Anfang neutralisieren) |
+| IDOR | Nutzer-Nr. aus Sitzung, Zwei-Konten-Tests |
+
+**Datenschutz:** Der Adressbuch-Import verarbeitet Daten Dritter, die nicht auf der Plattform sind. Weil das Adressbuch nur im Browser und verschlüsselt (für uns unlesbar) liegt und wir nichts an Dritte senden, bleibt das Risiko klein. Trotzdem vor Umsetzung: `docs/dsfa-schwellwert.md` und `docs/verarbeitungsverzeichnis.md` fortschreiben, Datenschutzerklärung ergänzen (Abgleich, Pepper-Hash, LinkedIn-Anmeldung), AVV-Lage klären, weil LinkedIn bei der Anmeldung Daten erhält.
+
+## 10. Stufen
+
+Jede Stufe geht einzeln live und bringt für sich Nutzen.
+
+| Stufe | Inhalt | Warum zuerst |
+|---|---|---|
+| **J1** | „+ Kontakt“ mit **Einladungslink/QR**, Kontakte-Seite als eine Liste mit Filter, Umschalter Liste · Rangliste mit Bereich **Kontakte**, private Notiz, Punkt für Neues am Menüpunkt | Löst das größte Problem (man erreicht niemanden), ohne LinkedIn, ohne neue Datenschutzfragen |
+| **J2** | **Vorschläge** aus gemeinsamen Events und Projekten, „Auffindbar“-Abfrage, eigene LinkedIn-URL im Profil (optional, nur für Verbundene) | Macht Netzwerk lebendig |
+| **J3** | **Importer**: LinkedIn-Export und CSV/vCard, Profil-Vorschläge, **Abgleich** mit Mitgliedern, privates Adressbuch (verschlüsselt) | Löst „manuell ausfüllen“ und „bestehende Kontakte mitbringen“ |
+| **J4** | **Mit LinkedIn anmelden** (OIDC) | Reibungsarm, aber nur Identität. Eher spät |
+| **J5** | **Prüfung der Member Data Portability API**: Zugang, Domänen, Freigabe. Danach Entscheidung, ob „Stand jetzt holen“ den Datei-Weg ergänzt | Erst entscheiden, wenn Fakten da sind |
+
+Messgrößen: Anteil Nutzer mit mindestens einer Verbindung nach 7 Tagen, Anteil der Einladungen, die zu Verbindungen führen, Treffer je Import, Abbruchquote im Importer, Meldungen und Blockierungen je 100 Verbindungen.
+
+## 11. Offene Entscheidungen
+
+1. **Einladung und Zugangscode:** Soll ein Einladungslink gleichzeitig den Zugangscode ersetzen (Wachstum) oder bleibt der Code Pflicht (Kontrolle)? Empfehlung: Link ersetzt den Code nur für Einladende mit Level ab einer Schwelle und mit Wochenlimit.
+2. **Kontaktweg:** Reicht der freigegebene LinkedIn-Link für Verbundene, oder braucht es E-Mail oder Chat? Empfehlung: nur LinkedIn-Link, kein Chat.
+3. **Benachrichtigungen:** Ohne E-Mail bleiben Anfragen unbemerkt. Empfehlung: erst nur Punkt in der Oberfläche, E-Mail später als Einstellung mit Standard „aus“.
+4. **Rangliste „Kontakte“ als Standard:** Soll „nur Kontakte“ die vorgeschlagene Voreinstellung in der Sichtbarkeits-Abfrage sein? Empfehlung: ja, niedrigste Hürde, trotzdem privat.
+5. **Hochschul- oder Gruppen-Ebene:** Heute „Gruppe = gleiche Herkunft (Zugangscode)“. Soll es echte Hochschul-Gruppen geben? Später, nicht in J1 bis J5.
+6. **Vorstellen („Intro“):** Eine Verbindung stellt zwei weitere Kontakte vor. Wertvoll, aber braucht Nachrichten oder Benachrichtigungen. Nicht jetzt.
+7. **Freigabe Member Data Portability:** Wer beantragt sie, mit welcher Firmenseite? Klärung vor J5.
+
+## 12. Was in der Anfrage noch fehlte
+
+Ergänzt gegenüber den Ausgangsfragen:
+
+- **Einladen von Nicht-Mitgliedern** (der häufigste Fall am Anfang)
+- **Benachrichtigung** über Anfragen
+- **Entfernen, Blockieren, Melden** aus der Kontaktliste heraus (Funktion existiert, Platz in der Oberfläche fehlt)
+- **Löschen und Export** des Adressbuchs, DSGVO-Auskunft
+- **Datenschutz Dritter** bei Import (Abschnitt 9)
+- **Erster Eindruck bei leerem Netzwerk:** Der Bereich muss mit 0 Kontakten sinnvoll sein (Vorschläge, Einladen, Import)
+- **Fairness der Rangliste** bei vielen Einladungen (Deckel)
+- **Messgrößen** (Abschnitt 10)
+
+## 13. Akzeptanzkriterien (für die späteren Stufen)
+
+1. Ohne Konto ändert sich nichts, es entstehen keine Anfragen an `/api/me`.
+2. Ohne „auffindbar“ liefert der Abgleich nie einen Treffer, und Antworten unterscheiden sich nicht zwischen „kein Mitglied“ und „nicht auffindbar“.
+3. Einladungslinks laufen ab, sind einmalig (bzw. begrenzt) und verraten nichts bei Ungültigkeit.
+4. XP aus Verbindungen bleibt je Paar einmalig und gedeckelt, auch bei Einladungen.
+5. Von Hand geänderte Profilfelder werden vom Import nie überschrieben.
+6. Das Adressbuch liegt nie im Klartext auf dem Server und verschwindet mit der Konto-Löschung.
+7. Zwei-Konten-Tests für jede neue Route; e2e prüft Kontakte-Seite, Umschalter und „+ Kontakt“ bei 375 und 1280 px ohne Überlauf; vor dem Merge laufen beide Sicherheitsprüfungen.
+
+## 14. Quellen der LinkedIn-Prüfung
+
+- Sign In with LinkedIn using OpenID Connect (Microsoft Learn, `learn.microsoft.com/en-us/linkedin/consumer/integrations/self-serve/sign-in-with-linkedin-v2`)
+- Member Data Portability (Member) APIs (`learn.microsoft.com/en-us/linkedin/dma/member-data-portability/member-data-portability-member`)
+- Member Snapshot API (`learn.microsoft.com/en-us/linkedin/dma/member-data-portability/shared/member-snapshot-api`)
+- Nicht belegt: Aufbau und Dateinamen des LinkedIn-Datenexports (aus Erfahrung, vor J3 mit einem echten Export prüfen)
+- Nicht lesbar geprüft: LinkedIn-Hilfeseite zu verbotener Software (Abruf gesperrt), Snapshot-Domänenliste, LinkedIn-API-Nutzungsbedingungen
