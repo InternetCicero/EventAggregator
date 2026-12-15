@@ -4,6 +4,7 @@ import { api } from '../api';
 import ProfileTabs from '../components/ProfileTabs';
 import { useAuth } from '../lib/auth';
 import { clearSyncMeta } from '../lib/profile/sync';
+import { clearSavedSyncMeta } from '../lib/savedSync';
 import { clearProfile, loadProfile, saveProfile } from '../lib/matching/profile';
 import { parseSaved, serializeSaved } from '../lib/saved';
 import { clearSaved, replaceSaved, useSavedItems } from '../lib/useSaved';
@@ -94,6 +95,7 @@ export default function Konto() {
     clearSaved();
     clearProfile(window.localStorage);
     clearSyncMeta(window.localStorage);
+    clearSavedSyncMeta(window.localStorage);
   }
 
   const logout = () =>
@@ -138,8 +140,8 @@ export default function Konto() {
       <section className="konto-box">
         <h2>Merkliste und Profil im Konto</h2>
         <p className="hint">
-          Ihr Profil wird beim Speichern automatisch verschlüsselt im Konto gesichert und beim Anmelden auf jedem Gerät
-          geladen. Ihre Merkliste bleibt auf diesem Gerät, bis Sie sie hier speichern. <Link to="/profil">Profil bearbeiten</Link>
+          Ihr Profil und Ihre Merkliste werden automatisch verschlüsselt im Konto gesichert und beim Anmelden auf jedem
+          Gerät geladen. <Link to="/profil">Profil bearbeiten</Link>
         </p>
         <p>Auf diesem Gerät: {localSaved.length} gemerkte Events.</p>
         <div className="konto-actions">

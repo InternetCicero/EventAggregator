@@ -91,8 +91,8 @@ export default function Datenschutz() {
       <p>
         Mit dem Stern bei einem Event können Sie es merken. Die Merkliste liegt ausschließlich im Speicher Ihres Browsers
         (localStorage); gespeichert werden die Nummer des Events und ein kurzer Auszug (Titel, Datum, Ort, Link, Quelle,
-        Kategorie, gekürzte Beschreibung). Sie wird nie an unseren Server übertragen. Das Speichern geschieht nur auf Ihren
-        Klick und ist für diese von Ihnen gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Sie können
+        Kategorie, gekürzte Beschreibung). Ohne Anmeldung wird sie nicht an unseren Server übertragen; mit Konto wird sie zusätzlich
+        verschlüsselt im Konto abgelegt, damit sie auf anderen Geräten verfügbar ist. Das Speichern ist für diese von Ihnen gewünschte Funktion unbedingt erforderlich (§ 25 Abs. 2 Nr. 2 TDDDG). Sie können
         Einträge über den Stern, „Alle entfernen“ oder durch Löschen der Website-Daten entfernen; vergangene Events löschen
         wir aus Ihrer Liste 14 Tage nach dem Ende selbst.
       </p>

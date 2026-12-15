@@ -128,3 +128,50 @@ test('Konto nicht erreichbar: lokales Profil bleibt unberührt', async () => {
   assert.equal((await pullProfile({ api, storage })).ok, false);
   assert.deepEqual(loadProfile(storage).categories, ['Consulting']);
 });
+
+// ---- Merkliste ----
+import { pullSaved, pushSaved, SAVED_META_KEY } from '../src/lib/savedSync.js';
+import { SAVED_KEY, serializeSaved } from '../src/lib/saved.js';
+
+const ev = (id) => ({ id, title: `Event ${id}`, start_date: '2027-03-01', end_date: null, location: 'Wien', url: null, source: null, category: 'Consulting', savedAt: '2026-12-01' });
+const savedApi = (items) => {
+  const api = fakeApi();
+  api.server.data = items ? JSON.parse(serializeSaved(items)) : null;
+  api.server.updatedAt = items ? 1000 : null;
+  return api;
+};
+const TODAY = '2026-12-15';
+
+test('Merkliste: neues Gerät übernimmt die Liste aus dem Konto', async () => {
+  const api = savedApi([ev(1), ev(2)]);
+  const res = await pullSaved({ api, storage: memory(), today: TODAY });
+  assert.equal(res.changed, true);
+  assert.deepEqual(res.items.map((i) => i.id).sort(), [1, 2]);
+});
+
+test('Merkliste: erster Abgleich mit Einträgen auf beiden Seiten vereinigt und sichert zurück', async () => {
+  const api = savedApi([ev(1)]);
+  const storage = memory({ [SAVED_KEY]: serializeSaved([ev(2)]) });
+  const res = await pullSaved({ api, storage, today: TODAY });
+  assert.deepEqual(res.items.map((i) => i.id).sort(), [1, 2]);
+  assert.equal(api.server.data.items.length, 2);
+});
+
+test('Merkliste: später entfernter Eintrag kommt nicht zurück', async () => {
+  const api = savedApi([ev(1), ev(2)]);
+  const storage = memory();
+  await pullSaved({ api, storage, today: TODAY });
+  storage.setItem(SAVED_KEY, serializeSaved([ev(1)]));
+  assert.equal((await pushSaved({ api, storage, today: TODAY })).ok, true);
+  const res = await pullSaved({ api, storage, today: TODAY });
+  assert.equal(res.changed, false);
+  assert.equal(api.server.data.items.length, 1);
+  assert.equal(JSON.parse(storage.data[SAVED_META_KEY]).pending, false);
+});
+
+test('Merkliste: leeres Konto und leere Liste schreiben nichts', async () => {
+  const api = savedApi(null);
+  const res = await pullSaved({ api, storage: memory(), today: TODAY });
+  assert.equal(res.changed, false);
+  assert.deepEqual(api.calls, []);
+});
