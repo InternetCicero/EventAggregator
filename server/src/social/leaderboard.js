@@ -4,7 +4,7 @@ const { levelFor } = require('../xp/rules');
 
 const WEEK = 7 * 86_400_000;
 const TOP = 50;
-const SCOPES = ['alle', 'gruppe'];
+const SCOPES = ['alle', 'gruppe', 'kontakte'];
 const PERIODS = ['woche', 'gesamt'];
 
 function board(viewerId, { scope = 'alle', period = 'woche' } = {}, now = Date.now()) {
@@ -22,9 +22,10 @@ function board(viewerId, { scope = 'alle', period = 'woche' } = {}, now = Date.n
        JOIN users u ON u.id = p.user_id
        WHERE v.show_profile = 1 AND v.show_leaderboard = 1 AND p.hidden_by_admin = 0 AND u.status = 'active'
          AND (? = 0 OR u.origin_code_id = ?)
+         AND (? = 0 OR p.user_id = ? OR p.user_id IN (SELECT CASE WHEN c.user_a = ? THEN c.user_b ELSE c.user_a END FROM connections c WHERE (c.user_a = ? OR c.user_b = ?) AND c.status = 'confirmed'))
          AND (p.user_id = ? OR NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ? AND b.blocked_user_id = p.user_id) OR (b.user_id = p.user_id AND b.blocked_user_id = ?)))`,
     )
-    .all(from, scope === 'gruppe' ? 1 : 0, origin, viewerId, viewerId, viewerId)
+    .all(from, scope === 'gruppe' ? 1 : 0, origin, scope === 'kontakte' ? 1 : 0, viewerId, viewerId, viewerId, viewerId, viewerId, viewerId, viewerId)
     .filter((r) => r.xp > 0 || r.user_id === viewerId)
     .sort((a, b) => b.xp - a.xp || a.display_name_key.localeCompare(b.display_name_key));
   let rank = 0;

@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 15;
+const CURRENT_SCHEMA_VERSION = 16;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -661,6 +661,37 @@ db.exec(`
     UNIQUE (project_id, author_id, recipient_id)
   );
   CREATE INDEX IF NOT EXISTS idx_recommendations_recipient ON recommendations(recipient_id, status);
+  -- Stufe J1: Einladungslinks/QR zum Vernetzen (Spec 2026-12-15-netzwerk-zielbild). Der Code selbst steht nur als Hash (Suche)
+  -- und verschlüsselt (damit der Besitzer den QR erneut anzeigen kann); die Notiz ist die Herkunft ("Karrieremesse, 15.12.").
+  CREATE TABLE IF NOT EXISTS invites (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    inviter_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    token_enc TEXT NOT NULL,
+    mode TEXT NOT NULL CHECK (mode IN ('personal', 'event')),
+    note TEXT NOT NULL DEFAULT '',
+    max_uses INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    ended_at INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS idx_invites_inviter ON invites(inviter_id, created_at);
+  CREATE TABLE IF NOT EXISTS invite_uses (
+    invite_id INTEGER NOT NULL REFERENCES invites(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (invite_id, user_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_invite_uses_user ON invite_uses(user_id, created_at);
+  -- Private Notiz je Kontakt (nur für den Schreibenden, verschlüsselt)
+  CREATE TABLE IF NOT EXISTS connection_notes (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    other_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    note_enc TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('manual', 'invite')),
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, other_user_id)
+  );
   -- Stufe I: freigeschaltete geschützte Ressourcen (Punkte = verdiente XP minus ausgegebene Kosten)
   CREATE TABLE IF NOT EXISTS unlocks (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
