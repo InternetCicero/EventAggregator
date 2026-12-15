@@ -143,7 +143,7 @@ function countIncoming(viewerId) {
        WHERE (c.user_a = ? OR c.user_b = ?) AND c.status = 'pending' AND c.requested_by <> ? AND v.show_profile = 1 AND p.hidden_by_admin = 0
          AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ? AND b.blocked_user_id = p.user_id) OR (b.user_id = p.user_id AND b.blocked_user_id = ?))`,
     )
-    .get(viewerId, viewerId, viewerId, viewerId, viewerId, viewerId).n;
+    .get(viewerId, viewerId, viewerId, viewerId, viewerId, viewerId).n + require('./introductions').countFor(viewerId);
 }
 
 // Private Notiz zu einem verbundenen Mitglied
