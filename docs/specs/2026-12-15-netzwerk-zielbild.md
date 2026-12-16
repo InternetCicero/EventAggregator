@@ -238,7 +238,7 @@ Jede Stufe geht einzeln live und bringt für sich Nutzen.
 | **J2** | **Vorschläge** aus gemeinsamen Events und Projekten, „Auffindbar“-Abfrage, eigene LinkedIn-URL im Profil (optional, nur für Verbundene) | Macht Netzwerk lebendig |
 | **J3** | **Importer**: LinkedIn-Export und CSV/vCard, Profil-Vorschläge, **Abgleich** mit Mitgliedern, privates Adressbuch (verschlüsselt) | Löst „manuell ausfüllen“ und „bestehende Kontakte mitbringen“ |
 | **J4** | **Mit LinkedIn anmelden** (OIDC) | Reibungsarm, aber nur Identität. Eher spät |
-| **J5** | **Prüfung der Member Data Portability API**: Zugang, Domänen, Freigabe. Danach Entscheidung, ob „Stand jetzt holen“ den Datei-Weg ergänzt | Erst entscheiden, wenn Fakten da sind |
+| **J5** | **Prüfung der Member Data Portability API**: Zugang, Domänen, Freigabe. **Geprüft 2026-12-16, zurückgestellt** (Abschnitt 11i) | ZIP bleibt Hauptweg |
 | **J6** | **Vorstellen („Intro“)** (Abschnitt 7c) und Ideen aus Tranzid, sobald bekannt | Setzt Kontakte und den Punkt in der Oberfläche voraus |
 
 Messgrößen: Anteil Nutzer mit mindestens einer Verbindung nach 7 Tagen, Anteil der Einladungen, die zu Verbindungen führen, Treffer je Import, Abbruchquote im Importer, Meldungen und Blockierungen je 100 Verbindungen.
@@ -350,3 +350,15 @@ Offen: PKCE wird nicht genutzt (das Client-Secret liegt nur auf dem Server); ech
 ## 11h. Stand Stufe J7 (Warme Wege)
 
 Umgesetzt wie in Abschnitt 7d: Einstellung „Über gemeinsame Kontakte erreichbar“ unter Ich → Sichtbarkeit (Standard aus), auf fremden Profilen „Gemeinsame Kontakte“ mit „Vorstellen lassen“ als Hauptweg und „Direkt vernetzen“ als zweitem Weg, „Bitten um Vorstellung“ bei den Kontakten. Nimmt der vermittelnde Kontakt an, entsteht ein normales Vorstellen (J6) mit der bittenden Person als schon zugestimmt. Tests: `server/test/warm-paths.test.js`, e2e in `netzwerk.spec.js` und `sichtbarkeit.spec.js`. Datenschutz: Verarbeitungsverzeichnis 2c-4 und Datenschutzerklärung ergänzt.
+
+## 11i. Stand Stufe J5 (Prüfung Member Data Portability API, 2026-12-16)
+
+**Geprüft, nicht gebaut. Der Export-ZIP bleibt der Hauptweg.**
+
+Test mit Laurenz' eigenem EWR-Konto: Eine eigene LinkedIn-App mit der Standard-Unternehmensseite für „Member Data Portability (Member)" und dem Produkt „Member Data Portability API (Member)" (Scope `r_dma_portability_self_serve`). Abfrage `GET /rest/memberSnapshotData?q=criteria` mit `Linkedin-Version: 202312`, Antwort seitenweise. Dabei wurden nur Domänennamen, Anzahl und Feldnamen ausgewertet, keine Inhalte.
+
+Ergebnis: Die Domäne `CONNECTIONS` ist vorhanden (Felder Firma, Verbunden seit, E-Mail, Vorname, Nachname, Position, URL). Dazu `INVITATIONS` mit Profil-URLs, `INBOX`, `ENDORSEMENTS`, `POSITIONS`, `SKILLS`, `PROFILE`. Das entspricht dem Export-ZIP.
+
+Entscheidung (Laurenz, 2026-12-16): J5 wird zurückgestellt. Gründe: Der ZIP-Import deckt dieselben Felder ab. Für andere Mitglieder wäre das Produkt „(3rd Party)" nötig, das LinkedIn freigeben muss (Geschäftsüberprüfung, Datenschutzerklärung mit Nennung des Abrufs, voraussichtlich eigene dritte App). Der Server müsste Tokens und Kontaktdaten verarbeiten, was dem Grundsatz widerspricht, dass die Kontaktliste nicht gespeichert wird. Neu bewerten, wenn die Plattform wächst.
+
+Nächste Idee aus dem Befund: Profilvorschläge aus `Positions` und `Skills` des Exports, im Browser ausgewertet und nicht gespeichert; Nähe zu Kontakten aus Einladungen und Nachrichten als eigene Stufe mit Datenschutzprüfung.
