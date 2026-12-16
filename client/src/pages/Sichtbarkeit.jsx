@@ -16,6 +16,7 @@ export default function Sichtbarkeit() {
   const [blocks, setBlocks] = useState([]);
   const [msg, setMsg] = useState(null);
   const [busy, setBusy] = useState(false);
+  const [linkedin, setLinkedin] = useState('');
 
   useEffect(() => {
     if (status !== 'user') return;
@@ -24,6 +25,7 @@ export default function Sichtbarkeit() {
       .then(([v, b]) => {
         if (!live) return;
         setVis(v);
+        setLinkedin(v.linkedinUrl || '');
         setBlocks(b.items);
         if (v.profile) setForm({ ...EMPTY, ...v.profile, styleType: v.profile.styleType || '' });
         else {
@@ -72,11 +74,40 @@ export default function Sichtbarkeit() {
       setVis({ ...r.visibility, profile: r.profile });
     }, 'Profil gespeichert. Sichtbar wird es erst, wenn du es unten freigibst.');
   };
+  const current = () => ({
+    showProfile: vis.showProfile,
+    showAttendance: vis.showAttendance,
+    showLeaderboard: vis.showLeaderboard,
+    showLeaderboardContacts: vis.showLeaderboardContacts,
+    linkedinVisible: vis.linkedinVisible,
+  });
   const setFlag = (flag) => (e) =>
     run(async () => {
-      const next = { showProfile: vis.showProfile, showAttendance: vis.showAttendance, showLeaderboard: vis.showLeaderboard, [flag]: e.target.checked };
+      const next = { ...current(), [flag]: e.target.checked };
+      // Beim ersten Veröffentlichen ist „Rangliste nur für Kontakte“ vorgeschlagen (Spec 2026-12-15-netzwerk-zielbild, Entscheidung 4)
+      if (flag === 'showProfile' && e.target.checked && !vis.showProfile && !vis.showLeaderboard && !vis.showLeaderboardContacts) next.showLeaderboardContacts = true;
       setVis({ ...(await api.auth.setVisibility(next)), profile: vis.profile });
     }, 'Gespeichert.');
+  // Rangliste: nicht · nur Kontakte · alle
+  const board = vis ? (vis.showLeaderboard ? 'alle' : vis.showLeaderboardContacts ? 'kontakte' : 'nicht') : 'nicht';
+  const setBoard = (value) =>
+    run(async () => {
+      const next = { ...current(), showLeaderboard: value === 'alle', showLeaderboardContacts: value !== 'nicht' };
+      setVis({ ...(await api.auth.setVisibility(next)), profile: vis.profile });
+    }, 'Gespeichert.');
+  const setDiscoverable = (e) =>
+    run(async () => {
+      await api.auth.setDiscoverable(e.target.checked);
+      setVis({ ...(await api.auth.visibility()), profile: vis.profile });
+    }, e.target.checked ? 'Du bist jetzt über Kontaktlisten auffindbar.' : 'Du bist nicht mehr über Kontaktlisten auffindbar.');
+  const saveLinkedin = (e) => {
+    e.preventDefault();
+    return run(async () => {
+      const r = await api.auth.setLinkedin(linkedin.trim());
+      setLinkedin(r.linkedinUrl || '');
+      setVis(await api.auth.visibility());
+    }, linkedin.trim() ? 'LinkedIn-Adresse gespeichert. Sichtbar wird sie erst, wenn du sie freigibst.' : 'LinkedIn-Adresse gelöscht.');
+  };
   const remove = () =>
     run(async () => {
       await api.auth.deletePublicProfile();
@@ -155,9 +186,36 @@ export default function Sichtbarkeit() {
           <label className="check-row">
             <input type="checkbox" checked={vis.showAttendance} disabled={!vis.showProfile || busy} onChange={setFlag('showAttendance')} /> Ich erscheine bei Events unter „Wer ist dabei“
           </label>
+          <fieldset className="visibility-radios" disabled={!vis.showProfile || busy}>
+            <legend className="filter-label">Rangliste</legend>
+            <label className="check-row">
+              <input type="radio" name="board" checked={board === 'nicht'} onChange={() => setBoard('nicht')} /> Ich erscheine nicht
+            </label>
+            <label className="check-row">
+              <input type="radio" name="board" checked={board === 'kontakte'} onChange={() => setBoard('kontakte')} /> Nur meine Kontakte sehen mich
+            </label>
+            <label className="check-row">
+              <input type="radio" name="board" checked={board === 'alle'} onChange={() => setBoard('alle')} /> Alle Mitglieder sehen mich
+            </label>
+          </fieldset>
+          <form className="linkedin-field" onSubmit={saveLinkedin}>
+            <label className="filter-field">
+              <span className="filter-label">Dein LinkedIn-Profil (optional)</span>
+              <input type="url" value={linkedin} maxLength={150} placeholder="https://www.linkedin.com/in/dein-name" onChange={(e) => setLinkedin(e.target.value)} />
+            </label>
+            <button type="submit" disabled={busy}>
+              LinkedIn speichern
+            </button>
+          </form>
           <label className="check-row">
-            <input type="checkbox" checked={vis.showLeaderboard} disabled={!vis.showProfile || busy} onChange={setFlag('showLeaderboard')} /> Ich erscheine in der Rangliste
+            <input type="checkbox" checked={Boolean(vis.linkedinVisible)} disabled={!vis.showProfile || !vis.linkedinUrl || busy} onChange={setFlag('linkedinVisible')} /> Nur Verbundene sehen den Link zu meinem LinkedIn-Profil
           </label>
+          <label className="check-row">
+            <input type="checkbox" checked={Boolean(vis.discoverable)} disabled={!vis.showProfile || busy} onChange={setDiscoverable} /> Andere dürfen mich über ihre importierte Kontaktliste finden
+          </label>
+          <p className="hint">
+            Wer meine E-Mail-Adresse oder meinen LinkedIn-Link schon kennt, sieht mich dann als Treffer und kann mir eine Anfrage schicken. Verglichen werden nur Prüfwerte, nie die Adresse selbst. Standard: aus.
+          </p>
           {vis.profile?.hiddenByAdmin && <p className="hint">Dein Profil wurde vom Betreiber ausgeblendet.</p>}
           {vis.profile?.publicId && vis.showProfile && (
             <p>

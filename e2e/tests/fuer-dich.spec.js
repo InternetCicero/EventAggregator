@@ -19,11 +19,11 @@ test('Ich-Bereich: Menüpunkt aktiv, ohne Konten die Reiter Profil und Merkliste
   await expect(page.locator('.section-tabs a')).toHaveText(['Profil', 'Merkliste']);
 });
 
-const DISCOVER = ['Feed', 'Events', 'Jobs & Praktika', 'Für dich', 'Materialien', 'Event hinzufügen', 'Stelle einreichen'];
+const DISCOVER = ['Für dich', 'Events', 'Jobs & Praktika', 'Materialien', 'Event hinzufügen', 'Stelle einreichen'];
 for (const [path, activeTab] of [
-  ['/entdecken', 'Feed'],
-  ['/', 'Events'],
   ['/fuer-dich', 'Für dich'],
+  ['/entdecken', 'Für dich'], // alte Adresse leitet um
+  ['/', 'Events'],
   ['/einreichen', 'Event hinzufügen'],
   ['/jobs', 'Jobs & Praktika'],
   ['/jobs/einreichen', 'Stelle einreichen'],
@@ -98,7 +98,7 @@ test('AC-5, AC-9, AC-10: Profil anlegen, Empfehlungen sehen, neu laden, löschen
   await expect(page.getByRole('button', { name: 'Networking: neutral' })).toBeVisible();
   await page.goto('/fuer-dich');
   await expect(page.getByRole('link', { name: 'Profil anlegen' })).toBeVisible();
-  await expect(page.locator('.for-you-group')).toHaveCount(0);
+  await expect(page.locator('.for-you-group').filter({ hasText: 'Passt sehr gut' })).toHaveCount(0);
   expect(await page.evaluate(() => localStorage.getItem('studenthub.profile'))).toBeNull();
 
   // AC-10: das Schlagwort taucht in keiner Anfrage auf (URL, Body, Header)
@@ -111,7 +111,7 @@ test('AC-5, AC-9, AC-10: Profil anlegen, Empfehlungen sehen, neu laden, löschen
 test('AC-11: Datenschutzerklärung beschreibt das Profil', async ({ page }) => {
   await page.goto('/datenschutz');
   await expect(page.getByRole('heading', { name: /Persönliches Profil/ })).toBeVisible();
-  await expect(page.locator('.legal-page')).toContainText('nie an unseren Server');
+  await expect(page.locator('.legal-page')).toContainText('nicht an unseren Server übertragen');
   // Profil v2: CV-Import und der Weg über die eigene KI sind beschrieben
   await expect(page.locator('.legal-page')).toContainText('CV einlesen (Beta)');
   await expect(page.locator('.legal-page')).toContainText('nicht hochgeladen und nicht gespeichert');

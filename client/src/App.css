@@ -2505,6 +2505,11 @@ button.map-toggle {
   box-sizing: border-box;
   width: 13.5rem; /* alle Buttons gleich breit, Pfeile stehen untereinander */
   text-align: center;
+  border: none; /* ohne Umrandung, nur Text mit Hover-Fläche */
+  background: transparent;
+}
+.pcard-add:hover:not(:disabled) {
+  background: var(--navy-tint);
 }
 .pcard-static a.pcard-add {
   width: auto;
@@ -2796,7 +2801,8 @@ button.map-toggle {
 .toolbar-field { display: flex; flex-direction: row; align-items: center; gap: 10px; }
 .toolbar-field .filter-label { margin: 0; white-space: nowrap; }
 .toolbar-field select { padding: 9px 10px; min-height: 40px; border-radius: 4px; border: 1px solid var(--border); font-size: 0.9rem; font-family: inherit; color: var(--text); background: var(--surface); }
-.toolbar-main { margin-left: auto; min-height: 40px; }
+/* 42px = Segment-Höhe (40px + 2px Rahmen), damit Button und Segmente bündig sind */
+.toolbar-main { margin-left: auto; min-height: 42px; }
 @media (max-width: 600px) {
   .toolbar-main { margin-left: 0; width: 100%; }
   .toolbar .segmented { width: 100%; }
@@ -2852,3 +2858,148 @@ button.map-toggle {
 }
 .visibility-form fieldset { border: 1px solid var(--border); border-radius: 4px; }
 .material-unlock { margin-top: 32px; }
+
+/* ---------- Profilseite: Feinschliff (Lesbarkeit, Touch-Ziele, Hover) ---------- */
+/* Das globale button:hover färbt sonst die ganze Kartenzeile kupferfarben, Titel und Pfeil werden unlesbar */
+.pcard-head {
+  border-radius: 4px;
+}
+.pcard-toggle {
+  border-radius: 4px;
+  color: var(--heading);
+  background: transparent;
+  transition: background-color 0.15s;
+}
+.pcard-toggle:hover {
+  background: var(--navy-tint);
+  color: var(--heading);
+}
+.pcard.is-open .pcard-head {
+  border-bottom: 1px solid var(--border);
+}
+.pcard.is-open .pcard-body {
+  padding-top: 14px;
+}
+.pcard-head {
+  padding-right: 0;
+}
+button.pcard-add {
+  margin-right: 10px;
+  width: 12.5rem;
+  min-height: 36px;
+  border-radius: 4px;
+  background: var(--surface);
+  color: var(--heading);
+  border: 1px solid var(--border);
+  font-weight: 600;
+}
+button.pcard-add:hover {
+  background: var(--navy-tint);
+  color: var(--heading);
+}
+.category-chip {
+  min-height: 36px;
+  padding: 6px 14px;
+  font-size: 0.9rem;
+}
+.category-chip.is-in:hover {
+  background: var(--navy);
+}
+.keyword-input button {
+  white-space: nowrap;
+  min-height: 40px;
+}
+.profile-status.profile-message {
+  color: var(--navy);
+  font-style: normal;
+  font-weight: 600;
+}
+
+@media (max-width: 480px) {
+  .pcard-head {
+    flex-wrap: wrap;
+    padding-right: 0;
+  }
+  .pcard-head h2 {
+    flex-basis: 100%;
+  }
+  button.pcard-add {
+    flex: 1 1 100%;
+    width: auto;
+    margin: 0 14px 12px;
+    min-height: 44px;
+  }
+  .pcard-static a.pcard-add {
+    flex: none;
+    margin: 0 14px 12px;
+    padding: 0;
+  }
+  .pcard.is-open .pcard-head {
+    border-bottom: none;
+  }
+  .category-chip {
+    min-height: 40px;
+  }
+  .keyword-input {
+    flex-direction: column;
+  }
+  .keyword-input button {
+    min-height: 44px;
+  }
+  .profile-savebar {
+    flex-wrap: wrap;
+  }
+  .profile-savebar .profile-status {
+    flex-basis: 100%;
+  }
+  .profile-savebar button[type='submit'] {
+    flex: 1;
+    min-height: 44px;
+  }
+}
+.pcard-static a.pcard-add {
+  margin-right: 14px;
+}
+
+/* Vergangene Events am Ende der Event-Liste */
+.recent-events {
+  margin-top: 40px;
+}
+.recent-events .event-grid {
+  margin-top: 16px;
+}
+
+/* Netzwerk J1: Kontakte, Einladungscode/QR */
+.invite-panel { border: 1px solid var(--border, #d9d9d9); border-radius: 12px; padding: 16px; margin: 0 0 20px; display: grid; gap: 12px; }
+.invite-note { display: grid; gap: 4px; min-width: 0; flex: 1 1 240px; font-size: 0.9rem; }
+.invite-note input, .contact-note-form input, .contact-search input { width: 100%; min-height: 40px; box-sizing: border-box; }
+.invite-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 16px; }
+.invite-code { display: flex; flex-wrap: wrap; gap: 16px; align-items: flex-start; }
+.invite-code .qr-code { flex: 0 0 auto; max-width: 100%; height: auto; border: 1px solid var(--border, #d9d9d9); border-radius: 8px; }
+.invite-meta { display: grid; gap: 8px; min-width: 0; flex: 1 1 200px; }
+.invite-preview { display: grid; gap: 12px; max-width: 480px; }
+.contact-note { font-style: italic; overflow-wrap: anywhere; }
+.intro-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 100%; }
+.intro-form input { flex: 1 1 200px; width: auto; min-height: 40px; box-sizing: border-box; }
+.intro-form select { min-height: 40px; max-width: 100%; }
+.intro-card { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.contact-note-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; flex: 1 1 100%; }
+.contact-note-form input { flex: 1 1 200px; width: auto; }
+.contact-search { flex: 1 1 200px; max-width: 320px; }
+.segmented a.seg { text-decoration: none; display: inline-flex; align-items: center; }
+
+/* Netzwerk J2: Punkt für offene Anfragen am Menüpunkt, LinkedIn-Link, Vorschläge */
+.nav-dot { display: inline-block; width: 8px; height: 8px; margin-left: 6px; border-radius: 50%; background: #c0552b; vertical-align: super; }
+.suggestion-reason { font-size: 0.9rem; }
+.visibility-radios { display: grid; gap: 6px; border: 0; padding: 0; margin: 8px 0; }
+.linkedin-field { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+.linkedin-field .filter-field { flex: 1 1 260px; min-width: 0; }
+.linkedin-field input { width: 100%; min-height: 40px; box-sizing: border-box; }
+.import-steps { padding-left: 1.4em; display: grid; gap: 6px; max-width: 60ch; }
+.btn-file input[type="file"] { max-width: 100%; min-height: 40px; }
+
+
+/* Gesperrte Stellen ohne Konto (Spec 2026-12-15-jobs-nur-mit-konto) */
+.job-card-locked { border-style: dashed; }
+.job-card-locked .event-card-title { color: var(--text-muted, inherit); }
+.job-card-locked .btn-link { margin-top: auto; align-self: flex-start; }

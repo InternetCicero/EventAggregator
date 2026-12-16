@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 15;
+const CURRENT_SCHEMA_VERSION = 20;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -661,6 +661,73 @@ db.exec(`
     UNIQUE (project_id, author_id, recipient_id)
   );
   CREATE INDEX IF NOT EXISTS idx_recommendations_recipient ON recommendations(recipient_id, status);
+  -- Stufe J1: Einladungslinks/QR zum Vernetzen (Spec 2026-12-15-netzwerk-zielbild). Der Code selbst steht nur als Hash (Suche)
+  -- und verschlüsselt (damit der Besitzer den QR erneut anzeigen kann); die Notiz ist die Herkunft ("Karrieremesse, 15.12.").
+  CREATE TABLE IF NOT EXISTS invites (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    inviter_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    token_hash TEXT NOT NULL UNIQUE,
+    token_enc TEXT NOT NULL,
+    mode TEXT NOT NULL CHECK (mode IN ('personal', 'event')),
+    note TEXT NOT NULL DEFAULT '',
+    max_uses INTEGER NOT NULL,
+    created_at INTEGER NOT NULL,
+    expires_at INTEGER NOT NULL,
+    ended_at INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS idx_invites_inviter ON invites(inviter_id, created_at);
+  CREATE TABLE IF NOT EXISTS invite_uses (
+    invite_id INTEGER NOT NULL REFERENCES invites(id) ON DELETE CASCADE,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (invite_id, user_id)
+  );
+  CREATE INDEX IF NOT EXISTS idx_invite_uses_user ON invite_uses(user_id, created_at);
+  -- Private Notiz je Kontakt (nur für den Schreibenden, verschlüsselt)
+  CREATE TABLE IF NOT EXISTS connection_notes (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    other_user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    note_enc TEXT NOT NULL,
+    source TEXT NOT NULL DEFAULT 'manual' CHECK (source IN ('manual', 'invite')),
+    updated_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, other_user_id)
+  );
+  -- Stufe J2: Netzwerk-Einstellungen je Mitglied (Rangliste nur für Kontakte, LinkedIn-Link nur für Verbundene)
+  CREATE TABLE IF NOT EXISTS member_network (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    leaderboard_contacts INTEGER NOT NULL DEFAULT 0,
+    linkedin_url TEXT,
+    linkedin_visible INTEGER NOT NULL DEFAULT 0,
+    updated_at INTEGER NOT NULL
+  );
+  -- Stufe J4: Verknüpfung mit einem Anmeldedienst (LinkedIn). Nur ein Suchwert der Kennung, nie Name oder Token.
+  CREATE TABLE IF NOT EXISTS auth_identities (
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    provider TEXT NOT NULL CHECK (provider IN ('linkedin')),
+    subject_key TEXT NOT NULL,
+    created_at INTEGER NOT NULL,
+    PRIMARY KEY (user_id, provider),
+    UNIQUE (provider, subject_key)
+  );
+  -- Stufe J6: Vorstellen ("Intro"). user_a ist immer die kleinere Nutzer-Nr. Antworten: 'yes' oder 'no'; die Note ist verschlüsselt.
+  CREATE TABLE IF NOT EXISTS introductions (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    introducer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_a INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    user_b INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    reason TEXT NOT NULL CHECK (reason IN ('ziel', 'branche', 'event', 'projekt')),
+    note_enc TEXT,
+    resp_a TEXT CHECK (resp_a IN ('yes', 'no')),
+    resp_b TEXT CHECK (resp_b IN ('yes', 'no')),
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'done', 'declined')),
+    created_at INTEGER NOT NULL,
+    done_at INTEGER,
+    UNIQUE (introducer_id, user_a, user_b),
+    CHECK (user_a < user_b)
+  );
+  CREATE INDEX IF NOT EXISTS idx_intro_a ON introductions(user_a, status);
+  CREATE INDEX IF NOT EXISTS idx_intro_b ON introductions(user_b, status);
+  CREATE INDEX IF NOT EXISTS idx_intro_introducer ON introductions(introducer_id, created_at);
   -- Stufe I: freigeschaltete geschützte Ressourcen (Punkte = verdiente XP minus ausgegebene Kosten)
   CREATE TABLE IF NOT EXISTS unlocks (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
@@ -671,6 +738,23 @@ db.exec(`
     PRIMARY KEY (user_id, resource_id)
   );
 `);
+
+// Stufe J2: fester Code (ohne Ablauf, mehrfach nutzbar). Kein neuer Modus in der CHECK-Bedingung (SQLite kann sie nicht ändern,
+// ohne die Tabelle samt Nutzungen neu zu bauen), sondern ein Merkmal.
+const inviteColumns = db.prepare('PRAGMA table_info(invites)').all().map((c) => c.name);
+if (!inviteColumns.includes('permanent')) {
+  db.exec('ALTER TABLE invites ADD COLUMN permanent INTEGER NOT NULL DEFAULT 0');
+}
+
+// Stufe J3: „auffindbar“ für den Abgleich mit importierten Kontaktlisten. Gespeichert werden nur gesalzene Schlüssel (HMAC), nie E-Mail oder Adresse.
+const networkColumns = db.prepare('PRAGMA table_info(member_network)').all().map((c) => c.name);
+if (!networkColumns.includes('discoverable')) {
+  db.exec('ALTER TABLE member_network ADD COLUMN discoverable INTEGER NOT NULL DEFAULT 0');
+  db.exec('ALTER TABLE member_network ADD COLUMN match_email_key TEXT');
+  db.exec('ALTER TABLE member_network ADD COLUMN match_linkedin_key TEXT');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_member_network_match_email ON member_network(match_email_key) WHERE match_email_key IS NOT NULL');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_member_network_match_linkedin ON member_network(match_linkedin_key) WHERE match_linkedin_key IS NOT NULL');
+}
 
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {
   db.pragma(`user_version = ${CURRENT_SCHEMA_VERSION}`);

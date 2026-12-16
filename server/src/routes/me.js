@@ -78,6 +78,33 @@ router.post('/connections/:publicId', wrap((req, res) => res.json(connections.re
 router.post('/connections/:publicId/accept', wrap((req, res) => res.json(connections.accept(req.auth.userId, idParam(req)))));
 router.post('/connections/:publicId/decline', wrap((req, res) => res.json(connections.decline(req.auth.userId, idParam(req)))));
 router.delete('/connections/:publicId', wrap((req, res) => res.json(connections.remove(req.auth.userId, idParam(req)))));
+router.put('/connections/:publicId/note', wrap((req, res) => res.json(connections.setNote(req.auth.userId, idParam(req), req.body?.note ?? ''))));
+
+// Einladungslinks/QR zum Vernetzen
+const invites = require('../social/invites');
+const inviteId = (req) => (/^\d{1,9}$/.test(req.params.id) ? Number(req.params.id) : 0);
+router.post('/invites', wrap((req, res) => res.status(201).json(invites.create(req.auth.userId, req.body || {}))));
+router.get('/invites', (req, res) => res.json(invites.list(req.auth.userId)));
+router.delete('/invites/:id', wrap((req, res) => res.json(invites.end(req.auth.userId, inviteId(req)))));
+router.get('/invites/:token', wrap((req, res) => res.json(invites.preview(req.auth.userId, req.params.token))));
+router.post('/invites/:token/redeem', wrap((req, res) => res.json(invites.redeem(req.auth.userId, req.params.token, req.body || {}))));
+router.get('/suggestions', (req, res) => res.json(require('../social/suggestions').list(req.auth.userId)));
+router.put('/linkedin', wrap((req, res) => res.json(require('../social/network').setLinkedin(req.auth.userId, req.body?.url ?? ''))));
+// Kontakte importieren: Abgleich per Hash, „auffindbar“ (Standard aus)
+const contactMatch = require('../social/contactMatch');
+const matchLimiter = createLimiter({ windowMs: 24 * 3600_000, max: 10, key: (req) => `match:${req.auth.userId}`, message: 'Heute schon oft abgeglichen. Versuche es morgen wieder.' });
+router.put('/discoverable', wrap((req, res) => res.json(contactMatch.setDiscoverable(req.auth.userId, req.body?.on === true))));
+router.post('/import/match', matchLimiter, wrap((req, res) => res.json(contactMatch.match(req.auth.userId, req.body?.hashes))));
+// Vorstellen („Intro“)
+const intros = require('../social/introductions');
+router.get('/introductions', (req, res) => res.json(intros.listFor(req.auth.userId)));
+router.post('/introductions', wrap((req, res) => {
+  const { a, b, reason, note } = req.body || {};
+  res.status(201).json(intros.create(req.auth.userId, typeof a === 'string' ? a : '', typeof b === 'string' ? b : '', { reason, note: typeof note === 'string' ? note : '' }));
+}));
+const introId = (req) => (/^\d{1,9}$/.test(req.params.id) ? Number(req.params.id) : 0);
+router.post('/introductions/:id/accept', wrap((req, res) => res.json(intros.respond(req.auth.userId, introId(req), true))));
+router.post('/introductions/:id/decline', wrap((req, res) => res.json(intros.respond(req.auth.userId, introId(req), false))));
 router.get('/leaderboard', (req, res) => {
   const r = leaderboard.board(req.auth.userId, { scope: req.query.scope || 'alle', period: req.query.period || 'woche' });
   if (!r) return res.status(400).json({ error: 'Ungültige Auswahl' });

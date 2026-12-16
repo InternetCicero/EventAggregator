@@ -3,6 +3,7 @@ const db = require('../db/index');
 const ledger = require('../xp/ledger');
 const profiles = require('./publicProfile');
 const { SocialError } = require('./attendees');
+const notes = require('./notes');
 
 const DAY = 86_400_000;
 const WEEK = 7 * DAY;
@@ -57,6 +58,22 @@ function request(viewerId, publicId, now = Date.now()) {
   })();
 }
 
+// Verbindung über einen Einladungscode: die einladende Seite hat vorab zugestimmt, die andere bestätigt gerade.
+// Gibt die XP der zweiten Seite zurück; wirft 409, wenn die beiden schon vernetzt sind.
+function connectDirect(inviterId, viewerId, now = Date.now()) {
+  const existing = rowFor(inviterId, viewerId);
+  if (existing?.status === 'confirmed') throw new SocialError('Ihr seid schon vernetzt.', 409);
+  if (existing?.status === 'declined') throw notFound();
+  let row = existing;
+  if (!row) {
+    const [a, b] = pair(inviterId, viewerId);
+    const id = db.prepare("INSERT INTO connections (user_a, user_b, requested_by, status, created_at) VALUES (?, ?, ?, 'pending', ?)").run(a, b, inviterId, now).lastInsertRowid;
+    row = db.prepare('SELECT * FROM connections WHERE id = ?').get(id);
+  }
+  const got = confirmRow(row, now);
+  return viewerId === row.user_a ? got.a : got.b;
+}
+
 function accept(viewerId, publicId, now = Date.now()) {
   const other = target(viewerId, publicId); // Gegenüber muss noch sichtbar und nicht blockiert sein
   return db.transaction(() => {
@@ -108,11 +125,33 @@ function list(viewerId) {
     )
     .all(viewerId, viewerId, viewerId, viewerId, viewerId);
   const shape = (r) => ({ publicId: r.public_id, displayName: r.display_name, level: ledger.summary(r.other_id).level });
+  const withNote = (r) => ({ ...shape(r), note: notes.get(viewerId, r.other_id) });
   return {
-    connected: rows.filter((r) => r.status === 'confirmed').map(shape),
+    connected: rows.filter((r) => r.status === 'confirmed').map(withNote),
     incoming: rows.filter((r) => r.status === 'pending' && r.requested_by !== viewerId).map(shape),
     outgoing: rows.filter((r) => r.status === 'pending' && r.requested_by === viewerId).map(shape),
   };
 }
 
-module.exports = { request, accept, decline, remove, list, stateWith, MAX_REQUESTS_PER_DAY };
+// Zahl der offenen Anfragen an mich (für den Punkt am Menüpunkt „Netzwerk“); nur sichtbare, nicht blockierte Gegenüber
+function countIncoming(viewerId) {
+  return db
+    .prepare(
+      `SELECT COUNT(*) AS n FROM connections c
+       JOIN public_profiles p ON p.user_id = CASE WHEN c.user_a = ? THEN c.user_b ELSE c.user_a END
+       JOIN member_visibility v ON v.user_id = p.user_id
+       WHERE (c.user_a = ? OR c.user_b = ?) AND c.status = 'pending' AND c.requested_by <> ? AND v.show_profile = 1 AND p.hidden_by_admin = 0
+         AND NOT EXISTS (SELECT 1 FROM blocks b WHERE (b.user_id = ? AND b.blocked_user_id = p.user_id) OR (b.user_id = p.user_id AND b.blocked_user_id = ?))`,
+    )
+    .get(viewerId, viewerId, viewerId, viewerId, viewerId, viewerId).n + require('./introductions').countFor(viewerId);
+}
+
+// Private Notiz zu einem verbundenen Mitglied
+function setNote(viewerId, publicId, input) {
+  const other = profiles.userIdOfPublicId(publicId);
+  const row = other && rowFor(viewerId, other);
+  if (!row || row.status !== 'confirmed') throw notFound();
+  return { note: notes.set(viewerId, other, input) };
+}
+
+module.exports = { request, accept, decline, remove, list, stateWith, connectDirect, setNote, countIncoming, MAX_REQUESTS_PER_DAY };

@@ -271,10 +271,12 @@ export function loadProfile(storage, options) {
 }
 
 // Gibt das gespeicherte Profil zurück; false, wenn der Speicher nicht geht
-export function saveProfile(storage, profile, { today, ...options } = {}) {
+export function saveProfile(storage, profile, { today, silent, ...options } = {}) {
   const clean = { ...sanitizeProfile(profile, options), updatedAt: today || new Date().toISOString().slice(0, 10) };
   try {
     storage.setItem(STORAGE_KEY, JSON.stringify(clean));
+    // Im Browser melden, damit ein angemeldetes Konto das Profil nachzieht (lib/profile/sync.js)
+    if (!silent && typeof window !== 'undefined' && storage === window.localStorage) window.dispatchEvent(new Event('studenthub:profile-saved'));
     return clean;
   } catch {
     return false;

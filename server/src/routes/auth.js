@@ -102,6 +102,61 @@ router.post('/login/verify', (req, res) => {
   res.json({ ok: true });
 });
 
+// „Mit LinkedIn anmelden“ (Stufe J4): nur für bestehende Konten; Verknüpfen im angemeldeten Konto
+const linkedin = require('../auth/linkedin');
+const LINKEDIN_COOKIE = () => (process.env.AUTH_COOKIE_SECURE === 'off' ? 'lnkd' : '__Host-lnkd');
+const linkedinLimit = createLimiter({ windowMs: 60 * 60_000, max: 30 });
+const sessionUser = (req) => sessions.find(parseCookies(req.headers.cookie)[SESSION_COOKIE()]);
+const back = (res, path, code) => res.redirect(302, `${path}?linkedin=${code}`);
+
+router.get('/linkedin/start', linkedinLimit, (req, res) => {
+  if (!linkedin.enabled()) return res.status(404).json({ error: 'Nicht verfügbar' });
+  const mode = req.query.mode === 'link' ? 'link' : 'login';
+  const user = sessionUser(req);
+  if (mode === 'link' && !user) return back(res, '/anmelden', 'anmelden');
+  const { state, sealed } = linkedin.newState({ mode, userId: mode === 'link' ? user.userId : null });
+  setCookie(res, LINKEDIN_COOKIE(), sealed, { maxAgeSeconds: Math.floor(linkedin.STATE_TTL_MS / 1000), sameSite: 'Lax' }); // Lax: kommt beim Rücksprung von LinkedIn mit
+  res.redirect(302, linkedin.authorizeUrl(state));
+});
+
+router.get('/linkedin/callback', linkedinLimit, async (req, res) => {
+  if (!linkedin.enabled()) return res.status(404).json({ error: 'Nicht verfügbar' });
+  const sealed = parseCookies(req.headers.cookie)[LINKEDIN_COOKIE()];
+  clearCookie(res, LINKEDIN_COOKIE());
+  const st = sealed ? linkedin.openState(sealed, req.query.state) : null; // einmalig: das Cookie ist gelöscht
+  if (!st) return back(res, '/anmelden', 'abgelaufen');
+  const home = st.mode === 'link' ? '/konto' : '/anmelden';
+  if (typeof req.query.code !== 'string' || req.query.error) return back(res, home, 'abgebrochen');
+  let sub;
+  try {
+    sub = await linkedin.fetchSubject(req.query.code);
+  } catch {
+    logSecurity('linkedin_fail', { ip: req.ip, detail: 'Austausch fehlgeschlagen' });
+    return back(res, home, 'fehler');
+  }
+  if (st.mode === 'link') {
+    const user = sessionUser(req);
+    if (!user || user.userId !== st.userId) return back(res, '/anmelden', 'anmelden');
+    if (!linkedin.link(user.userId, sub)) return back(res, '/konto', 'belegt');
+    logSecurity('linkedin_linked', { ip: req.ip, userId: user.userId });
+    return back(res, '/konto', 'verknuepft');
+  }
+  const userId = linkedin.findUserId(sub);
+  const account = userId === null ? null : users.getById(userId);
+  if (!account || account.status !== 'active') {
+    logSecurity('linkedin_unknown', { ip: req.ip });
+    return back(res, '/anmelden', 'unbekannt');
+  }
+  const oldSession = parseCookies(req.headers.cookie)[SESSION_COOKIE()];
+  if (oldSession) sessions.destroy(oldSession);
+  const session = sessions.create(account.id, { persistent: true, userAgent: req.get('user-agent') || '', ip: req.ip });
+  setCookie(res, SESSION_COOKIE(), session.token, { maxAgeSeconds: session.maxAgeSeconds });
+  logSecurity('login_ok', { ip: req.ip, userId: account.id, detail: 'LinkedIn' });
+  res.redirect(302, '/');
+});
+
+router.delete('/linkedin', requireUser, (req, res) => res.json({ unlinked: linkedin.unlink(req.auth.userId) }));
+
 router.post('/logout', (req, res) => {
   const token = parseCookies(req.headers.cookie)[SESSION_COOKIE()];
   if (token) sessions.destroy(token);
@@ -123,7 +178,7 @@ const profile = (auth) => ({
   lastLoginAt: auth.lastLoginAt,
 });
 
-router.get('/me', requireUser, (req, res) => res.json(profile(req.auth)));
+router.get('/me', requireUser, (req, res) => res.json({ ...profile(req.auth), linkedin: { available: linkedin.enabled(), linked: linkedin.isLinked(req.auth.userId) }, network: { incoming: require('../social/connections').countIncoming(req.auth.userId) } }));
 
 router.get('/me/export', requireUser, (req, res) => {
   const data = {};
@@ -142,6 +197,8 @@ router.get('/me/export', requireUser, (req, res) => {
     publicProfile: require('../social/publicProfile').getOwn(req.auth.userId),
     blocks: require('../social/moderation').listBlocks(req.auth.userId),
     connections: require('../social/connections').list(req.auth.userId),
+    linkedinLinked: linkedin.isLinked(req.auth.userId),
+    invites: require('../social/invites').list(req.auth.userId).items.map(({ token: _token, ...rest }) => rest),
     unlocks: db.prepare('SELECT resource_id AS resourceId, cost, created_at AS createdAt FROM unlocks WHERE user_id = ?').all(req.auth.userId),
     projects: require('../projects/service').list(req.auth.userId, { scope: 'meine' }).items,
     recommendations: require('../projects/recommendations').list(req.auth.userId),

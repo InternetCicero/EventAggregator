@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
+import ContactsSwitch from '../components/ContactsSwitch';
 import NetworkTabs from '../components/NetworkTabs';
 import { useAuth } from '../lib/auth';
 
-// Netzwerk -> Rangliste: nur Mitglieder, die sich ausdrücklich eingetragen haben
+// Netzwerk -> Kontakte -> Rangliste (Umschalter): nur Mitglieder, die sich ausdrücklich eingetragen haben
 export default function Rangliste() {
   const { status } = useAuth();
-  const [scope, setScope] = useState('alle');
+  const [scope, setScope] = useState('kontakte');
   const [period, setPeriod] = useState('woche');
   const [data, setData] = useState(null);
   const [error, setError] = useState(null);
@@ -36,15 +37,17 @@ export default function Rangliste() {
     <div className="event-list-page">
       <NetworkTabs />
       <div className="page-intro">
-        <h1>Rangliste</h1>
+        <h1>Kontakte</h1>
         <p className="hint">Es erscheinen nur Mitglieder, die das unter „Ich → Sichtbarkeit“ erlaubt haben. Die Top 50 sind zu sehen, deinen eigenen Rang siehst nur du.</p>
       </div>
       <div className="toolbar">
+        <ContactsSwitch />
         <div className="segmented" role="group" aria-label="Zeitraum">
           {choice('woche', period, setPeriod, 'Diese Woche')}
           {choice('gesamt', period, setPeriod, 'Gesamt')}
         </div>
         <div className="segmented" role="group" aria-label="Gruppe">
+          {choice('kontakte', scope, setScope, 'Meine Kontakte')}
           {choice('alle', scope, setScope, 'Alle')}
           {choice('gruppe', scope, setScope, 'Meine Gruppe')}
         </div>

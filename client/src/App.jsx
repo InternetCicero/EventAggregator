@@ -20,18 +20,20 @@ import Statistik from './pages/Statistik';
 import Sichtbarkeit from './pages/Sichtbarkeit';
 import Kontakte from './pages/Kontakte';
 import Rangliste from './pages/Rangliste';
+import Einladung from './pages/Einladung';
+import KontakteImport from './pages/KontakteImport';
 import Projekte from './pages/Projekte';
 import ProjektDetail from './pages/ProjektDetail';
 import Empfehlungen from './pages/Empfehlungen';
 import MitgliedProfil from './pages/MitgliedProfil';
 import VisibilityPrompt from './components/VisibilityPrompt';
+import ProfileSync from './components/ProfileSync';
 import { AuthProvider, useAuth } from './lib/auth';
 import { useSavedCount } from './lib/useSaved';
 import Materialien from './pages/Materialien';
 import MaterialDetail from './pages/MaterialDetail';
 import { browserTracker, isTrackedPath, trackingAllowed } from './lib/stats';
 import { sectionOf } from './lib/sections';
-import Entdecken from './pages/Entdecken';
 import './App.css';
 
 // Der Check lädt erst beim Öffnen
@@ -57,11 +59,13 @@ function useTracking() {
 
 // Netzwerk gibt es nur mit Konto (Vision: Kern trägt allein, Netzwerk obendrauf)
 function NetworkLink({ sectionClass }) {
-  const { status } = useAuth();
+  const { status, user } = useAuth();
   if (status !== 'user') return null;
+  const open = user?.network?.incoming ?? 0;
   return (
     <NavLink to="/netzwerk" end className={sectionClass('netzwerk')}>
       Netzwerk
+      {open > 0 && <span className="nav-dot" role="img" aria-label={`, ${open} offene ${open === 1 ? 'Anfrage' : 'Anfragen'}`} />}
     </NavLink>
   );
 }
@@ -85,7 +89,7 @@ export default function App() {
             <span className="brand-word">Student Hub</span>
           </NavLink>
           <nav className="app-nav" aria-label="Hauptmenü">
-            <NavLink to="/entdecken" className={sectionClass('entdecken')}>
+            <NavLink to="/fuer-dich" className={sectionClass('entdecken')}>
               Entdecken
             </NavLink>
             <NetworkLink sectionClass={sectionClass} />
@@ -98,10 +102,11 @@ export default function App() {
       </header>
 
       <main className="app-main">
+        <ProfileSync />
         <VisibilityPrompt />
         <Routes>
           <Route path="/" element={<EventList />} />
-          <Route path="/entdecken" element={<Entdecken />} />
+          <Route path="/entdecken" element={<Navigate to="/fuer-dich" replace />} />
           <Route path="/fuer-dich" element={<ForYou />} />
           <Route path="/merkliste" element={<Saved />} />
           <Route path="/fuer-dich/check" element={<Suspense fallback={<p className="hint">Lädt …</p>}><Check /></Suspense>} />
@@ -123,6 +128,8 @@ export default function App() {
           <Route path="/sichtbarkeit" element={<Sichtbarkeit />} />
           <Route path="/netzwerk" element={<Kontakte />} />
           <Route path="/netzwerk/rangliste" element={<Rangliste />} />
+          <Route path="/netzwerk/einladung/:token" element={<Einladung />} />
+          <Route path="/netzwerk/import" element={<KontakteImport />} />
           <Route path="/netzwerk/projekte" element={<Projekte />} />
           <Route path="/netzwerk/projekte/:id" element={<ProjektDetail />} />
           <Route path="/netzwerk/empfehlungen" element={<Empfehlungen />} />

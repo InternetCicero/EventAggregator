@@ -42,6 +42,7 @@ export const api = {
     logout: () => fetch(`${BASE}/auth/logout`, jsonRequest('POST', {})).then(handle),
     logoutAll: () => fetch(`${BASE}/auth/logout-all`, jsonRequest('POST', {})).then(handle),
     exportData: () => fetch(`${BASE}/auth/me/export`).then(handle),
+    unlinkLinkedin: () => fetch(`${BASE}/auth/linkedin`, { method: 'DELETE' }).then(handle),
     deleteAccount: () => fetch(`${BASE}/auth/me`, { method: 'DELETE' }).then(handle),
     getData: (kind) => fetch(`${BASE}/me/data/${kind}`).then(handle),
     // Der Server erwartet { data: … } (server/src/routes/userData.js)
@@ -64,6 +65,19 @@ export const api = {
     acceptConnection: (publicId) => fetch(`${BASE}/me/connections/${encodeURIComponent(publicId)}/accept`, jsonRequest('POST', {})).then(handle),
     declineConnection: (publicId) => fetch(`${BASE}/me/connections/${encodeURIComponent(publicId)}/decline`, jsonRequest('POST', {})).then(handle),
     removeConnection: (publicId) => fetch(`${BASE}/me/connections/${encodeURIComponent(publicId)}`, { method: 'DELETE' }).then(handle),
+    setConnectionNote: (publicId, note) => fetch(`${BASE}/me/connections/${encodeURIComponent(publicId)}/note`, jsonRequest('PUT', { note })).then(handle),
+    suggestions: () => fetch(`${BASE}/me/suggestions`).then(handle),
+    setLinkedin: (url) => fetch(`${BASE}/me/linkedin`, jsonRequest('PUT', { url })).then(handle),
+    setDiscoverable: (on) => fetch(`${BASE}/me/discoverable`, jsonRequest('PUT', { on })).then(handle),
+    matchContacts: (hashes) => fetch(`${BASE}/me/import/match`, jsonRequest('POST', { hashes })).then(handle),
+    introductions: () => fetch(`${BASE}/me/introductions`).then(handle),
+    introduce: (a, b, reason, note) => fetch(`${BASE}/me/introductions`, jsonRequest('POST', { a, b, reason, note })).then(handle),
+    answerIntroduction: (id, accept) => fetch(`${BASE}/me/introductions/${id}/${accept ? 'accept' : 'decline'}`, jsonRequest('POST', {})).then(handle),
+    invites: () => fetch(`${BASE}/me/invites`).then(handle),
+    createInvite: (mode, note) => fetch(`${BASE}/me/invites`, jsonRequest('POST', { mode, note })).then(handle),
+    endInvite: (id) => fetch(`${BASE}/me/invites/${id}`, { method: 'DELETE' }).then(handle),
+    invitePreview: (token) => fetch(`${BASE}/me/invites/${encodeURIComponent(token)}`).then(handle),
+    redeemInvite: (token, note) => fetch(`${BASE}/me/invites/${encodeURIComponent(token)}/redeem`, jsonRequest('POST', note === undefined ? {} : { note })).then(handle),
     projects: (params = {}) => fetch(`${BASE}/me/projects?${new URLSearchParams(Object.entries(params).filter(([, v]) => v))}`).then(handle),
     createProject: (data) => fetch(`${BASE}/me/projects`, jsonRequest('POST', data)).then(handle),
     project: (id) => fetch(`${BASE}/me/projects/${id}`).then(handle),
@@ -82,6 +96,7 @@ export const api = {
     blocks: () => fetch(`${BASE}/me/blocks`).then(handle),
     block: (publicId) => fetch(`${BASE}/me/blocks/${encodeURIComponent(publicId)}`, jsonRequest('PUT', {})).then(handle),
     unblock: (publicId) => fetch(`${BASE}/me/blocks/${encodeURIComponent(publicId)}`, { method: 'DELETE' }).then(handle),
+    removeData: (kind) => fetch(`${BASE}/me/data/${kind}`, { method: 'DELETE' }).then(handle),
     putData: (kind, data) => fetch(`${BASE}/me/data/${kind}`, jsonRequest('PUT', { data })).then(handle),
   },
 
@@ -91,6 +106,10 @@ export const api = {
   getEvents: (params = {}) => {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
     return fetch(`${BASE}/events?${qs.toString()}`).then(handle);
+  },
+  getRecentEvents: (params = {}) => {
+    const qs = new URLSearchParams(Object.entries({ days: 14, ...params }).filter(([, v]) => v));
+    return fetch(`${BASE}/events/recent?${qs.toString()}`).then(handle);
   },
   submitEvent: (data) =>
     fetch(`${BASE}/events`, {
@@ -116,6 +135,7 @@ export const api = {
     const qs = new URLSearchParams(Object.entries(params).filter(([, v]) => v));
     return fetch(`${BASE}/jobs?${qs.toString()}`).then(handle);
   },
+  getJobsTeaser: () => fetch(`${BASE}/jobs/teaser`).then(handle),
   getJob: (id) => fetch(`${BASE}/jobs/${id}`).then(handle),
   submitJob: (data) =>
     fetch(`${BASE}/jobs`, {

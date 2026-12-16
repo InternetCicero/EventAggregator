@@ -3,6 +3,8 @@ import { Link, Navigate, useNavigate } from 'react-router-dom';
 import { api } from '../api';
 import ProfileTabs from '../components/ProfileTabs';
 import { useAuth } from '../lib/auth';
+import { clearSyncMeta } from '../lib/profile/sync';
+import { clearSavedSyncMeta } from '../lib/savedSync';
 import { clearProfile, loadProfile, saveProfile } from '../lib/matching/profile';
 import { parseSaved, serializeSaved } from '../lib/saved';
 import { clearSaved, replaceSaved, useSavedItems } from '../lib/useSaved';
@@ -36,6 +38,7 @@ export default function Konto() {
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
   const [confirmDelete, setConfirmDelete] = useState(false);
+  const linkedinMessage = { verknuepft: 'LinkedIn ist verknüpft.', belegt: 'Dieses LinkedIn-Konto gehört schon zu einem anderen Konto.', fehler: 'LinkedIn hat die Verknüpfung nicht bestätigt. Bitte versuche es noch einmal.', abgebrochen: 'Die Verknüpfung wurde abgebrochen.' }[new URLSearchParams(window.location.search).get('linkedin')];
   const leaving = useRef(false); // nach Abmelden/Löschen nicht auf /anmelden umleiten
 
   if (status === 'loading') return <p className="hint">Lädt …</p>;
@@ -92,6 +95,8 @@ export default function Konto() {
   function wipeLocal() {
     clearSaved();
     clearProfile(window.localStorage);
+    clearSyncMeta(window.localStorage);
+    clearSavedSyncMeta(window.localStorage);
   }
 
   const logout = () =>
@@ -136,8 +141,8 @@ export default function Konto() {
       <section className="konto-box">
         <h2>Merkliste und Profil im Konto</h2>
         <p className="hint">
-          Ihre Merkliste und Ihr Profil bleiben auf diesem Gerät, bis Sie sie hier speichern. Gespeichert wird nur auf
-          Ihren Klick, verschlüsselt. <Link to="/profil">Profil bearbeiten</Link>
+          Ihr Profil und Ihre Merkliste werden automatisch verschlüsselt im Konto gesichert und beim Anmelden auf jedem
+          Gerät geladen. <Link to="/profil">Profil bearbeiten</Link>
         </p>
         <p>Auf diesem Gerät: {localSaved.length} gemerkte Events.</p>
         <div className="konto-actions">
@@ -165,6 +170,31 @@ export default function Konto() {
         )}
       </section>
 
+      {(user?.linkedin?.available || user?.linkedin?.linked) && (
+        <section className="konto-box">
+          <h2>Mit LinkedIn anmelden</h2>
+          {linkedinMessage && (
+            <p className="hint" role="status">
+              {linkedinMessage}
+            </p>
+          )}
+          {user.linkedin.linked ? (
+            <>
+              <p className="hint">Dein Konto ist mit LinkedIn verknüpft. Es wird nur die Kennung gespeichert, kein Name und kein Foto.</p>
+              <button type="button" className="btn-ghost" disabled={busy} onClick={() => run(async () => { await api.auth.unlinkLinkedin(); await refresh(); setMessage('Verknüpfung gelöst.'); })}>
+                Verknüpfung lösen
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="hint">Verknüpfe dein Konto einmal, danach meldest du dich mit einem Tipp an. Dabei erfahren wir nur eine Kennung von LinkedIn.</p>
+              <a className="btn-ghost" href="/api/auth/linkedin/start?mode=link">
+                Mit LinkedIn verknüpfen
+              </a>
+            </>
+          )}
+        </section>
+      )}
       <section className="konto-box">
         <h2>Meine Daten</h2>
         <button type="button" className="btn-ghost" onClick={exportAll} disabled={busy}>

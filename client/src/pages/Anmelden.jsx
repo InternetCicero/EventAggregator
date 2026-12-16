@@ -5,8 +5,16 @@ import ProfileTabs from '../components/ProfileTabs';
 import { useAuth } from '../lib/auth';
 
 // Anmelden und Registrieren ohne Passwort: E-Mail eingeben, 8-stelligen Code aus der Mail bestätigen.
+const LINKEDIN_MESSAGES = {
+  unbekannt: 'Dieses LinkedIn-Konto ist noch mit keinem Konto verknüpft. Melde dich mit E-Mail an und verknüpfe LinkedIn unter „Mein Konto“. Ein neues Konto brauchst du nicht, ein Zugangscode genügt wie bisher.',
+  abgelaufen: 'Die Anmeldung mit LinkedIn ist abgelaufen. Bitte versuche es noch einmal.',
+  abgebrochen: 'Die Anmeldung mit LinkedIn wurde abgebrochen.',
+  fehler: 'LinkedIn hat die Anmeldung nicht bestätigt. Bitte versuche es später noch einmal oder nutze den Code per E-Mail.',
+  anmelden: 'Melde dich an, um LinkedIn zu verknüpfen.',
+};
+
 export default function Anmelden() {
-  const { status, refresh } = useAuth();
+  const { status, refresh, linkedin } = useAuth();
   const navigate = useNavigate();
   const [mode, setMode] = useState('login'); // login | register
   const [step, setStep] = useState('form'); // form | code
@@ -18,6 +26,7 @@ export default function Anmelden() {
   const [remember, setRemember] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
+  const fromLinkedin = LINKEDIN_MESSAGES[new URLSearchParams(window.location.search).get('linkedin')] ?? '';
 
   if (status === 'loading') return <p className="hint">Lädt …</p>;
   if (status === 'off') return <p className="hint">Konten sind derzeit nicht verfügbar.</p>;
@@ -145,6 +154,18 @@ export default function Anmelden() {
         </p>
       )}
     </form>
+    {fromLinkedin && (
+      <p className="hint" role="status">
+        {fromLinkedin}
+      </p>
+    )}
+    {linkedin && mode === 'login' && (
+      <p>
+        <a className="btn-ghost" href="/api/auth/linkedin/start">
+          Mit LinkedIn anmelden
+        </a>
+      </p>
+    )}
   </>
   );
 }

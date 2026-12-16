@@ -27,7 +27,12 @@ app.use(securityHeaders);
 app.use('/api', createLimiter({ windowMs: 60_000, max: 300 })); // Auffangnetz für alles
 // Die Merkliste im Konto darf größer sein und hat deshalb einen eigenen Parser (routes/userData.js)
 const jsonParser = express.json({ limit: '100kb' });
-app.use((req, res, next) => (req.path.startsWith('/api/me/data/') ? next() : jsonParser(req, res, next)));
+// Der Abgleich einer Kontaktliste schickt bis zu 2000 Hashes (je ca. 80 Byte) und bekommt ebenfalls einen eigenen, größeren Parser
+const largeJsonParser = express.json({ limit: '300kb' });
+app.use((req, res, next) => {
+  if (req.path.startsWith('/api/me/data/')) return next();
+  return (req.path === '/api/me/import/match' ? largeJsonParser : jsonParser)(req, res, next);
+});
 
 app.use('/api/events', eventsRouter);
 app.use('/api/jobs', jobsRouter);
@@ -46,7 +51,7 @@ if (authEnabled()) {
   app.use('/api/me', require('./routes/me'));
 }
 
-app.get('/api/health', (req, res) => res.json({ ok: true, accounts: authEnabled() }));
+app.get('/api/health', (req, res) => res.json({ ok: true, accounts: authEnabled(), linkedin: authEnabled() && require('./auth/linkedin').enabled() }));
 
 // Fehler nie mit Stacktrace an Besucher (Spec 2026-12-08-konten, B19)
 // eslint-disable-next-line no-unused-vars

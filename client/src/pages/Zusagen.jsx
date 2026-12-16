@@ -18,6 +18,9 @@ export default function Zusagen() {
       <div className="page-intro">
         <h1>Zusagen und Teilnahmen</h1>
         <p className="hint">Eine Zusage bringt keine XP. XP gibt es, wenn du nach dem Event „war dabei“ bestätigst.</p>
+        <p className="hint">
+          Event schon vorbei? Beendete Events der letzten 14 Tage stehen <Link to="/#recent-events-title">unten auf der Event-Seite</Link>.
+        </p>
       </div>
       {!accountsOn && <p className="hint">Konten sind derzeit nicht verfügbar.</p>}
       {accountsOn && !enabled && (

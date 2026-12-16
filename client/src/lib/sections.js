@@ -1,9 +1,8 @@
-// Reiter der Bereiche Entdecken und Ich (siehe SectionTabs). Netzwerk bekommt seine Reiter mit den Stufen E bis G.
+// Reiter der Bereiche Entdecken und Ich (Für dich: ein Feed aus Events und Jobs, nach Profil sortiert) (siehe SectionTabs). Netzwerk bekommt seine Reiter mit den Stufen E bis G.
 export const DISCOVER_TABS = [
-  { to: '/entdecken', label: 'Feed' },
+  { to: '/fuer-dich', label: 'Für dich' },
   { to: '/', label: 'Events' },
   { to: '/jobs', label: 'Jobs & Praktika' },
-  { to: '/fuer-dich', label: 'Für dich' },
   { to: '/materialien', label: 'Materialien' },
   { to: '/einreichen', label: 'Event hinzufügen' },
   { to: '/jobs/einreichen', label: 'Stelle einreichen' },
@@ -19,12 +18,11 @@ export function profileTabs(status) {
   return tabs;
 }
 
-// Bereich "Netzwerk" (nur mit Konto): Kontakte und Rangliste, Projekte und Empfehlungen (Stufe G)
+// Bereich "Netzwerk" (nur mit Konto): Kontakte (mit Umschalter Liste/Rangliste, Stufe J1), Projekte und Empfehlungen (Stufe G)
 export const NETWORK_TABS = [
   { to: '/netzwerk', label: 'Kontakte' },
   { to: '/netzwerk/projekte', label: 'Projekte' },
   { to: '/netzwerk/empfehlungen', label: 'Empfehlungen' },
-  { to: '/netzwerk/rangliste', label: 'Rangliste' },
 ];
 
 // Zu welchem Hauptbereich gehört eine Seite? (für die Markierung in der Navigation)
