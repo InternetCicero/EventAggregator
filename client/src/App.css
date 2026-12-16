@@ -2505,6 +2505,11 @@ button.map-toggle {
   box-sizing: border-box;
   width: 13.5rem; /* alle Buttons gleich breit, Pfeile stehen untereinander */
   text-align: center;
+  border: none; /* ohne Umrandung, nur Text mit Hover-Fläche */
+  background: transparent;
+}
+.pcard-add:hover:not(:disabled) {
+  background: var(--navy-tint);
 }
 .pcard-static a.pcard-add {
   width: auto;
