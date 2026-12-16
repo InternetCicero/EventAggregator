@@ -68,6 +68,28 @@ async function mock(page, { loggedIn = true } = {}) {
     st.matchBodies.push(r.request().postDataJSON());
     return json(r, { items: [{ publicId: 'iiiiiiiiiiii', displayName: 'Ida', level: 2 }] });
   });
+  // Warme Wege (Spec 7d); echte Logik: server/test/warm-paths.test.js
+  st.paths = [];
+  st.requests = [];
+  await page.route('**/api/me/profiles/dddddddddddd/paths', (r) => json(r, { items: st.paths }));
+  await page.route('**/api/me/introduction-requests', (r) => {
+    if (r.request().method() === 'POST') {
+      const b = r.request().postDataJSON();
+      st.calls.push(`ask:${b.introducer}>${b.target}:${b.reason}:${b.note}`);
+      return json(r, { status: 'pending' }, 201);
+    }
+    return json(r, { items: st.requests });
+  });
+  await page.route('**/api/me/introduction-requests/*/accept', (r) => {
+    st.calls.push('request-accept');
+    st.requests = [];
+    return json(r, { status: 'accepted' });
+  });
+  await page.route('**/api/me/introduction-requests/*/decline', (r) => {
+    st.calls.push('request-decline');
+    st.requests = [];
+    return json(r, { status: 'declined' });
+  });
   // Vorstellungen (Spec 7c); echte Logik: server/test/introductions.test.js
   st.intros = [];
   await page.route('**/api/me/introductions', (r) => {
@@ -307,5 +329,43 @@ test('Kontakte importieren: Datei ohne brauchbare Spalten gibt einen Hinweis', a
   await page.goto('/netzwerk/import');
   await page.locator('input[type=file]').setInputFiles({ name: 'x.csv', mimeType: 'text/csv', buffer: Buffer.from('a,b\n1,2\n') });
   await expect(page.getByText('Darin war nichts, womit ein Abgleich geht.')).toBeVisible();
+  expectClean(problems);
+});
+
+test('Profil: gemeinsame Kontakte, vorstellen lassen als Hauptweg, direkt vernetzen bleibt', async ({ page }) => {
+  const problems = watchPage(page);
+  const st = await mock(page);
+  st.paths = [{ publicId: 'aaaaaaaaaaaa', displayName: 'Ben' }];
+  await page.goto('/netzwerk/profil/dddddddddddd');
+  await expect(page.getByText('Gemeinsame Kontakte:')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Direkt vernetzen' })).toBeVisible();
+  await page.getByLabel('Grund der Bitte').selectOption('event');
+  await page.getByLabel('Ein Satz zur Bitte').fill('Wir waren beide beim Gründerabend');
+  await expectNoPageOverflow(page);
+  await page.getByRole('button', { name: 'Vorstellen lassen' }).click();
+  await expect(page.getByText('Bitte an Ben gesendet.')).toBeVisible();
+  expect(st.calls).toContain('ask:aaaaaaaaaaaa>dddddddddddd:event:Wir waren beide beim Gründerabend');
+  expectClean(problems);
+});
+
+test('Profil ohne gemeinsame Kontakte: nur „Vernetzen“', async ({ page }) => {
+  const problems = watchPage(page);
+  await mock(page);
+  await page.goto('/netzwerk/profil/dddddddddddd');
+  await expect(page.getByRole('button', { name: 'Vernetzen', exact: true })).toBeVisible();
+  await expect(page.getByText('Gemeinsame Kontakte:')).toHaveCount(0);
+  expectClean(problems);
+});
+
+test('Kontakte: Bitte um Vorstellung annehmen', async ({ page }) => {
+  const problems = watchPage(page);
+  const st = await mock(page);
+  st.requests = [{ id: 3, reason: 'ziel', note: 'Gleiches Ziel', requester: { publicId: 'bbbbbbbbbbbb', displayName: 'Cara', level: 1 }, target: { publicId: 'dddddddddddd', displayName: 'Dora', level: 2 }, createdAt: Date.now() }];
+  await page.goto('/netzwerk');
+  await expect(page.getByRole('heading', { name: 'Bitten um Vorstellung (1)' })).toBeVisible();
+  await expectNoPageOverflow(page);
+  await page.getByRole('button', { name: 'Cara Dora vorstellen' }).click();
+  await expect(page.getByText('Vorgestellt. Jetzt muss die andere Person zustimmen.')).toBeVisible();
+  expect(st.calls).toContain('request-accept');
   expectClean(problems);
 });

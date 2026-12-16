@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import { useAuth } from '../lib/auth';
 import { typeById } from '../lib/check/types';
 import { httpHref } from '../lib/safeUrl';
+import WarmPath from '../components/WarmPath';
 
 const REASONS = [
   ['spam', 'Spam oder Werbung'],
@@ -21,6 +22,8 @@ export default function MitgliedProfil() {
   const [msg, setMsg] = useState(null);
   const [reporting, setReporting] = useState(false);
   const [conn, setConn] = useState(null);
+  const [warm, setWarm] = useState(0); // Zahl der Wege über gemeinsame Kontakte
+  const onPaths = useCallback((n) => setWarm(n), []);
 
   useEffect(() => {
     if (status !== 'user') return;
@@ -136,10 +139,12 @@ export default function MitgliedProfil() {
           <Link to="/sichtbarkeit">Mein Profil bearbeiten</Link>
         </p>
       ) : (
+        <>
+          {conn === 'none' && <WarmPath publicId={publicId} onPaths={onPaths} />}
         <div className="profile-actions">
           {conn === 'none' && (
-            <button type="button" onClick={() => act(async () => { const r = await api.auth.connect(publicId); setConn(r.status); }, 'Anfrage gesendet')}>
-              Vernetzen
+            <button type="button" className={warm > 0 ? 'btn-ghost' : undefined} onClick={() => act(async () => { const r = await api.auth.connect(publicId); setConn(r.status); }, 'Anfrage gesendet')}>
+              {warm > 0 ? 'Direkt vernetzen' : 'Vernetzen'}
             </button>
           )}
           {conn === 'pending_in' && (
@@ -156,6 +161,7 @@ export default function MitgliedProfil() {
             Blockieren
           </button>
         </div>
+        </>
       )}
       {reporting && (
         <ul className="attendance-list" aria-label="Grund der Meldung">

@@ -120,14 +120,15 @@ export default function Kontakte() {
   const [data, setData] = useState(null);
   const [suggestions, setSuggestions] = useState([]);
   const [intros, setIntros] = useState([]);
+  const [requests, setRequests] = useState([]);
   const [msg, setMsg] = useState(null);
   const [adding, setAdding] = useState(false);
   const [filter, setFilter] = useState('alle');
   const [query, setQuery] = useState('');
   const load = useCallback(
     () =>
-      Promise.all([api.auth.connections(), api.auth.suggestions(), api.auth.introductions()])
-        .then(([c, s, i]) => (setData(c), setSuggestions(s.items), setIntros(i.items)))
+      Promise.all([api.auth.connections(), api.auth.suggestions(), api.auth.introductions(), api.auth.introRequests()])
+        .then(([c, s, i, q]) => (setData(c), setSuggestions(s.items), setIntros(i.items), setRequests(q.items)))
         .catch((e) => setMsg(e.message)),
     [],
   );
@@ -153,7 +154,7 @@ export default function Kontakte() {
       setMsg(e.message);
     }
   };
-  const open = (data?.incoming.length ?? 0) + (data?.outgoing.length ?? 0) + intros.length;
+  const open = (data?.incoming.length ?? 0) + (data?.outgoing.length ?? 0) + intros.length + requests.length;
   const needle = query.trim().toLowerCase();
   const connected = data?.connected.filter((m) => !needle || m.displayName.toLowerCase().includes(needle) || (m.note || '').toLowerCase().includes(needle)) ?? [];
   return (
@@ -191,6 +192,27 @@ export default function Kontakte() {
               </label>
             )}
           </div>
+          {requests.length > 0 && (
+            <section>
+              <h2 className="day-heading">Bitten um Vorstellung ({requests.length})</h2>
+              <ul className="attendance-list">
+                {requests.map((q) => (
+                  <li key={q.id} className="intro-card">
+                    <span>
+                      <Link to={`/netzwerk/profil/${q.requester.publicId}`}>{q.requester.displayName}</Link> möchte <Link to={`/netzwerk/profil/${q.target.publicId}`}>{q.target.displayName}</Link> kennenlernen ({INTRO_REASONS[q.reason] ?? q.reason}). Stellst du sie vor?
+                    </span>
+                    {q.note && <span className="contact-note">„{q.note}“</span>}
+                    <button type="button" onClick={act(() => api.auth.answerIntroRequest(q.id, true), 'Vorgestellt. Jetzt muss die andere Person zustimmen.')} aria-label={`${q.requester.displayName} ${q.target.displayName} vorstellen`}>
+                      Vorstellen
+                    </button>
+                    <button type="button" className="btn-ghost" onClick={act(() => api.auth.answerIntroRequest(q.id, false), 'Abgelehnt')} aria-label={`Bitte von ${q.requester.displayName} ablehnen`}>
+                      Ablehnen
+                    </button>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
           {intros.length > 0 && (
             <section>
               <h2 className="day-heading">Vorstellungen ({intros.length})</h2>

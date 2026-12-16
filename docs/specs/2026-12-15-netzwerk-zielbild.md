@@ -346,3 +346,7 @@ Einrichtung durch dich (einmalig):
 4. Client-ID und Client-Secret als `LINKEDIN_CLIENT_ID` und `LINKEDIN_CLIENT_SECRET` in der Server-Umgebung setzen und neu starten. Ohne beide Werte bleibt die Funktion unsichtbar.
 
 Offen: PKCE wird nicht genutzt (das Client-Secret liegt nur auf dem Server); echter Test nach der Einrichtung.
+
+## 11h. Stand Stufe J7 (Warme Wege)
+
+Umgesetzt wie in Abschnitt 7d: Einstellung „Über gemeinsame Kontakte erreichbar“ unter Ich → Sichtbarkeit (Standard aus), auf fremden Profilen „Gemeinsame Kontakte“ mit „Vorstellen lassen“ als Hauptweg und „Direkt vernetzen“ als zweitem Weg, „Bitten um Vorstellung“ bei den Kontakten. Nimmt der vermittelnde Kontakt an, entsteht ein normales Vorstellen (J6) mit der bittenden Person als schon zugestimmt. Tests: `server/test/warm-paths.test.js`, e2e in `netzwerk.spec.js` und `sichtbarkeit.spec.js`. Datenschutz: Verarbeitungsverzeichnis 2c-4 und Datenschutzerklärung ergänzt.

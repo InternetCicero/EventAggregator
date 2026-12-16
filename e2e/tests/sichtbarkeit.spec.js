@@ -37,6 +37,10 @@ async function mock(page, { asked = null } = {}) {
     st.vis.discoverable = JSON.parse(r.request().postData()).on === true;
     return json(r, { discoverable: st.vis.discoverable });
   });
+  await page.route('**/api/me/reachable', (r) => {
+    st.vis.reachable = JSON.parse(r.request().postData()).on === true;
+    return json(r, { reachable: st.vis.reachable });
+  });
   await page.route('**/api/me/visibility/asked', (r) => {
     st.askedCalls += 1;
     st.vis.askedAt = 1;
@@ -131,6 +135,17 @@ test('Sichtbarkeit: „auffindbar“ für Kontaktlisten ist standardmäßig aus 
   await expect(box).toBeChecked();
   await expectNoPageOverflow(page);
   expectClean(problems);
+});
+
+test('Sichtbarkeit: „über gemeinsame Kontakte erreichbar“ ist standardmäßig aus', async ({ page }) => {
+  const st = await mock(page, { asked: 1 });
+  st.vis = { ...st.vis, showProfile: true, hasProfile: true, profile: { publicId: 'abcdef123456', displayName: 'Lena K', bio: '', studySubject: '', city: '', goalKinds: [], styleType: null } };
+  await page.goto('/sichtbarkeit');
+  const box = page.getByRole('checkbox', { name: /Über gemeinsame Kontakte erreichbar/ });
+  await expect(box).not.toBeChecked();
+  await box.click();
+  await expect.poll(() => st.vis.reachable).toBe(true);
+  await expect(box).toBeChecked();
 });
 
 test('Wer ist dabei: Mitglied bestätigen, Profil ansehen und melden', async ({ page }) => {

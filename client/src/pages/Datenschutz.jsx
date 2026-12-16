@@ -194,7 +194,9 @@ export default function Datenschutz() {
               Beteiligten sichtbar) und, bei Freigabe, Ihr Name, Level und Ihre XP in der Rangliste für angemeldete Mitglieder.
               Dazu gehören Einladungscodes zum Vernetzen (verschlüsselt, mit Ablauf), Ihre privaten Notizen zu Kontakten (verschlüsselt, nur für
               Sie sichtbar), Vorstellungen zwischen zwei Ihrer Kontakte (beide müssen zustimmen) und, wenn Sie es eintragen, der Link zu Ihrem
-              LinkedIn-Profil, den nur Ihre Kontakte sehen.
+              LinkedIn-Profil, den nur Ihre Kontakte sehen. Wenn Sie „Über gemeinsame Kontakte erreichbar“ einschalten (Standard: aus),
+              sehen andere Mitglieder mit derselben Einstellung, welche Kontakte Sie gemeinsam haben, und können sich über diesen Kontakt
+              vorstellen lassen. Diese Wege werden nicht gespeichert, nur die Bitte um Vorstellung (verschlüsselter Satz, 14 Tage).
             </li>
             <li>
               Kontakte importieren und „auffindbar“, nur wenn Sie es selbst einschalten bzw. nutzen: Eine importierte Kontaktliste (z. B. der

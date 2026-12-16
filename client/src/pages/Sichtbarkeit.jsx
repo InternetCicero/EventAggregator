@@ -100,6 +100,11 @@ export default function Sichtbarkeit() {
       await api.auth.setDiscoverable(e.target.checked);
       setVis({ ...(await api.auth.visibility()), profile: vis.profile });
     }, e.target.checked ? 'Du bist jetzt über Kontaktlisten auffindbar.' : 'Du bist nicht mehr über Kontaktlisten auffindbar.');
+  const setReachable = (e) =>
+    run(async () => {
+      await api.auth.setReachable(e.target.checked);
+      setVis({ ...(await api.auth.visibility()), profile: vis.profile });
+    }, e.target.checked ? 'Du bist jetzt über gemeinsame Kontakte erreichbar.' : 'Du bist nicht mehr über gemeinsame Kontakte erreichbar.');
   const saveLinkedin = (e) => {
     e.preventDefault();
     return run(async () => {
@@ -216,6 +221,10 @@ export default function Sichtbarkeit() {
           <p className="hint">
             Wer meine E-Mail-Adresse oder meinen LinkedIn-Link schon kennt, sieht mich dann als Treffer und kann mir eine Anfrage schicken. Verglichen werden nur Prüfwerte, nie die Adresse selbst. Standard: aus.
           </p>
+          <label className="check-row">
+            <input type="checkbox" checked={Boolean(vis.reachable)} disabled={!vis.showProfile || busy} onChange={setReachable} /> Über gemeinsame Kontakte erreichbar
+          </label>
+          <p className="hint">Dann sehen Mitglieder, die das auch eingeschaltet haben, bei mir „Gemeinsame Kontakte“ und können sich von einem Kontakt vorstellen lassen. Standard: aus.</p>
           {vis.profile?.hiddenByAdmin && <p className="hint">Dein Profil wurde vom Betreiber ausgeblendet.</p>}
           {vis.profile?.publicId && vis.showProfile && (
             <p>
