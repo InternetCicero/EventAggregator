@@ -161,6 +161,14 @@ Problem: Die wertvollsten Kontakte entstehen über Menschen, denen man schon ver
 
 **Daten:** Tabelle `introductions` (`introducer_id`, `a_id`, `b_id`, `reason`, `note`, `status`, Zeitstempel, `ON DELETE CASCADE`), Routen `POST /api/me/introductions`, `POST …/:id/accept`, `POST …/:id/decline`. Zwei-Konten-Tests wie bei Verbindungen.
 
+## 7d. Warme Wege (Stufe J7, Entscheidung 2026-12-16)
+
+Problem: Ein Mitglied, das ich nicht kenne, aber über Kontakte erreichen könnte, sehe ich nur als Fremden mit „Vernetzen“. Lösung:
+- **Einstellung „Über gemeinsame Kontakte erreichbar“** (Ich → Sichtbarkeit), Standard aus, nur mit freigegebenem Profil. Wer sie nicht einschaltet, sieht und ist nirgends über Wege sichtbar (gegenseitig, wie bei Tranzid).
+- **Auf dem Profil** einer erreichbaren Person, mit der ich nicht vernetzt bin: „Gemeinsame Kontakte: Ben, Cara“ und als Hauptweg „Über Ben vorstellen lassen“ (Grund und ein Satz). „Direkt vernetzen“ bleibt der zweite Weg. Es wird nichts gespeichert, der Weg wird bei jedem Öffnen berechnet.
+- **Ben** sieht die Bitte unter „Vorstellungen“ (mit beiden Profilen) und nimmt an oder lehnt ab. Bei „Ja“ läuft das Vorstellen aus J6: die bittende Person gilt schon als zugestimmt, die andere muss noch annehmen, Ben bekommt seine XP, beide die Notiz „Vorgestellt von Ben“. Bei „Nein“ erfährt niemand den Grund.
+- **Grenzen:** höchstens 5 Bitten je Woche, eine offene je Person, 14 Tage Laufzeit, Blockierte und Verbundene tauchen nicht auf.
+
 ## 8. Technische Definition
 
 ### 8.1 Datenmodell (Server, SQLite wie bisher)
@@ -253,13 +261,19 @@ Ideen, die bewusst nicht in J1 bis J5 liegen und zu einem festen späteren Zeitp
 |---|---|---|
 | **Hochschul-Gruppen** | Reicht „Gruppe = Herkunft des Zugangscodes“, oder braucht es echte Hochschul-Gruppen mit eigener Rangliste? | Genug Mitglieder je Hochschule, Daten zur Herkunft, geklärter Umgang mit Hochschulangaben im Profil |
 
-## 11b. Ideen aus Tranzid (noch zu sammeln)
+## 11b. Ideen aus Tranzid (gesichtet 2026-12-16)
 
-Laurenz hat dort schon gute Ideen identifiziert. Diese Unterlagen waren in der Notion-Suche, in den Projektnotizen und in den Projektdateien nicht auffindbar. Sobald sie vorliegen, werden sie hier je Idee mit „Problem, Lösung, Stufe“ eingeordnet, nach derselben Regel wie oben: nur aufnehmen, was ein Problem löst und die Oberfläche nicht um neue Knöpfe erweitert.
+Quelle: das Repo Tranzid-2.0 (Prototyp mit Kontakten, Zielen, Matching, QR). Geprüft nach derselben Regel wie oben: nur aufnehmen, was ein Problem löst und die Oberfläche nicht um neue Knöpfe erweitert.
 
-| Idee | Problem | Passt zu Stufe |
+| Idee in Tranzid | Problem | Entscheidung |
 |---|---|---|
-| (noch offen) | | |
+| Zweiter Grad aus den Kontakten der Kontakte, nur wenn beide Seiten teilen, nichts gespeichert | Man kennt jemanden „über jemanden“, sieht den Weg aber nicht | **Übernehmen** als „Warme Wege“ (Stufe J7, Abschnitt 7d) |
+| Warme Vorstellung statt Kaltanfrage | Eine Anfrage ohne Bezug wird oft nicht beantwortet | **Übernehmen**, gleiche Stufe: der Weg über einen gemeinsamen Kontakt ist der Hauptweg |
+| QR mit Kontext, Ablauf oder „kein Ablauf“, Notiz des Gescannten | Herkunft geht verloren | Schon umgesetzt (J1, J2) |
+| Link zum LinkedIn-Profil, sonst Suche nach Name und Firma | Ohne Link kommt man nicht zur Person | Später, klein: „Auf LinkedIn öffnen“ als Rückfall |
+| Tieferer Import (Positionen, Skills, Ausbildung) mit Schalter je Quelle | Profil von Hand ausfüllen | Später: Profilvorschläge aus Profile.csv (Abschnitt 11f) |
+| Beziehungsstärke aus Nachrichten, Ziel zu Kontakten per KI, Wischkarten | Wen zuerst ansprechen | **Nicht jetzt.** Braucht die Nachrichten-Datei, eine gespeicherte Kontaktliste und KI. Langfristige Option |
+| Ganze Kontaktliste in der Datenbank | Komfort | **Nicht übernehmen**, widerspricht dem Prinzip „Adressbuch bleibt im Browser“ |
 
 ## 11c. Umsetzungsstand J1 (Abweichungen von diesem Entwurf)
 

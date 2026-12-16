@@ -95,6 +95,17 @@ const contactMatch = require('../social/contactMatch');
 const matchLimiter = createLimiter({ windowMs: 24 * 3600_000, max: 10, key: (req) => `match:${req.auth.userId}`, message: 'Heute schon oft abgeglichen. Versuche es morgen wieder.' });
 router.put('/discoverable', wrap((req, res) => res.json(contactMatch.setDiscoverable(req.auth.userId, req.body?.on === true))));
 router.post('/import/match', matchLimiter, wrap((req, res) => res.json(contactMatch.match(req.auth.userId, req.body?.hashes))));
+// Warme Wege (J7): über gemeinsame Kontakte vorstellen lassen
+const warm = require('../social/warmPaths');
+router.put('/reachable', wrap((req, res) => res.json(warm.setReachable(req.auth.userId, req.body?.on === true))));
+router.get('/profiles/:publicId/paths', wrap((req, res) => res.json(warm.paths(req.auth.userId, idParam(req)))));
+router.get('/introduction-requests', (req, res) => res.json(warm.listFor(req.auth.userId)));
+router.post('/introduction-requests', wrap((req, res) => {
+  const { introducer, target, reason, note } = req.body || {};
+  res.status(201).json(warm.request(req.auth.userId, typeof introducer === 'string' ? introducer : '', typeof target === 'string' ? target : '', { reason, note: typeof note === 'string' ? note : '' }));
+}));
+router.post('/introduction-requests/:id/accept', wrap((req, res) => res.json(warm.respond(req.auth.userId, Number(req.params.id) || 0, true))));
+router.post('/introduction-requests/:id/decline', wrap((req, res) => res.json(warm.respond(req.auth.userId, Number(req.params.id) || 0, false))));
 // Vorstellen („Intro“)
 const intros = require('../social/introductions');
 router.get('/introductions', (req, res) => res.json(intros.listFor(req.auth.userId)));

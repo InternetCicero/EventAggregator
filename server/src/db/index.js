@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 20;
+const CURRENT_SCHEMA_VERSION = 21;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -755,6 +755,26 @@ if (!networkColumns.includes('discoverable')) {
   db.exec('CREATE INDEX IF NOT EXISTS idx_member_network_match_email ON member_network(match_email_key) WHERE match_email_key IS NOT NULL');
   db.exec('CREATE INDEX IF NOT EXISTS idx_member_network_match_linkedin ON member_network(match_linkedin_key) WHERE match_linkedin_key IS NOT NULL');
 }
+
+// Stufe J7: „Warme Wege“. Einstellung je Mitglied und Bitten um Vorstellung über einen gemeinsamen Kontakt.
+if (!networkColumns.includes('reachable')) {
+  db.exec('ALTER TABLE member_network ADD COLUMN reachable INTEGER NOT NULL DEFAULT 0');
+}
+db.exec(`
+  CREATE TABLE IF NOT EXISTS intro_requests (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    requester_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    introducer_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    target_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    reason TEXT NOT NULL CHECK (reason IN ('ziel', 'branche', 'event', 'projekt')),
+    note_enc TEXT,
+    status TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'accepted', 'declined')),
+    created_at INTEGER NOT NULL,
+    done_at INTEGER
+  );
+  CREATE INDEX IF NOT EXISTS idx_intro_requests_introducer ON intro_requests(introducer_id, status);
+  CREATE INDEX IF NOT EXISTS idx_intro_requests_requester ON intro_requests(requester_id, created_at);
+`);
 
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {
   db.pragma(`user_version = ${CURRENT_SCHEMA_VERSION}`);
