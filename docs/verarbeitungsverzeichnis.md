@@ -83,6 +83,16 @@ Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten 
 | Löschfristen | Verknüpfung beim Lösen oder mit dem Konto |
 | Schutz | Zustand (state) verschlüsselt im Cookie, 10 Minuten, SameSite Lax; keine Kontoerstellung und keine Zusammenführung über E-Mail; nur wenn `LINKEDIN_CLIENT_ID` und `LINKEDIN_CLIENT_SECRET` gesetzt sind |
 
+### 2c-4. Warme Wege (Netzwerk Stufe J7)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Bitte um Vorstellung über einen gemeinsamen Kontakt |
+| Daten | Einstellung „erreichbar“ (`member_network.reachable`); Bitte (`intro_requests`): Beteiligte, Grund, Satz verschlüsselt, Status, Zeiten. Die Wege (gemeinsame Kontakte) werden bei jedem Aufruf berechnet und nicht gespeichert |
+| Sichtbarkeit | gemeinsame Kontakte nur zwischen Mitgliedern, die beide „erreichbar“ eingeschaltet haben (Standard aus); die Bitte sieht nur der vermittelnde Kontakt |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. a (Einschalten, jederzeit widerrufbar) |
+| Löschfristen | Bitten laufen nach 14 Tagen ab und werden mit dem Konto gelöscht |
+
 ### 2d. Projekte und Empfehlungen (Vision Stufe G)
 
 | Feld | Inhalt |
