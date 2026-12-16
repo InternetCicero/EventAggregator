@@ -165,7 +165,7 @@ export default function Kontakte() {
       </div>
       <div className="toolbar">
         <ContactsSwitch />
-        <button type="button" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>
+        <button type="button" className="toolbar-main" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>
           + Kontakt
         </button>
       </div>
