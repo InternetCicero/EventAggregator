@@ -205,6 +205,11 @@ export default function Datenschutz() {
               Level und können eine Anfrage senden.
             </li>
             <li>
+              Anmeldung mit LinkedIn, nur wenn Sie Ihr Konto selbst verknüpfen: LinkedIn teilt uns dabei eine Kennung mit. Wir speichern nur einen
+              Suchwert dieser Kennung, keinen Namen, kein Foto und kein Zugriffstoken, und führen Konten nie anhand der E-Mail-Adresse zusammen.
+              Sie können die Verknüpfung jederzeit unter „Mein Konto“ lösen. Beim Anmelden verarbeitet LinkedIn Ihre Daten nach eigener Datenschutzerklärung.
+            </li>
+            <li>
               Projekte und Empfehlungen, nur wenn Sie sie selbst anlegen: Projekttexte und wer mitmacht (für angemeldete Mitglieder
               mit freigegebenem Profil sichtbar) sowie Empfehlungstexte (verschlüsselt gespeichert, auf Ihrem Profil erst nach Ihrer
               eigenen Freigabe sichtbar).

@@ -5,16 +5,20 @@ const { watchPage, expectClean, expectNoPageOverflow } = require('./helpers');
 
 const json = (route, body, status = 200) => route.fulfill({ status, contentType: 'application/json', body: JSON.stringify(body) });
 
-async function mockAccounts(page, { loggedIn = false } = {}) {
-  const state = { loggedIn, calls: [] };
-  await page.route('**/api/health', (r) => json(r, { ok: true, accounts: true }));
+async function mockAccounts(page, { loggedIn = false, linkedin = false, linked = false } = {}) {
+  const state = { loggedIn, calls: [], linked };
+  await page.route('**/api/health', (r) => json(r, { ok: true, accounts: true, linkedin }));
   await page.route('**/api/me/visibility', (r) => json(r, { askedAt: 1, showProfile: false, showAttendance: false, showLeaderboard: false, hasProfile: false, profile: null }));
   await page.route('**/api/auth/**', async (route) => {
     const req = route.request();
     const path = new URL(req.url()).pathname.replace('/api/auth', '');
     state.calls.push(`${req.method()} ${path} ${req.postData() || ''}`);
     if (path === '/me' && req.method() === 'GET') {
-      return state.loggedIn ? json(route, { email: 'a@example.com', origin: 'Test', createdAt: 1, lastLoginAt: 2 }) : json(route, { error: 'Bitte anmelden' }, 401);
+      return state.loggedIn ? json(route, { email: 'a@example.com', origin: 'Test', createdAt: 1, lastLoginAt: 2, linkedin: { available: linkedin, linked: state.linked } }) : json(route, { error: 'Bitte anmelden' }, 401);
+    }
+    if (path === '/linkedin' && req.method() === 'DELETE') {
+      state.linked = false;
+      return json(route, { unlinked: true });
     }
     if (path === '/register' || path === '/login/request') return json(route, { ok: true }, 202);
     if (path === '/login/verify') {
@@ -167,4 +171,34 @@ test('Ins Konto speichern sendet { data } im Format, das der Server prüft', asy
   expect(saved).toBeTruthy();
   expect(Array.isArray(saved.body.data.items)).toBe(true);
   expect(saved.body.data.items).toHaveLength(1);
+});
+
+test('LinkedIn: Anmelden-Seite zeigt den Knopf nur, wenn der Server es kann, und erklärt unbekannte Konten', async ({ page }) => {
+  await mockAccounts(page, { linkedin: true });
+  await page.goto('/anmelden?linkedin=unbekannt');
+  await expect(page.getByRole('link', { name: 'Mit LinkedIn anmelden' })).toHaveAttribute('href', '/api/auth/linkedin/start');
+  await expect(page.getByText('mit keinem Konto verknüpft')).toBeVisible();
+  await expectNoPageOverflow(page);
+});
+
+test('LinkedIn: ohne Einrichtung kein Knopf', async ({ page }) => {
+  await mockAccounts(page);
+  await page.goto('/anmelden');
+  await expect(page.getByRole('button', { name: 'Code per E-Mail senden' })).toBeVisible();
+  await expect(page.getByRole('link', { name: /LinkedIn/ })).toHaveCount(0);
+});
+
+test('LinkedIn: im Konto verknüpfen und Verknüpfung lösen', async ({ page }) => {
+  const state = await mockAccounts(page, { loggedIn: true, linkedin: true });
+  await page.route('**/api/me/data/**', (r) => (r.request().method() === 'PUT' ? json(r, { ok: true, updatedAt: 1 }) : json(r, { data: null, updatedAt: null })));
+  await page.goto('/konto');
+  await expect(page.getByRole('link', { name: 'Mit LinkedIn verknüpfen' })).toHaveAttribute('href', '/api/auth/linkedin/start?mode=link');
+  state.linked = true;
+  await page.goto('/konto?linkedin=verknuepft');
+  await expect(page.getByText('LinkedIn ist verknüpft.')).toBeVisible();
+  await page.getByRole('button', { name: 'Verknüpfung lösen' }).click();
+  await expect(page.getByText('Verknüpfung gelöst.')).toBeVisible();
+  expect(state.calls.some((c) => c.startsWith('DELETE /linkedin'))).toBe(true);
+  await expect(page.getByRole('link', { name: 'Mit LinkedIn verknüpfen' })).toBeVisible();
+  await expectNoPageOverflow(page);
 });

@@ -46,7 +46,7 @@ if (authEnabled()) {
   app.use('/api/me', require('./routes/me'));
 }
 
-app.get('/api/health', (req, res) => res.json({ ok: true, accounts: authEnabled() }));
+app.get('/api/health', (req, res) => res.json({ ok: true, accounts: authEnabled(), linkedin: authEnabled() && require('./auth/linkedin').enabled() }));
 
 // Fehler nie mit Stacktrace an Besucher (Spec 2026-12-08-konten, B19)
 // eslint-disable-next-line no-unused-vars

@@ -72,6 +72,17 @@ Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten 
 | Löschfristen | Suchwerte werden beim Ausschalten gelöscht, sonst mit dem Konto |
 | Hinweis | Mit dem Abgleich erfährt der Nutzer nur von Mitgliedern, die es erlaubt haben. Das Risiko, per Raten einzelner Adressen Treffer zu prüfen, ist durch Opt-in, Tageslimit und Profilfreigabe begrenzt. |
 
+### 2c-3. Anmeldung mit LinkedIn (Netzwerk Stufe J4, optional)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | bequemeres Anmelden bei bestehenden Konten |
+| Daten | Suchwert (HMAC) der LinkedIn-Kennung `sub` in `auth_identities`. Name, E-Mail, Foto und Token werden abgefragt, aber nicht gespeichert |
+| Empfänger | LinkedIn (Irland) als eigenständig Verantwortlicher beim Anmelden bei LinkedIn |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. a (Verknüpfung, jederzeit lösbar) |
+| Löschfristen | Verknüpfung beim Lösen oder mit dem Konto |
+| Schutz | Zustand (state) verschlüsselt im Cookie, 10 Minuten, SameSite Lax; keine Kontoerstellung und keine Zusammenführung über E-Mail; nur wenn `LINKEDIN_CLIENT_ID` und `LINKEDIN_CLIENT_SECRET` gesetzt sind |
+
 ### 2d. Projekte und Empfehlungen (Vision Stufe G)
 
 | Feld | Inhalt |

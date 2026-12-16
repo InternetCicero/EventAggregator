@@ -320,3 +320,15 @@ Umgesetzt: Unter Kontakte → „+ Kontakt“ führt „Kontakte importieren“ 
 Abweichung vom Entwurf: Das Adressbuch wird gar nicht gespeichert, auch nicht verschlüsselt im Konto. Das ist einfacher und datensparsamer. Wer später erneut abgleichen will, lädt die Datei wieder hoch. Noch nicht umgesetzt: Profilvorschläge aus der LinkedIn-Datei Profile.csv (wie beim CV-Import), und „Einladen“ von Nicht-Mitgliedern (bleibt bewusst beim Zugangscode, den du vergibst).
 
 Datenschutz: Verarbeitungsverzeichnis (2c-2) und Datenschutzerklärung sind ergänzt. Die DSFA-Vorprüfung sollte mit „auffindbar“ erneut angeschaut werden.
+
+## 11g. Stand Stufe J4 (Mit LinkedIn anmelden)
+
+Umgesetzt, aber **aus, bis Zugangsdaten gesetzt sind** und noch nicht gegen das echte LinkedIn getestet (die Tests bilden LinkedIn nach). Ablauf: Unter „Mein Konto“ gibt es „Mit LinkedIn verknüpfen“. Danach erscheint auf der Anmelden-Seite „Mit LinkedIn anmelden“. Der Server nutzt den OpenID-Connect-Ablauf (Scope `openid profile email`), tauscht den Code serverseitig und liest die Kennung (`sub`) über den Userinfo-Endpunkt. Gespeichert wird nur ein Suchwert der Kennung. Neue Konten entstehen weiter nur mit E-Mail und Zugangscode; eine unbekannte LinkedIn-Kennung führt zu einem Hinweis, nie zu einem neuen Konto oder einer Zusammenführung über die E-Mail.
+
+Einrichtung durch dich (einmalig):
+1. Auf https://www.linkedin.com/developers/ eine App anlegen (mit deiner Unternehmensseite).
+2. Unter „Products“ „Sign In with LinkedIn using OpenID Connect“ hinzufügen.
+3. Unter „Auth“ als Redirect-URL eintragen: `https://student.laurenz-polanski.de/api/auth/linkedin/callback`.
+4. Client-ID und Client-Secret als `LINKEDIN_CLIENT_ID` und `LINKEDIN_CLIENT_SECRET` in der Server-Umgebung setzen und neu starten. Ohne beide Werte bleibt die Funktion unsichtbar.
+
+Offen: PKCE wird nicht genutzt (das Client-Secret liegt nur auf dem Server); echter Test nach der Einrichtung.
