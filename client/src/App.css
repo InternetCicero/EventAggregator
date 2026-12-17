@@ -3003,3 +3003,72 @@ button.pcard-add:hover {
 .job-card-locked { border-style: dashed; }
 .job-card-locked .event-card-title { color: var(--text-muted, inherit); }
 .job-card-locked .btn-link { margin-top: auto; align-self: flex-start; }
+
+/* So funktioniert's: animierte Abläufe (Anleitung.jsx) */
+.tut-flow { margin: 28px 0 40px; }
+.tut-stage { display: grid; grid-template-columns: 260px 1fr; gap: 28px; align-items: start; margin-top: 14px; }
+.tut-phone { width: 240px; height: 380px; border: 2px solid var(--navy); border-radius: 28px; background: var(--surface); padding: 14px 12px; overflow: hidden; box-shadow: 0 6px 18px var(--navy-tint); position: relative; }
+.tut-phone::before { content: ''; display: block; width: 54px; height: 5px; margin: 0 auto 10px; border-radius: 3px; background: var(--border); }
+.tut-anim { animation: tut-in 0.45s ease both; }
+.tut-screen { display: flex; flex-direction: column; gap: 10px; font-size: 0.9rem; color: var(--text); min-height: 300px; }
+.tut-bar { display: flex; justify-content: space-between; align-items: center; color: var(--heading); }
+.tut-h { color: var(--heading); }
+.tut-btn { display: inline-block; padding: 6px 12px; border-radius: 8px; background: var(--navy); color: #fff; font-size: 0.85rem; text-align: center; }
+.tut-btn.ghost { background: transparent; color: var(--navy); border: 1px solid var(--border); }
+.tut-pulse { animation: tut-pulse 1.4s ease-in-out infinite; }
+.tut-person { display: flex; align-items: center; gap: 10px; padding: 8px; border: 1px solid var(--border); border-radius: 10px; }
+.tut-person small { display: block; color: var(--text-muted); font-size: 0.75rem; }
+.tut-avatar { display: grid; place-items: center; width: 32px; height: 32px; border-radius: 50%; background: var(--copper); color: #fff; font-weight: 700; }
+.tut-person.tone-b .tut-avatar { background: var(--navy); }
+.tut-chips, .tut-tabs, .tut-list { display: flex; flex-wrap: wrap; gap: 6px; }
+.tut-list { flex-direction: column; }
+.tut-chips span, .tut-tabs span, .tut-list span { padding: 5px 10px; border: 1px solid var(--border); border-radius: 999px; font-size: 0.8rem; }
+.tut-chips .on, .tut-tabs .on, .tut-list .on { background: var(--navy); color: #fff; border-color: var(--navy); }
+.tut-qr { display: grid; grid-template-columns: repeat(7, 1fr); width: 150px; margin: 8px auto; border: 6px solid #fff; outline: 1px solid var(--border); }
+.tut-qr span { aspect-ratio: 1; background: #fff; }
+.tut-qr span.on { background: var(--navy); }
+.tut-cap { text-align: center; color: var(--text-muted); }
+.tut-scan { position: relative; }
+.tut-scanline { position: absolute; left: 10%; right: 10%; top: 60px; height: 3px; background: var(--copper); box-shadow: 0 0 8px var(--copper); animation: tut-scan 1.6s ease-in-out infinite alternate; }
+.tut-done { align-items: center; justify-content: center; text-align: center; }
+.tut-check { display: grid; place-items: center; width: 64px; height: 64px; border-radius: 50%; background: #2e7d4f; color: #fff; font-size: 2rem; animation: tut-pop 0.6s ease both; }
+.tut-file { display: grid; place-items: center; width: 54px; height: 64px; border-radius: 6px; background: var(--copper); color: #fff; font-weight: 700; align-self: center; }
+.tut-fall { animation: tut-fall 1.6s ease-in infinite; }
+.tut-dropzone { margin-top: auto; padding: 22px 10px; border: 2px dashed var(--border); border-radius: 12px; text-align: center; color: var(--text-muted); }
+.tut-hash { display: flex; flex-direction: column; gap: 6px; font-family: ui-monospace, Menlo, monospace; }
+.tut-hash span { padding: 6px 10px; background: var(--navy-tint); border-radius: 6px; animation: tut-in 0.6s ease both; }
+.tut-hash span:nth-child(2) { animation-delay: 0.25s; }
+.tut-hash span:nth-child(3) { animation-delay: 0.5s; }
+.tut-path { display: flex; align-items: center; gap: 4px; margin-top: 12px; }
+.tut-path span { padding: 6px 8px; border-radius: 8px; background: var(--navy-tint); font-size: 0.8rem; }
+.tut-path .mid { background: var(--copper); color: #fff; }
+.tut-path i { flex: 1; height: 2px; background: var(--copper); transform-origin: left; animation: tut-grow 0.9s ease both; }
+.tut-card { padding: 12px; border: 1px solid var(--border); border-radius: 12px; display: flex; flex-direction: column; gap: 10px; }
+.tut-row { display: flex; gap: 8px; }
+.tut-toggle { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 10px; border: 1px solid var(--border); border-radius: 10px; font-size: 0.82rem; }
+.tut-toggle i { flex: none; position: relative; width: 38px; height: 22px; border-radius: 11px; background: var(--border); transition: background 0.3s; }
+.tut-toggle i::after { content: ''; position: absolute; top: 2px; left: 2px; width: 18px; height: 18px; border-radius: 50%; background: #fff; transition: transform 0.3s; }
+.tut-toggle.on i { background: var(--copper); animation: tut-on 0.5s 0.3s both; }
+.tut-toggle.on i::after { transform: translateX(16px); }
+.tut-steps { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.tut-steps li > button { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; border: 0; border-radius: 10px; background: transparent; color: var(--text-muted); font: inherit; text-align: left; cursor: pointer; }
+.tut-steps li.is-active > button { background: var(--navy-tint); color: var(--heading); font-weight: 700; }
+.tut-steps li > p { margin: 4px 10px 8px 46px; line-height: 1.5; }
+.tut-num { display: grid; place-items: center; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 1px solid var(--border); font-size: 0.8rem; }
+.tut-steps li.is-active .tut-num { background: var(--copper); border-color: var(--copper); color: #fff; }
+.tut-steps li.is-past .tut-num { background: var(--navy); border-color: var(--navy); color: #fff; }
+.tut-controls { display: flex; gap: 8px; margin-top: 10px; }
+@keyframes tut-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+@keyframes tut-pulse { 0%, 100% { box-shadow: 0 0 0 0 rgba(192, 133, 82, 0.6); } 50% { box-shadow: 0 0 0 8px rgba(192, 133, 82, 0); } }
+@keyframes tut-scan { from { top: 50px; } to { top: 190px; } }
+@keyframes tut-pop { 0% { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.12); } 100% { transform: scale(1); opacity: 1; } }
+@keyframes tut-fall { 0% { transform: translateY(-20px); opacity: 0; } 30% { opacity: 1; } 100% { transform: translateY(70px); } }
+@keyframes tut-grow { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+@keyframes tut-on { from { background: var(--border); } to { background: var(--copper); } }
+@media (max-width: 640px) {
+  .tut-stage { grid-template-columns: 1fr; justify-items: center; }
+  .tut-text { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tut-anim, .tut-pulse, .tut-scanline, .tut-check, .tut-fall, .tut-hash span, .tut-path i, .tut-toggle.on i { animation: none; }
+}

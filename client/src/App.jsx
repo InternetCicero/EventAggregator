@@ -26,6 +26,7 @@ import Projekte from './pages/Projekte';
 import ProjektDetail from './pages/ProjektDetail';
 import Empfehlungen from './pages/Empfehlungen';
 import MitgliedProfil from './pages/MitgliedProfil';
+import Anleitung from './pages/Anleitung';
 import VisibilityPrompt from './components/VisibilityPrompt';
 import ProfileSync from './components/ProfileSync';
 import { AuthProvider, useAuth } from './lib/auth';
@@ -134,6 +135,7 @@ export default function App() {
           <Route path="/netzwerk/projekte/:id" element={<ProjektDetail />} />
           <Route path="/netzwerk/empfehlungen" element={<Empfehlungen />} />
           <Route path="/netzwerk/profil/:publicId" element={<MitgliedProfil />} />
+          <Route path="/netzwerk/anleitung" element={<Anleitung />} />
           <Route path="/admin" element={<AdminDashboard />} />
         </Routes>
       </main>
