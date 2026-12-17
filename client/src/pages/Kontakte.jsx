@@ -162,7 +162,7 @@ export default function Kontakte() {
       <NetworkTabs />
       <div className="page-intro">
         <h1>Kontakte</h1>
-        <p className="hint">Vernetzt seid ihr, wenn beide zustimmen. Das bringt beiden XP. Mitglieder findest du bei Events unter „Wer ist dabei?“ oder du vernetzt dich per Code.</p>
+        <p className="hint">Vernetzt seid ihr, wenn beide zustimmen. Das bringt beiden XP. Mitglieder findest du bei Events unter „Wer ist dabei?“ oder du vernetzt dich per Code. <Link to="/netzwerk/anleitung">So funktioniert das Netzwerk</Link></p>
       </div>
       <div className="toolbar">
         <ContactsSwitch />
