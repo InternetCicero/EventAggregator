@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
+import IconButton from './IconButton';
+import { CheckIcon, CopyIcon, PlusIcon, UndoIcon } from './Icons';
 
 // „Auf den Student Hub einladen“: 5 Einladungen insgesamt, ab Level 2 (Spec 2026-12-15-netzwerk-zielbild, Stufe J8).
 // Jede Einladung ist ein Link mit vorbereitetem Zugangscode; er gilt einmal und läuft nicht ab.
@@ -22,12 +24,8 @@ function Row({ item, onRevoke }) {
       {item.state === 'offen' && (
         <>
           <code>{item.code}</code>
-          <button type="button" className="btn-ghost" onClick={copy}>
-            {copied ? 'Kopiert' : 'Link kopieren'}
-          </button>
-          <button type="button" className="btn-ghost" onClick={() => onRevoke(item.id)}>
-            Zurückziehen
-          </button>
+          <IconButton icon={copied ? CheckIcon : CopyIcon} tone="primary" label={copied ? 'Link kopiert' : 'Link kopieren'} onClick={copy} />
+          <IconButton icon={UndoIcon} label="Zurückziehen" onClick={() => onRevoke(item.id)} />
         </>
       )}
       {item.state === 'eingeloest' && <span className="hint">{item.member ? `${item.member.displayName}, ihr seid verbunden` : 'Den Namen siehst du, sobald ihr verbunden seid.'}</span>}
@@ -72,8 +70,8 @@ export default function PlatformInvites() {
       <p className="hint">Du kannst insgesamt {data.quota} Personen einladen. Jede Einladung ist ein Link mit Zugangscode, der einmal gilt. Eine noch nicht eingelöste kannst du zurückziehen und bekommst den Platz zurück. Die E-Mail der eingeladenen Person siehst du nie.</p>
       {!data.eligible && <p className="hint">Einladen kannst du ab Level {data.minLevel}. Du bist Level {data.level}.</p>}
       {data.eligible && (
-        <button type="button" onClick={create} disabled={busy || data.left < 1}>
-          Einladung erzeugen
+        <button type="button" className="icon-btn-text" onClick={create} disabled={busy || data.left < 1}>
+          <PlusIcon /> Einladung erzeugen
         </button>
       )}
       {error && <p role="alert">{error}</p>}

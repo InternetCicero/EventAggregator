@@ -17,3 +17,110 @@ export function StarIcon({ filled = false }) {
     </svg>
   );
 }
+
+// Aktions-Symbole für Icon-Knöpfe (siehe IconButton)
+export function CheckIcon() {
+  return (
+    <svg {...base}>
+      <path d="M5 12.5l4.5 4.5L19 7.5" />
+    </svg>
+  );
+}
+
+export function CloseIcon() {
+  return (
+    <svg {...base}>
+      <path d="M6 6l12 12M18 6L6 18" />
+    </svg>
+  );
+}
+
+export function UserPlusIcon() {
+  return (
+    <svg {...base}>
+      <circle cx="10" cy="8.5" r="3.5" />
+      <path d="M3.5 19.5c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M18 8v6M15 11h6" />
+    </svg>
+  );
+}
+
+export function UndoIcon() {
+  return (
+    <svg {...base}>
+      <path d="M9 7L4.5 11.5 9 16M5 11.5h9.5a5 5 0 010 10H12" />
+    </svg>
+  );
+}
+
+export function CopyIcon() {
+  return (
+    <svg {...base}>
+      <rect x="8.5" y="8.5" width="11" height="11" rx="2.2" />
+      <path d="M15.5 8.5V6.7a2.2 2.2 0 00-2.2-2.2H6.7a2.2 2.2 0 00-2.2 2.2v6.6a2.2 2.2 0 002.2 2.2h1.8" />
+    </svg>
+  );
+}
+
+export function ShareIcon() {
+  return (
+    <svg {...base}>
+      <path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 006.5 20h11a1.5 1.5 0 001.5-1.5V13" />
+    </svg>
+  );
+}
+
+export function TrashIcon() {
+  return (
+    <svg {...base}>
+      <path d="M4.5 7h15M9.5 7V4.8h5V7M6.5 7l.8 12.2A1.5 1.5 0 008.8 20.6h6.4a1.5 1.5 0 001.5-1.4L17.5 7M10 11v6M14 11v6" />
+    </svg>
+  );
+}
+
+export function PencilIcon() {
+  return (
+    <svg {...base}>
+      <path d="M4.5 19.5l1-4L16.8 4.2a1.8 1.8 0 012.5 0l.5.5a1.8 1.8 0 010 2.5L8.5 18.5l-4 1z" />
+    </svg>
+  );
+}
+
+export function PlusIcon() {
+  return (
+    <svg {...base}>
+      <path d="M12 5v14M5 12h14" />
+    </svg>
+  );
+}
+
+export function ChevronLeftIcon() {
+  return (
+    <svg {...base}>
+      <path d="M14.5 6L8.5 12l6 6" />
+    </svg>
+  );
+}
+
+export function ChevronRightIcon() {
+  return (
+    <svg {...base}>
+      <path d="M9.5 6l6 6-6 6" />
+    </svg>
+  );
+}
+
+export function PauseIcon() {
+  return (
+    <svg {...base}>
+      <path d="M9 5.5v13M15 5.5v13" />
+    </svg>
+  );
+}
+
+export function PlayIcon() {
+  return (
+    <svg {...base}>
+      <path d="M8 5.5l11 6.5-11 6.5z" />
+    </svg>
+  );
+}

@@ -1,6 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import NetworkTabs from '../components/NetworkTabs';
+import IconButton from '../components/IconButton';
+import { ChevronLeftIcon, ChevronRightIcon, PauseIcon, PlayIcon } from '../components/Icons';
 
 // „So funktioniert's“: kurze animierte Abläufe zum Netzwerk. Reine Darstellung, keine Daten, kein Abruf.
 // Jeder Ablauf hat 3 bis 4 Schritte; ein kleiner Bildschirm zeigt, was man sieht. Nach 4 Sekunden springt der nächste Schritt auf,
@@ -365,15 +367,9 @@ function Flow({ flow }) {
             ))}
           </ol>
           <div className="tut-controls">
-            <button type="button" className="btn-ghost" onClick={() => go(step - 1)}>
-              Zurück
-            </button>
-            <button type="button" className="btn-ghost" onClick={() => go(step + 1)}>
-              Weiter
-            </button>
-            <button type="button" className="btn-ghost" onClick={() => setPlaying((p) => !p)} aria-pressed={playing}>
-              {playing ? 'Pause' : 'Abspielen'}
-            </button>
+            <IconButton icon={ChevronLeftIcon} label="Zurück" onClick={() => go(step - 1)} />
+            <IconButton icon={ChevronRightIcon} label="Weiter" onClick={() => go(step + 1)} />
+            <IconButton icon={playing ? PauseIcon : PlayIcon} label={playing ? 'Pause' : 'Abspielen'} onClick={() => setPlaying((p) => !p)} aria-pressed={playing} />
           </div>
         </div>
       </div>

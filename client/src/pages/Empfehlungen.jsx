@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom';
 import { api } from '../api';
 import NetworkTabs from '../components/NetworkTabs';
 import { useAuth } from '../lib/auth';
+import IconButton from '../components/IconButton';
+import { CheckIcon, CloseIcon, UndoIcon } from '../components/Icons';
 
 // Netzwerk -> Empfehlungen: erhaltene freigeben, geschriebene verwalten
 export default function Empfehlungen() {
@@ -51,13 +53,9 @@ export default function Empfehlungen() {
                 </footer>
                 <div className="profile-actions">
                   {r.status === 'pending' && (
-                    <button type="button" onClick={act(() => api.auth.respondRecommendation(r.id, 'approve'), 'Freigegeben · +10 XP')}>
-                      Freigeben
-                    </button>
+                    <IconButton icon={CheckIcon} tone="primary" label="Freigeben" onClick={act(() => api.auth.respondRecommendation(r.id, 'approve'), 'Freigegeben · +10 XP')} />
                   )}
-                  <button type="button" className="btn-ghost" onClick={act(() => api.auth.respondRecommendation(r.id, 'decline'), r.status === 'approved' ? 'Verborgen' : 'Abgelehnt')}>
-                    {r.status === 'approved' ? 'Verbergen' : 'Ablehnen'}
-                  </button>
+                  <IconButton icon={CloseIcon} label={r.status === 'approved' ? 'Verbergen' : 'Ablehnen'} onClick={act(() => api.auth.respondRecommendation(r.id, 'decline'), r.status === 'approved' ? 'Verborgen' : 'Abgelehnt')} />
                 </div>
               </blockquote>
             ))}
@@ -71,9 +69,7 @@ export default function Empfehlungen() {
                 <footer className="hint">
                   An {r.recipientName}, Projekt „{r.projectTitle}“ · {{ pending: 'noch nicht freigegeben', approved: 'freigegeben', declined: 'abgelehnt' }[r.status]}
                 </footer>
-                <button type="button" className="btn-ghost" onClick={act(() => api.auth.withdrawRecommendation(r.id), 'Zurückgezogen')}>
-                  Zurückziehen
-                </button>
+                <IconButton icon={UndoIcon} label="Zurückziehen" onClick={act(() => api.auth.withdrawRecommendation(r.id), 'Zurückgezogen')} />
               </blockquote>
             ))}
           </section>
