@@ -3072,3 +3072,12 @@ button.pcard-add:hover {
 @media (prefers-reduced-motion: reduce) {
   .tut-anim, .tut-pulse, .tut-scanline, .tut-check, .tut-fall, .tut-hash span, .tut-path i, .tut-toggle.on i { animation: none; }
 }
+
+/* Einladungen auf die Plattform (Stufe J8) */
+.platform-invites { display: grid; gap: 10px; margin-top: 8px; }
+.platform-invite { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; }
+.platform-invite code { font-size: 0.95rem; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.platform-invite-state { padding: 2px 10px; border-radius: 999px; background: var(--navy-tint); font-size: 0.8rem; }
+.platform-invite-state.is-offen { background: var(--copper); color: #fff; }
+.invite-quota { width: 4.5rem; }
+.platform-invites > button { justify-self: start; }

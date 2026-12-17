@@ -29,6 +29,11 @@ function list(viewerId) {
   const score = new Map();
   for (const r of byEvents) score.set(r.other, { events: r.n, projects: 0 });
   for (const r of byProjects) score.set(r.other, { events: score.get(r.other)?.events ?? 0, projects: r.n });
+  // Einladungen (Stufe J8): wer dich eingeladen hat und wen du eingeladen hast
+  const invitedBy = db.prepare('SELECT invited_by AS other FROM users WHERE id = ? AND invited_by IS NOT NULL').all(viewerId);
+  const invitedByMe = db.prepare("SELECT id AS other FROM users WHERE invited_by = ? AND status = 'active'").all(viewerId);
+  const invitePair = new Set([...invitedBy, ...invitedByMe].map((r) => r.other));
+  for (const other of invitePair) score.set(other, { events: score.get(other)?.events ?? 0, projects: score.get(other)?.projects ?? 0 });
   if (score.size === 0) return { items: [] };
   const ids = [...score.keys()];
   const rows = db
@@ -43,8 +48,8 @@ function list(viewerId) {
     )
     .all(...ids, viewerId, viewerId, viewerId, viewerId);
   const items = rows
-    .map((r) => ({ publicId: r.public_id, displayName: r.display_name, level: ledger.summary(r.user_id).level, events: score.get(r.user_id).events, projects: score.get(r.user_id).projects }))
-    .sort((a, b) => b.projects * 3 + b.events - (a.projects * 3 + a.events) || a.displayName.localeCompare(b.displayName))
+    .map((r) => ({ publicId: r.public_id, displayName: r.display_name, level: ledger.summary(r.user_id).level, events: score.get(r.user_id).events, projects: score.get(r.user_id).projects, invited: invitePair.has(r.user_id) }))
+    .sort((a, b) => Number(b.invited) - Number(a.invited) || b.projects * 3 + b.events - (a.projects * 3 + a.events) || a.displayName.localeCompare(b.displayName))
     .slice(0, MAX);
   return { items };
 }

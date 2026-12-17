@@ -202,3 +202,9 @@ test('LinkedIn: im Konto verknüpfen und Verknüpfung lösen', async ({ page }) 
   await expect(page.getByRole('link', { name: 'Mit LinkedIn verknüpfen' })).toBeVisible();
   await expectNoPageOverflow(page);
 });
+
+test('Einladungslink: Zugangscode ist vorausgefüllt und Registrieren vorbereitet', async ({ page }) => {
+  await mockAccounts(page);
+  await page.goto('/anmelden?code=ABCD-EFGH-JKLM');
+  await expect(page.getByLabel('Zugangscode')).toHaveValue('ABCD-EFGH-JKLM');
+});

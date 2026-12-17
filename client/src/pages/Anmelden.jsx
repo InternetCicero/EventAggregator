@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link, Navigate, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import ProfileTabs from '../components/ProfileTabs';
 import { useAuth } from '../lib/auth';
@@ -16,10 +16,12 @@ const LINKEDIN_MESSAGES = {
 export default function Anmelden() {
   const { status, refresh, linkedin } = useAuth();
   const navigate = useNavigate();
-  const [mode, setMode] = useState('login'); // login | register
+  const [params] = useSearchParams();
+  const invitedCode = params.get('code') ?? ''; // Link einer Einladung: Code und Registrieren sind schon vorbereitet
+  const [mode, setMode] = useState(invitedCode ? 'register' : 'login'); // login | register
   const [step, setStep] = useState('form'); // form | code
   const [email, setEmail] = useState('');
-  const [accessCode, setAccessCode] = useState('');
+  const [accessCode, setAccessCode] = useState(invitedCode.slice(0, 40));
   const [consent, setConsent] = useState(false);
   const [age, setAge] = useState(false);
   const [code, setCode] = useState('');

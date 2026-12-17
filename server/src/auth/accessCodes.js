@@ -2,7 +2,7 @@
 // Klartext nur direkt nach dem Erstellen. Prüfung und Verbrauch sind getrennt: verbraucht wird bei der Aktivierung.
 const crypto = require('node:crypto');
 const db = require('../db/index');
-const { hashToken } = require('./crypto');
+const { hashToken, encryptField, decryptField } = require('./crypto');
 
 const ALPHABET = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'; // genau 32 Zeichen, ohne I und O
 const CODE_LENGTH = 12;
@@ -24,15 +24,16 @@ function normalizeCode(input) {
 }
 const hashCode = (canonical) => hashToken('access', canonical);
 
-function createCode({ label, maxUses = null, expiresAt = null, now = Date.now() }) {
+function createCode({ label, maxUses = null, expiresAt = null, now = Date.now(), owner = null }) {
   const clean = typeof label === 'string' ? label.trim() : '';
   if (!clean || clean.length > 60) throw new Error('Name des Codes: 1 bis 60 Zeichen');
   if (maxUses !== null && (!Number.isInteger(maxUses) || maxUses < 1 || maxUses > 100_000)) throw new Error('Nutzungsgrenze: ganze Zahl ab 1');
   if (expiresAt !== null && (!Number.isInteger(expiresAt) || expiresAt <= now)) throw new Error('Ablaufdatum muss in der Zukunft liegen');
   const code = generateCode();
+  // owner: { userId, groupCodeId, groupLabel } bei Einladungen von Mitgliedern (Stufe J8)
   const info = db
-    .prepare('INSERT INTO access_codes (label, code_hash, max_uses, expires_at, created_at) VALUES (?, ?, ?, ?, ?)')
-    .run(clean, hashCode(code), maxUses, expiresAt, now);
+    .prepare('INSERT INTO access_codes (label, code_hash, max_uses, expires_at, created_at, owner_user_id, group_code_id, group_label, code_enc) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
+    .run(clean, hashCode(code), maxUses, expiresAt, now, owner ? owner.userId : null, owner?.groupCodeId ?? null, owner?.groupLabel ?? null, owner ? encryptField(format(code), `member-code:${owner.userId}`) : null);
   return { id: Number(info.lastInsertRowid), label: clean, code: format(code) };
 }
 
@@ -62,10 +63,13 @@ function revoke(id, now = Date.now()) {
   return db.prepare('UPDATE access_codes SET revoked_at = ? WHERE id = ? AND revoked_at IS NULL').run(now, id).changes === 1;
 }
 
+const decryptOwned = (row) => (row.code_enc ? decryptField(row.code_enc, `member-code:${row.owner_user_id}`) : null);
+
+// Die Liste des Admins zeigt nur seine eigenen Codes; Einladungen von Mitgliedern stehen bei den Konten
 function list() {
   return db
-    .prepare('SELECT id, label, max_uses, uses, expires_at, revoked_at, created_at FROM access_codes ORDER BY id DESC')
+    .prepare('SELECT id, label, max_uses, uses, expires_at, revoked_at, created_at FROM access_codes WHERE owner_user_id IS NULL ORDER BY id DESC')
     .all();
 }
 
-module.exports = { createCode, findUsable, consume, revoke, list, normalizeCode, ALPHABET };
+module.exports = { createCode, findUsable, consume, revoke, list, normalizeCode, decryptOwned, ALPHABET };

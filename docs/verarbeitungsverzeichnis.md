@@ -93,6 +93,16 @@ Vor dem Einschalten der Konten (`AUTH_ENABLED=true`) prüfen und die markierten 
 | Rechtsgrundlage | Art. 6 Abs. 1 lit. a (Einschalten, jederzeit widerrufbar) |
 | Löschfristen | Bitten laufen nach 14 Tagen ab und werden mit dem Konto gelöscht |
 
+### 2c-5. Einladungen durch Mitglieder (Netzwerk Stufe J8)
+
+| Feld | Inhalt |
+|---|---|
+| Zweck | Mitglieder ab Level 2 laden bis zu 5 Personen auf die Plattform ein |
+| Daten | Zugangscode mit Besitzer (`access_codes.owner_user_id`), Code verschlüsselt (`code_enc`) bis zur Einlösung nutzbar; beim neuen Konto `invited_by` und `invited_code_id`; Kontingent (`users.invite_quota`, Standard 5) |
+| Sichtbarkeit | Einladende sehen den Zustand (offen, eingelöst, zurückgezogen), nie die E-Mail der eingeladenen Person, den Namen erst nach dem Vernetzen. Der Admin sieht, wer wen eingeladen hat, und kann Einladungen sperren |
+| Rechtsgrundlage | Art. 6 Abs. 1 lit. b (Nutzung der Plattform) und lit. f (Missbrauchsschutz durch Nachvollziehbarkeit der Einladung) |
+| Löschfristen | Mit dem Konto der einladenden Person bleibt der Code ohne Besitzer erhalten (Nutzungszähler), die Verknüpfung `invited_by` wird dabei aufgelöst |
+
 ### 2d. Projekte und Empfehlungen (Vision Stufe G)
 
 | Feld | Inhalt |

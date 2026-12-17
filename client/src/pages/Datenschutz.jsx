@@ -199,6 +199,13 @@ export default function Datenschutz() {
               vorstellen lassen. Diese Wege werden nicht gespeichert, nur die Bitte um Vorstellung (verschlüsselter Satz, 14 Tage).
             </li>
             <li>
+              Einladungen auf die Plattform, nur wenn ein Mitglied ab Level 2 eine Person einlädt: Die Einladung ist ein einmal nutzbarer
+              Zugangscode, der verschlüsselt gespeichert wird, solange er offen ist. Gespeichert wird, wer eingeladen hat. Die eingeladene Person
+              erhält dieselbe Herkunft wie die einladende Person. Die einladende Person sieht nie die E-Mail-Adresse der eingeladenen Person und
+              deren Namen erst nach dem Vernetzen. Beide bekommen den jeweils anderen als Vorschlag zum Vernetzen. Jedes Mitglied hat höchstens
+              5 Einladungen.
+            </li>
+            <li>
               Kontakte importieren und „auffindbar“, nur wenn Sie es selbst einschalten bzw. nutzen: Eine importierte Kontaktliste (z. B. der
               LinkedIn-Export) wird nur in Ihrem Browser gelesen und weder hochgeladen noch gespeichert. Zum Abgleich gehen ausschließlich
               Prüfwerte (SHA-256) von E-Mail-Adressen und LinkedIn-Kennungen an den Server; sie werden dort sofort mit den Werten von Mitgliedern
