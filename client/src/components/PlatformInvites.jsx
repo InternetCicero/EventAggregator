@@ -24,8 +24,10 @@ function Row({ item, onRevoke }) {
       {item.state === 'offen' && (
         <>
           <code>{item.code}</code>
-          <IconButton icon={copied ? CheckIcon : CopyIcon} tone="primary" label={copied ? 'Link kopiert' : 'Link kopieren'} onClick={copy} />
-          <IconButton icon={UndoIcon} label="Zurückziehen" onClick={() => onRevoke(item.id)} />
+          <span className="row-actions">
+            <IconButton icon={copied ? CheckIcon : CopyIcon} tone="primary" label={copied ? 'Link kopiert' : 'Link kopieren'} onClick={copy} />
+            <IconButton icon={UndoIcon} label="Zurückziehen" onClick={() => onRevoke(item.id)} />
+          </span>
         </>
       )}
       {item.state === 'eingeloest' && <span className="hint">{item.member ? `${item.member.displayName}, ihr seid verbunden` : 'Den Namen siehst du, sobald ihr verbunden seid.'}</span>}

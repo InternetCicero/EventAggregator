@@ -197,7 +197,7 @@ test('Kontakte: Notiz je Kontakt ändern', async ({ page }) => {
   await page.goto('/netzwerk');
   await expect(page.getByText('„Beim Kaffee“')).toBeVisible();
   await page.getByRole('button', { name: 'Notiz zu Ben ändern' }).click();
-  await page.getByLabel('Notiz zu Ben').fill('Hackathon-Team');
+  await page.getByRole('textbox', { name: 'Notiz zu Ben' }).fill('Hackathon-Team');
   await page.getByRole('button', { name: 'Speichern' }).click();
   expect(st.calls).toContain('note:Hackathon-Team');
   await expectNoPageOverflow(page);

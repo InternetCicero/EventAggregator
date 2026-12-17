@@ -36,7 +36,7 @@ function Code({ item, onEnd }) {
           {item.note ? `„${item.note}“ · ` : ''}
           {item.expiresAt ? `gilt bis ${until(item.expiresAt)} · ${item.uses} von ${item.maxUses} genutzt` : `ohne Ablauf · ${item.uses}× genutzt`}
         </span>
-        <div className="profile-actions">
+        <div className="row-actions is-left">
           <IconButton icon={copied ? CheckIcon : CopyIcon} tone="primary" label={copied ? 'Link kopiert' : 'Link kopieren'} onClick={copy} />
           {navigator.share && <IconButton icon={ShareIcon} label="Teilen" onClick={() => navigator.share({ title: 'Vernetze dich mit mir', url }).catch(() => {})} />}
           <IconButton icon={TrashIcon} label={`Code beenden: ${TITLES[item.mode]}`} onClick={() => onEnd(item.id)} />
