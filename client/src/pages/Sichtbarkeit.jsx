@@ -2,6 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import ProfileTabs from '../components/ProfileTabs';
+import IconButton from '../components/IconButton';
+import { UndoIcon } from '../components/Icons';
 import { useAuth } from '../lib/auth';
 import { GOAL_KINDS, loadProfile } from '../lib/matching/profile';
 import { TYPES } from '../lib/check/types';
@@ -239,11 +241,13 @@ export default function Sichtbarkeit() {
         {blocks.length === 0 && <p className="hint">Niemand blockiert.</p>}
         <ul className="attendance-list">
           {blocks.map((b) => (
-            <li key={b.publicId}>
-              <strong>{b.displayName || 'Mitglied'}</strong>
-              <button type="button" className="btn-ghost" onClick={() => unblock(b.publicId)}>
-                Aufheben
-              </button>
+            <li key={b.publicId} className="contact-row">
+              <div className="contact-main">
+                <strong>{b.displayName || 'Mitglied'}</strong>
+              </div>
+              <div className="row-actions">
+                <IconButton icon={UndoIcon} label={`Blockierung aufheben: ${b.displayName || 'Mitglied'}`} onClick={() => unblock(b.publicId)} />
+              </div>
             </li>
           ))}
         </ul>
