@@ -237,13 +237,15 @@ sudo bash /opt/eventaggregator/deploy/backup.sh
 
 **Warum:** Bei manitu gilt für alle Subdomains ein Platzhalter `*.laurenz-polanski.de` (A und AAAA), der auf das Webhosting der Hauptseite zeigt. `student` hat einen eigenen A-Eintrag auf die VM, aber keinen eigenen AAAA-Eintrag. Geräte mit IPv6 landen deshalb beim manitu-Server: dort erscheint die Hauptseite mit der Warnung „Nicht sicher", weil das Zertifikat nicht zu `student.` passt. Die VM braucht darum eine eigene IPv6-Adresse, auf die ein AAAA-Eintrag für `student` zeigt.
 
-**Variante A, ohne Änderung in der Cloud (aktuell gewählt):** Nur bei manitu die IPv6-Antwort für `student` entfernen, sodass nur noch IPv4 (die VM) übrig bleibt.
+**Stand 2026-12-17: Variante B ist umgesetzt.** Ein eigener AAAA-Eintrag von manitu (Ziel `2a00:1828:3000::1:35c0:2`) war wieder aufgetaucht, deshalb zeigte das Handy die Warnung „Diese Verbindung ist nicht privat". Subnetz `default` (us-central1) und VM `event-aggregator` laufen jetzt auf Dual-Stack, die VM hat die IPv6 `2600:1900:4000:ca25::`, die Firewall-Regel `allow-http-https-ipv6` (tcp 80/443, `::/0`) besteht, nginx hört auf `[::]:443`, und der AAAA-Eintrag `student` bei manitu zeigt auf diese Adresse. Die Variante A unten bleibt als Rückfall-Lösung stehen.
+
+**Variante A, ohne Änderung in der Cloud (früher gewählt, jetzt nicht mehr aktiv):** Nur bei manitu die IPv6-Antwort für `student` entfernen, sodass nur noch IPv4 (die VM) übrig bleibt.
 
 1. Im manitu-DNS der Domain die Einträge ansehen. Gibt es einen eigenen **AAAA**-Eintrag für `student`, löschen.
 2. Gibt es keinen, kommt die Antwort vom Platzhalter-AAAA `*` (Ziel `2a00:1828:3000::1:35c0:2`). Diesen AAAA-Eintrag `*` löschen. Die Hauptseite behält ihren eigenen AAAA-Eintrag für `laurenz-polanski.de`. Andere Subdomains, die nur über den Platzhalter liefen, haben danach kein IPv6 mehr und laufen nur noch über IPv4, das ist unkritisch. Die A-Einträge bleiben unverändert.
 3. Kontrolle mit dem DoH-Befehl unten: die AAAA-Antwort für `student` muss leer sein. Wegen der TTL von 24 Stunden kann es bis zu einen Tag dauern, bis alle Geräte den neuen Stand haben.
 
-**Variante B, mit IPv6 auf der VM (später, falls gewünscht):**
+**Variante B, mit IPv6 auf der VM (umgesetzt):**
 
 **Reihenfolge für Variante B (zuerst die VM, dann DNS, sonst läuft IPv6 ins Leere):**
 
@@ -285,7 +287,7 @@ curl -6 -sI --resolve student.laurenz-polanski.de:443:[ADRESSE] https://student.
 
 7. **Erst jetzt DNS bei manitu:** Für `student` einen eigenen **AAAA**-Eintrag mit der IPv6 aus Schritt 3 anlegen. Der A-Eintrag auf `35.208.233.8` bleibt. Die TTL beträgt 24 Stunden, bis alle Geräte den neuen Stand haben, kann es einen Tag dauern. Ohne den eigenen AAAA-Eintrag gewinnt weiter der Platzhalter.
 
-**Kontrolle** (zeigt die Einträge, die öffentliche Resolver sehen; bei Variante A darf keine Adresse zurückkommen):
+**Kontrolle** (zeigt die Einträge, die öffentliche Resolver sehen; bei Variante A darf keine Adresse zurückkommen, bei Variante B muss die IPv6 der VM kommen):
 
 ```bash
 curl -s -H 'accept: application/dns-json' 'https://cloudflare-dns.com/dns-query?name=student.laurenz-polanski.de&type=AAAA'
