@@ -12,12 +12,12 @@ test.describe('Anleitung', () => {
     await page.route('**/api/me/data/*', (r) => (r.request().method() === 'PUT' ? json(r, { ok: true, updatedAt: 1 }) : json(r, { data: null, updatedAt: null })));
   });
 
-  test('vier Abläufe, Schritte per Klick und Weiter, ohne Fehler und Überlauf', async ({ page }) => {
+  test('fünf Abläufe, Schritte per Klick und Weiter, ohne Fehler und Überlauf', async ({ page }) => {
     const guard = watchPage(page);
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await page.goto('/netzwerk/anleitung');
     await expect(page.getByRole('heading', { level: 1, name: 'So funktioniert das Netzwerk' })).toBeVisible();
-    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(4);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(5);
     const qr = page.getByRole('region', { name: 'Jemanden zu deinen Kontakten hinzufügen' });
     await expect(qr.getByText('Unter Netzwerk → Kontakte findest du oben den Knopf')).toBeVisible();
     await qr.getByRole('button', { name: 'Weiter' }).click();

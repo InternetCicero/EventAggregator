@@ -172,7 +172,7 @@ if (!eventColumns.includes('duplicate_of')) {
 // (online/vor Ort) wird für bestehende Events nachträglich befüllt.
 // Läuft bewusst nur einmal, damit spätere manuelle Korrekturen im
 // Admin-Bereich bei einem Neustart nicht wieder überschrieben werden.
-const CURRENT_SCHEMA_VERSION = 21;
+const CURRENT_SCHEMA_VERSION = 22;
 const { user_version: schemaVersion } = db.prepare('PRAGMA user_version').get();
 
 // Alte Kategorie -> bester Startpunkt im neuen System, falls keine
@@ -775,6 +775,23 @@ db.exec(`
   CREATE INDEX IF NOT EXISTS idx_intro_requests_introducer ON intro_requests(introducer_id, status);
   CREATE INDEX IF NOT EXISTS idx_intro_requests_requester ON intro_requests(requester_id, created_at);
 `);
+
+// Stufe J8: Einladungen durch Mitglieder (5 insgesamt, ab Level 2). Ein solcher Code ist ein normaler Zugangscode mit Besitzer;
+// die Herkunft (Gruppe) erbt die eingeladene Person von der einladenden. Der Klartext liegt verschlüsselt, damit ein noch offener Code erneut angezeigt werden kann.
+const accessColumns = db.prepare('PRAGMA table_info(access_codes)').all().map((c) => c.name);
+if (!accessColumns.includes('owner_user_id')) {
+  db.exec('ALTER TABLE access_codes ADD COLUMN owner_user_id INTEGER REFERENCES users(id) ON DELETE SET NULL');
+  db.exec('ALTER TABLE access_codes ADD COLUMN group_code_id INTEGER');
+  db.exec('ALTER TABLE access_codes ADD COLUMN group_label TEXT');
+  db.exec('ALTER TABLE access_codes ADD COLUMN code_enc TEXT');
+  db.exec('CREATE INDEX IF NOT EXISTS idx_access_codes_owner ON access_codes(owner_user_id) WHERE owner_user_id IS NOT NULL');
+}
+const userColumns = db.prepare('PRAGMA table_info(users)').all().map((c) => c.name);
+if (!userColumns.includes('invite_quota')) {
+  db.exec('ALTER TABLE users ADD COLUMN invite_quota INTEGER NOT NULL DEFAULT 5');
+  db.exec('ALTER TABLE users ADD COLUMN invited_code_id INTEGER');
+  db.exec('ALTER TABLE users ADD COLUMN invited_by INTEGER REFERENCES users(id) ON DELETE SET NULL');
+}
 
 if (schemaVersion < CURRENT_SCHEMA_VERSION) {
   db.pragma(`user_version = ${CURRENT_SCHEMA_VERSION}`);

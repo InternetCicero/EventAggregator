@@ -218,6 +218,62 @@ const FLOWS = [
     ],
   },
   {
+    id: 'einladen',
+    title: 'Jemanden auf den Student Hub einladen',
+    intro: 'Ab Level 2 darfst du insgesamt 5 Personen einladen. Wer dabei ist, kommt mit deinem Link direkt ans Ziel.',
+    steps: [
+      {
+        title: 'Einladung erzeugen',
+        text: 'Unter Netzwerk → Kontakte → „+ Kontakt“ findest du „Auf den Student Hub einladen“. Ein Tipp erzeugt eine Einladung. Daneben siehst du, wie viele von 5 übrig sind.',
+        screen: (
+          <div className="tut-screen">
+            <b className="tut-h">Einladen (4 von 5 übrig)</b>
+            <span className="tut-btn tut-pulse">Einladung erzeugen</span>
+          </div>
+        ),
+      },
+      {
+        title: 'Link teilen',
+        text: 'Du bekommst einen Link mit fertigem Zugangscode. Schick ihn per Nachricht. Der Code gilt einmal und läuft nicht ab.',
+        screen: (
+          <div className="tut-screen">
+            <div className="tut-card">
+              <small>offen</small>
+              <code>ABCD-EFGH-JKLM</code>
+              <span className="tut-btn tut-pulse">Link kopieren</span>
+            </div>
+          </div>
+        ),
+      },
+      {
+        title: 'Die Person meldet sich an',
+        text: 'Der Link öffnet „Registrieren“ mit eingetragenem Code. Die Person gibt ihre E-Mail ein und bestätigt den Code aus der Mail.',
+        screen: (
+          <div className="tut-screen">
+            <div className="tut-toggle on">
+              <span>Zugangscode vorausgefüllt</span>
+              <i />
+            </div>
+            <span className="tut-btn">Registrieren</span>
+          </div>
+        ),
+      },
+      {
+        title: 'Vernetzen',
+        text: 'Ihr bekommt euch gegenseitig als Vorschlag zum Vernetzen. Du siehst „eingelöst“, den Namen aber erst, wenn ihr verbunden seid. Die E-Mail siehst du nie. Eine noch offene Einladung kannst du zurückziehen.',
+        screen: (
+          <div className="tut-screen tut-done">
+            <span className="tut-check" aria-hidden="true">
+              ✓
+            </span>
+            <strong>Eingelöst</strong>
+            <Person name="Ben" hint="Vorschlag: Vernetzen" tone="b" />
+          </div>
+        ),
+      },
+    ],
+  },
+  {
     id: 'privat',
     title: 'Selbst bestimmen, wer was sieht',
     intro: 'Alles Optionale ist beim Start aus. Du schaltest ein, was du teilen möchtest, und kannst es jederzeit zurücknehmen.',
@@ -332,7 +388,7 @@ export default function Anleitung() {
       <header className="page-intro">
         <h1>So funktioniert das Netzwerk</h1>
         <p className="hint">
-          Vier kurze Abläufe zum Anschauen. Klick auf einen Schritt, um ihn in Ruhe zu lesen. Dein Kontaktbuch bleibt bei dir, und andere sehen nur, was du freigibst. Mehr dazu in der{' '}
+          Fünf kurze Abläufe zum Anschauen. Klick auf einen Schritt, um ihn in Ruhe zu lesen. Dein Kontaktbuch bleibt bei dir, und andere sehen nur, was du freigibst. Mehr dazu in der{' '}
           <Link to="/datenschutz">Datenschutzerklärung</Link>.
         </p>
       </header>

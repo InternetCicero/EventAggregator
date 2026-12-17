@@ -115,16 +115,29 @@ export default function AccessAdmin() {
       </table>
 
       <h2>Konten</h2>
-      <p className="hint">E-Mail-Adressen sind maskiert. Löschen entfernt das Konto samt Daten sofort.</p>
+      <p className="hint">E-Mail-Adressen sind maskiert. Löschen entfernt das Konto samt Daten sofort. „Einladungen“ ist das Kontingent der Person (Standard 5, einladen ab Level 2).</p>
       <table className="access-table">
         <thead>
-          <tr><th>E-Mail</th><th>Herkunft</th><th>Status</th><th>Letzte Anmeldung</th><th /></tr>
+          <tr><th>E-Mail</th><th>Herkunft</th><th>Eingeladen von</th><th>Einladungen</th><th>Status</th><th>Letzte Anmeldung</th><th /></tr>
         </thead>
         <tbody>
           {accounts.map((a) => (
             <tr key={a.id}>
               <td>{a.email}</td>
               <td>{a.origin_label}</td>
+              <td>{a.invited_by ? accounts.find((x) => x.id === a.invited_by)?.email ?? `Konto ${a.invited_by}` : ''}</td>
+              <td>
+                <input
+                  className="invite-quota"
+                  type="number"
+                  min="0"
+                  max="100"
+                  defaultValue={a.invite_quota}
+                  aria-label={`Einladungen von ${a.email}`}
+                  onBlur={(e) => Number(e.target.value) !== a.invite_quota && act(() => api.admin.setInviteQuota(a.id, Number(e.target.value)))}
+                />{' '}
+                <button type="button" className="btn-ghost" onClick={() => act(() => api.admin.revokeOpenInvites(a.id), 'Alle offenen Einladungen dieser Person sperren?')}>Offene sperren</button>
+              </td>
               <td>{a.status}</td>
               <td>{dateOf(a.last_login_at)}</td>
               <td className="access-actions">

@@ -88,6 +88,10 @@ router.get('/invites', (req, res) => res.json(invites.list(req.auth.userId)));
 router.delete('/invites/:id', wrap((req, res) => res.json(invites.end(req.auth.userId, inviteId(req)))));
 router.get('/invites/:token', wrap((req, res) => res.json(invites.preview(req.auth.userId, req.params.token))));
 router.post('/invites/:token/redeem', wrap((req, res) => res.json(invites.redeem(req.auth.userId, req.params.token, req.body || {}))));
+const memberInvites = require('../social/memberInvites');
+router.get('/member-invites', wrap((req, res) => res.json(memberInvites.status(req.auth.userId))));
+router.post('/member-invites', wrap((req, res) => res.status(201).json(memberInvites.create(req.auth.userId))));
+router.delete('/member-invites/:id', wrap((req, res) => res.json(memberInvites.revoke(req.auth.userId, Number(req.params.id) || 0))));
 router.get('/suggestions', (req, res) => res.json(require('../social/suggestions').list(req.auth.userId)));
 router.put('/linkedin', wrap((req, res) => res.json(require('../social/network').setLinkedin(req.auth.userId, req.body?.url ?? ''))));
 // Kontakte importieren: Abgleich per Hash, „auffindbar“ (Standard aus)

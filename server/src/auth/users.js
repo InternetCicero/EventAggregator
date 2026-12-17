@@ -7,25 +7,25 @@ const getById = (id) => db.prepare('SELECT * FROM users WHERE id = ?').get(id);
 const emailOf = (row) => decryptField(row.email_enc, 'email');
 const encryptEmail = (email) => encryptField(email, 'email');
 
+// Einladung eines Mitglieds: Herkunft und Gruppe der einladenden Person, sonst der Code selbst (Stufe J8)
+const originOf = (code) => code.group_code_id ?? code.id;
+const labelOf = (code) => code.group_label ?? code.label;
+
 function createPending({ email, code, consentAt, now = Date.now() }) {
   const info = db
     .prepare(
-      `INSERT INTO users (email_enc, email_hmac, status, origin_code_id, origin_label, consent_at, age_confirmed_at, created_at)
-       VALUES (?, ?, 'pending', ?, ?, ?, ?, ?)`,
+      `INSERT INTO users (email_enc, email_hmac, status, origin_code_id, origin_label, consent_at, age_confirmed_at, created_at, invited_code_id, invited_by)
+       VALUES (?, ?, 'pending', ?, ?, ?, ?, ?, ?, ?)`,
     )
-    .run(encryptEmail(email), emailLookup(email), code.id, code.label, consentAt, consentAt, now);
+    .run(encryptEmail(email), emailLookup(email), originOf(code), labelOf(code), consentAt, consentAt, now, code.owner_user_id ? code.id : null, code.owner_user_id ?? null);
   return Number(info.lastInsertRowid);
 }
 
 // Ein noch unbestätigtes Konto bekommt bei erneuter Registrierung die aktuelle Herkunft
 function refreshPending(id, { code, consentAt }) {
-  db.prepare("UPDATE users SET origin_code_id = ?, origin_label = ?, consent_at = ?, age_confirmed_at = ? WHERE id = ? AND status = 'pending'").run(
-    code.id,
-    code.label,
-    consentAt,
-    consentAt,
-    id,
-  );
+  db.prepare(
+    "UPDATE users SET origin_code_id = ?, origin_label = ?, consent_at = ?, age_confirmed_at = ?, invited_code_id = ?, invited_by = ? WHERE id = ? AND status = 'pending'",
+  ).run(originOf(code), labelOf(code), consentAt, consentAt, code.owner_user_id ? code.id : null, code.owner_user_id ?? null, id);
 }
 
 const setStatus = (id, status) => db.prepare('UPDATE users SET status = ? WHERE id = ?').run(status, id).changes === 1;
@@ -48,7 +48,7 @@ function maskEmail(email) {
 }
 function listMasked() {
   return db
-    .prepare('SELECT id, email_enc, status, origin_label, created_at, activated_at, last_login_at FROM users ORDER BY id DESC LIMIT 500')
+    .prepare('SELECT id, email_enc, status, origin_label, created_at, activated_at, last_login_at, invite_quota, invited_by FROM users ORDER BY id DESC LIMIT 500')
     .all()
     .map(({ email_enc, ...rest }) => ({ ...rest, email: maskEmail(decryptField(email_enc, 'email')) }));
 }

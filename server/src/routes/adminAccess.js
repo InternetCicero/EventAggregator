@@ -6,6 +6,7 @@ const users = require('../auth/users');
 const sessions = require('../auth/sessions');
 const { logSecurity } = require('../auth/securityLog');
 const moderation = require('../social/moderation');
+const memberInvites = require('../social/memberInvites');
 
 const router = express.Router();
 const DAY = 86_400_000;
@@ -54,6 +55,25 @@ router.post('/users/:id/enable', (req, res) => {
   users.setStatus(id, user.activated_at ? 'active' : 'pending');
   logSecurity('user_enabled', { ip: req.ip, userId: id });
   res.json({ ok: true });
+});
+
+router.put('/users/:id/invite-quota', (req, res) => {
+  const id = idOf(req);
+  try {
+    if (!id || !memberInvites.setQuota(id, Number(req.body?.quota))) return res.status(404).json({ error: 'Konto nicht gefunden' });
+  } catch (err) {
+    return res.status(err.status || 400).json({ error: err.message });
+  }
+  logSecurity('invite_quota_set', { ip: req.ip, userId: id });
+  res.json({ ok: true });
+});
+
+router.post('/users/:id/invites/revoke', (req, res) => {
+  const id = idOf(req);
+  if (!id || !users.getById(id)) return res.status(404).json({ error: 'Konto nicht gefunden' });
+  const n = memberInvites.revokeOpen(id);
+  logSecurity('invites_revoked', { ip: req.ip, userId: id, detail: `${n} offene Einladungen gesperrt` });
+  res.json({ revoked: n });
 });
 
 router.delete('/users/:id', (req, res) => {

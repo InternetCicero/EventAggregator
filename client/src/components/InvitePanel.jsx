@@ -2,6 +2,7 @@ import { Link } from 'react-router-dom';
 import { useCallback, useEffect, useState } from 'react';
 import { api } from '../api';
 import { eventNote } from '../lib/network/eventNote';
+import PlatformInvites from './PlatformInvites';
 import QrCode from './QrCode';
 
 const MODES = [
@@ -129,6 +130,7 @@ export default function InvitePanel() {
           <Code key={i.id} item={i} onEnd={end} />
         ))}
       </ul>
+      <PlatformInvites />
     </section>
   );
 }

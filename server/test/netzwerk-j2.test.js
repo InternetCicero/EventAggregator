@@ -74,7 +74,7 @@ test('Vorschläge: gemeinsame Events (nur mit Freigabe) und Projekte, ohne Verbu
   assert.deepEqual(names, ['Fritz', 'Emil'], 'Reihenfolge nach Gewicht');
   const emil = s.find((x) => x.displayName === 'Emil');
   assert.deepEqual([emil.events, emil.projects], [2, 0]);
-  assert.deepEqual(Object.keys(emil).sort(), ['displayName', 'events', 'level', 'projects', 'publicId']);
+  assert.deepEqual(Object.keys(emil).sort(), ['displayName', 'events', 'invited', 'level', 'projects', 'publicId']);
   assert.ok(s.length <= 10);
   const fritz = s.find((x) => x.displayName === 'Fritz');
   assert.deepEqual([fritz.events, fritz.projects], [1, 1]);

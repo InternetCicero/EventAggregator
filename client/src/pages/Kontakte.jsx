@@ -75,7 +75,7 @@ function Introduce({ m, others, onDone }) {
 }
 
 const plural = (n, one, many) => `${n} ${n === 1 ? one : many}`;
-const reasonText = (m) => [m.events > 0 && plural(m.events, 'gemeinsames Event', 'gemeinsame Events'), m.projects > 0 && plural(m.projects, 'gemeinsames Projekt', 'gemeinsame Projekte')].filter(Boolean).join(' · ');
+const reasonText = (m) => [m.invited && 'über eine Einladung verbunden', m.events > 0 && plural(m.events, 'gemeinsames Event', 'gemeinsame Events'), m.projects > 0 && plural(m.projects, 'gemeinsames Projekt', 'gemeinsame Projekte')].filter(Boolean).join(' · ');
 
 // Notiz zu einem Kontakt: nur für mich sichtbar, ein Satz
 function Note({ m, onSaved }) {

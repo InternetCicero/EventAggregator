@@ -362,3 +362,12 @@ Ergebnis: Die Domäne `CONNECTIONS` ist vorhanden (Felder Firma, Verbunden seit,
 Entscheidung (Laurenz, 2026-12-16): J5 wird zurückgestellt. Gründe: Der ZIP-Import deckt dieselben Felder ab. Für andere Mitglieder wäre das Produkt „(3rd Party)" nötig, das LinkedIn freigeben muss (Geschäftsüberprüfung, Datenschutzerklärung mit Nennung des Abrufs, voraussichtlich eigene dritte App). Der Server müsste Tokens und Kontaktdaten verarbeiten, was dem Grundsatz widerspricht, dass die Kontaktliste nicht gespeichert wird. Neu bewerten, wenn die Plattform wächst.
 
 Nächste Idee aus dem Befund: Profilvorschläge aus `Positions` und `Skills` des Exports, im Browser ausgewertet und nicht gespeichert; Nähe zu Kontakten aus Einladungen und Nachrichten als eigene Stufe mit Datenschutzprüfung.
+
+## 11j. Stand Stufe J8 (Einladungen durch Mitglieder, Entscheidung 2026-12-17)
+
+Laurenz: Jedes Mitglied darf **5 Einladungen insgesamt** vergeben, **ab Level 2**. Umsetzung:
+- Eine Einladung ist ein normaler Zugangscode (einmal nutzbar, ohne Ablauf) mit Besitzer; die Anmeldung bleibt unverändert. Der Link `/anmelden?code=…` füllt den Code vor und wählt „Registrieren“.
+- Zurückziehen einer noch offenen Einladung gibt den Platz zurück, eingelöste sind verbraucht. Das Kontingent (`users.invite_quota`, Standard 5) kann der Admin je Person ändern, offene Einladungen einer Person lassen sich sperren.
+- Die eingeladene Person erbt Herkunft und Gruppe der einladenden (Rangliste „Gruppe“). Beide erscheinen sich gegenseitig als Vorschlag zum Vernetzen. Die einladende Person bekommt 5 XP, wenn das Konto aktiviert wurde.
+- Die E-Mail der eingeladenen Person sieht die einladende nie, den Namen erst nach dem Vernetzen.
+- Oberfläche: Netzwerk → Kontakte → „+ Kontakt“ → „Auf den Student Hub einladen (x von 5 übrig)“. Tests: `server/test/member-invites.test.js`, e2e in `netzwerk.spec.js` und `konten.spec.js`. Datenschutz: Verarbeitungsverzeichnis 2c-5.

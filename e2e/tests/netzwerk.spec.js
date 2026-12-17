@@ -35,6 +35,25 @@ async function mock(page, { loggedIn = true } = {}) {
     return json(r, { scope: 'alle', period: 'woche', entries: [{ rank: 1, publicId: 'aaaaaaaaaaaa', displayName: 'Ben', level: 2, xp: 40, self: false }, { rank: 2, publicId: 'cccccccccccc', displayName: 'Ich selbst', level: 1, xp: 15, self: true }], me: { rank: 2, xp: 15 } });
   });
   await page.route('**/api/me/profiles/dddddddddddd', (r) => json(r, { publicId: 'dddddddddddd', displayName: 'Dora', bio: '', styleType: null, studySubject: '', city: '', goalKinds: [], level: 1, attended: null, self: false, connection: st.conn }));
+  // Einladungen auf die Plattform (Stufe J8); echte Logik: server/test/member-invites.test.js
+  st.platform = { level: 3, quota: 5, items: [] };
+  const platformView = () => {
+    const used = st.platform.items.filter((i) => i.state !== 'zurueckgezogen').length;
+    return { quota: st.platform.quota, used, left: st.platform.quota - used, minLevel: 2, level: st.platform.level, eligible: st.platform.level >= 2, items: st.platform.items };
+  };
+  await page.route('**/api/me/member-invites', (r) => {
+    if (r.request().method() === 'POST') {
+      st.calls.push('member-invite');
+      st.platform.items.unshift({ id: st.platform.items.length + 1, state: 'offen', code: 'ABCD-EFGH-JKLM', createdAt: 1 });
+      return json(r, { id: st.platform.items.length, code: 'ABCD-EFGH-JKLM' }, 201);
+    }
+    return json(r, platformView());
+  });
+  await page.route(/\/api\/me\/member-invites\/\d+$/, (r) => {
+    st.calls.push('member-invite-revoke');
+    st.platform.items = st.platform.items.map((i) => ({ ...i, state: 'zurueckgezogen' }));
+    return json(r, platformView());
+  });
   // Einladungscodes (Spec 2026-12-15-netzwerk-zielbild); echte Logik: server/test/invites.test.js
   st.invites = [];
   st.notes = [];
@@ -368,4 +387,32 @@ test('Kontakte: Bitte um Vorstellung annehmen', async ({ page }) => {
   await expect(page.getByText('Vorgestellt. Jetzt muss die andere Person zustimmen.')).toBeVisible();
   expect(st.calls).toContain('request-accept');
   expectClean(problems);
+});
+
+test('Einladen auf die Plattform: 5 insgesamt, Link mit Code, Zurückziehen gibt den Platz zurück', async ({ page }) => {
+  const guard = watchPage(page);
+  const st = await mock(page);
+  await page.goto('/netzwerk');
+  await page.getByRole('button', { name: '+ Kontakt' }).click();
+  const box = page.getByRole('region', { name: 'Auf den Student Hub einladen' });
+  await expect(box.getByRole('heading', { name: 'Auf den Student Hub einladen (5 von 5 übrig)' })).toBeVisible();
+  await box.getByRole('button', { name: 'Einladung erzeugen' }).click();
+  await expect(box.getByRole('heading', { name: /4 von 5 übrig/ })).toBeVisible();
+  await expect(box.getByText('ABCD-EFGH-JKLM')).toBeVisible();
+  await expect(box.getByRole('button', { name: 'Link kopieren' })).toBeVisible();
+  await box.getByRole('button', { name: 'Zurückziehen' }).click();
+  await expect(box.getByRole('heading', { name: /5 von 5 übrig/ })).toBeVisible();
+  expect(st.calls).toEqual(expect.arrayContaining(['member-invite', 'member-invite-revoke']));
+  await expectNoPageOverflow(page);
+  expectClean(guard);
+});
+
+test('Einladen auf die Plattform: unter Level 2 nur ein Hinweis', async ({ page }) => {
+  const st = await mock(page);
+  st.platform.level = 1;
+  await page.goto('/netzwerk');
+  await page.getByRole('button', { name: '+ Kontakt' }).click();
+  const box = page.getByRole('region', { name: 'Auf den Student Hub einladen' });
+  await expect(box.getByText('Einladen kannst du ab Level 2. Du bist Level 1.')).toBeVisible();
+  await expect(box.getByRole('button', { name: 'Einladung erzeugen' })).toHaveCount(0);
 });

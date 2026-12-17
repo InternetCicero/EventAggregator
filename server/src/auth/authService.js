@@ -86,6 +86,7 @@ function verifyChallenge({ requestId, code, now = Date.now() }) {
       if (user.status !== 'pending') return { ok: false, reason: 'konto_nicht_ausstehend', userId: user.id };
       if (!row.access_code_id || !accessCodes.consume(row.access_code_id, now)) return { ok: false, reason: 'zugangscode_nicht_mehr_gueltig', userId: user.id };
       db.prepare("UPDATE users SET status = 'active', activated_at = ?, last_login_at = ? WHERE id = ?").run(now, now, user.id);
+      require('../social/memberInvites').onActivated(user.id, now);
     } else {
       if (user.status !== 'active') return { ok: false, reason: 'konto_nicht_aktiv', userId: user.id };
       db.prepare('UPDATE users SET last_login_at = ?, inactive_warned_at = NULL WHERE id = ?').run(now, user.id);
