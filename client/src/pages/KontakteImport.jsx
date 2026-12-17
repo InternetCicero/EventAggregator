@@ -4,6 +4,8 @@ import { api } from '../api';
 import NetworkTabs from '../components/NetworkTabs';
 import { useAuth } from '../lib/auth';
 import { chunk, hashContacts, readContactFile } from '../lib/network/importers';
+import IconButton from '../components/IconButton';
+import { UserPlusIcon } from '../components/Icons';
 
 // Netzwerk -> Kontakte importieren (Spec 2026-12-15-netzwerk-zielbild, Stufe J3): Datei lesen im Browser, nur Prüfwerte abgleichen
 export default function KontakteImport() {
@@ -118,9 +120,7 @@ export default function KontakteImport() {
             {matches.map((m) => (
               <li key={m.publicId}>
                 <Link to={`/netzwerk/profil/${m.publicId}`}>{m.displayName}</Link> <span className="hint">Level {m.level}</span>
-                <button type="button" onClick={() => connect(m)} aria-label={`Vernetzen mit ${m.displayName}`}>
-                  Vernetzen
-                </button>
+                <IconButton icon={UserPlusIcon} tone="primary" label={`Vernetzen mit ${m.displayName}`} onClick={() => connect(m)} />
               </li>
             ))}
           </ul>

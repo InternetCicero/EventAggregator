@@ -3081,3 +3081,14 @@ button.pcard-add:hover {
 .platform-invite-state.is-offen { background: var(--copper); color: #fff; }
 .invite-quota { width: 4.5rem; }
 .platform-invites > button { justify-self: start; }
+
+/* Icon-Knöpfe (IconButton): Symbol statt Wort bei wiederkehrenden Aktionen */
+button.icon-btn { display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0; border-radius: 12px; }
+button.icon-btn.is-primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
+button.icon-btn.is-primary:hover { background: var(--accent-hover); }
+button.icon-btn.is-ghost { background: transparent; color: var(--heading); border: 1px solid var(--border); }
+button.icon-btn.is-ghost:hover { background: var(--navy-tint); }
+button.icon-btn.is-quiet { background: transparent; color: var(--text-muted); border: none; }
+button.icon-btn.is-quiet:hover { background: var(--navy-tint); color: var(--heading); }
+button.icon-btn[aria-pressed='true'] { background: var(--navy-tint); }
+button.icon-btn-text { display: inline-flex; align-items: center; gap: 8px; }

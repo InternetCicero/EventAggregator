@@ -4,6 +4,8 @@ import { api } from '../api';
 import { eventNote } from '../lib/network/eventNote';
 import PlatformInvites from './PlatformInvites';
 import QrCode from './QrCode';
+import IconButton from './IconButton';
+import { CheckIcon, CopyIcon, PlusIcon, ShareIcon, TrashIcon } from './Icons';
 
 const MODES = [
   ['personal', 'Persönlich'],
@@ -35,17 +37,9 @@ function Code({ item, onEnd }) {
           {item.expiresAt ? `gilt bis ${until(item.expiresAt)} · ${item.uses} von ${item.maxUses} genutzt` : `ohne Ablauf · ${item.uses}× genutzt`}
         </span>
         <div className="profile-actions">
-          <button type="button" onClick={copy}>
-            {copied ? 'Link kopiert' : 'Link kopieren'}
-          </button>
-          {navigator.share && (
-            <button type="button" className="btn-ghost" onClick={() => navigator.share({ title: 'Vernetze dich mit mir', url }).catch(() => {})}>
-              Teilen
-            </button>
-          )}
-          <button type="button" className="btn-ghost" onClick={() => onEnd(item.id)} aria-label={`Code beenden: ${TITLES[item.mode]}`}>
-            Beenden
-          </button>
+          <IconButton icon={copied ? CheckIcon : CopyIcon} tone="primary" label={copied ? 'Link kopiert' : 'Link kopieren'} onClick={copy} />
+          {navigator.share && <IconButton icon={ShareIcon} label="Teilen" onClick={() => navigator.share({ title: 'Vernetze dich mit mir', url }).catch(() => {})} />}
+          <IconButton icon={TrashIcon} label={`Code beenden: ${TITLES[item.mode]}`} onClick={() => onEnd(item.id)} />
         </div>
       </div>
     </li>
@@ -114,8 +108,8 @@ export default function InvitePanel() {
           <span>{mode === 'event' ? 'Notiz für alle, die du hier triffst' : mode === 'profile' ? 'Notiz für alle, die dich so finden (optional)' : 'Notiz (nur für euch beide, optional)'}</span>
           <input type="text" value={note} maxLength={60} placeholder="z. B. Karrieremesse TU, 15.12." onChange={(e) => setNote(e.target.value)} />
         </label>
-        <button type="button" onClick={create} disabled={busy || (items?.length ?? 0) >= max}>
-          Code erzeugen
+        <button type="button" className="icon-btn-text" onClick={create} disabled={busy || (items?.length ?? 0) >= max}>
+          <PlusIcon /> Code erzeugen
         </button>
       </div>
       {mode === 'event' && <p className="hint">Der Code gilt 24 Stunden, bis zu 200 Personen können ihn nutzen. Jede Person bekommt die Notiz automatisch als Herkunft und sieht sie vor dem Bestätigen.</p>}

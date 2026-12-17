@@ -5,6 +5,8 @@ import ContactsSwitch from '../components/ContactsSwitch';
 import InvitePanel from '../components/InvitePanel';
 import NetworkTabs from '../components/NetworkTabs';
 import { useAuth } from '../lib/auth';
+import IconButton from '../components/IconButton';
+import { CheckIcon, CloseIcon, PencilIcon, UndoIcon, UserPlusIcon } from '../components/Icons';
 
 function Row({ m, children }) {
   return (
@@ -97,9 +99,7 @@ function Note({ m, onSaved }) {
     return (
       <>
         {m.note && <span className="contact-note">„{m.note}“</span>}
-        <button type="button" className="btn-ghost" onClick={() => setEditing(true)} aria-label={`Notiz zu ${m.displayName} ${m.note ? 'ändern' : 'hinzufügen'}`}>
-          {m.note ? 'Notiz ändern' : 'Notiz'}
-        </button>
+        <IconButton icon={PencilIcon} tone="quiet" label={`Notiz zu ${m.displayName} ${m.note ? 'ändern' : 'hinzufügen'}`} onClick={() => setEditing(true)} />
       </>
     );
   return (
@@ -202,12 +202,8 @@ export default function Kontakte() {
                       <Link to={`/netzwerk/profil/${q.requester.publicId}`}>{q.requester.displayName}</Link> möchte <Link to={`/netzwerk/profil/${q.target.publicId}`}>{q.target.displayName}</Link> kennenlernen ({INTRO_REASONS[q.reason] ?? q.reason}). Stellst du sie vor?
                     </span>
                     {q.note && <span className="contact-note">„{q.note}“</span>}
-                    <button type="button" onClick={act(() => api.auth.answerIntroRequest(q.id, true), 'Vorgestellt. Jetzt muss die andere Person zustimmen.')} aria-label={`${q.requester.displayName} ${q.target.displayName} vorstellen`}>
-                      Vorstellen
-                    </button>
-                    <button type="button" className="btn-ghost" onClick={act(() => api.auth.answerIntroRequest(q.id, false), 'Abgelehnt')} aria-label={`Bitte von ${q.requester.displayName} ablehnen`}>
-                      Ablehnen
-                    </button>
+                    <IconButton icon={CheckIcon} tone="primary" label={`${q.requester.displayName} ${q.target.displayName} vorstellen`} onClick={act(() => api.auth.answerIntroRequest(q.id, true), 'Vorgestellt. Jetzt muss die andere Person zustimmen.')} />
+                    <IconButton icon={CloseIcon} label={`Bitte von ${q.requester.displayName} ablehnen`} onClick={act(() => api.auth.answerIntroRequest(q.id, false), 'Abgelehnt')} />
                   </li>
                 ))}
               </ul>
@@ -224,12 +220,8 @@ export default function Kontakte() {
                       <Link to={`/netzwerk/profil/${i.other.publicId}`}>{i.other.displayName}</Link> vor ({INTRO_REASONS[i.reason] ?? i.reason}).
                     </span>
                     {i.note && <span className="contact-note">„{i.note}“</span>}
-                    <button type="button" onClick={act(() => api.auth.answerIntroduction(i.id, true), 'Zugesagt')} aria-label={`Vorstellung von ${i.other.displayName} annehmen`}>
-                      Annehmen
-                    </button>
-                    <button type="button" className="btn-ghost" onClick={act(() => api.auth.answerIntroduction(i.id, false), 'Abgelehnt')} aria-label={`Vorstellung von ${i.other.displayName} ablehnen`}>
-                      Ablehnen
-                    </button>
+                    <IconButton icon={CheckIcon} tone="primary" label={`Vorstellung von ${i.other.displayName} annehmen`} onClick={act(() => api.auth.answerIntroduction(i.id, true), 'Zugesagt')} />
+                    <IconButton icon={CloseIcon} label={`Vorstellung von ${i.other.displayName} ablehnen`} onClick={act(() => api.auth.answerIntroduction(i.id, false), 'Abgelehnt')} />
                   </li>
                 ))}
               </ul>
@@ -242,12 +234,8 @@ export default function Kontakte() {
               <ul className="attendance-list">
                 {data.incoming.map((m) => (
                   <Row key={m.publicId} m={m}>
-                    <button type="button" onClick={act(() => api.auth.acceptConnection(m.publicId), 'Vernetzt')}>
-                      Annehmen
-                    </button>
-                    <button type="button" className="btn-ghost" onClick={act(() => api.auth.declineConnection(m.publicId), 'Abgelehnt')}>
-                      Ablehnen
-                    </button>
+                    <IconButton icon={CheckIcon} tone="primary" label="Annehmen" onClick={act(() => api.auth.acceptConnection(m.publicId), 'Vernetzt')} />
+                    <IconButton icon={CloseIcon} label="Ablehnen" onClick={act(() => api.auth.declineConnection(m.publicId), 'Abgelehnt')} />
                   </Row>
                 ))}
               </ul>
@@ -259,9 +247,7 @@ export default function Kontakte() {
               <ul className="attendance-list">
                 {data.outgoing.map((m) => (
                   <Row key={m.publicId} m={m}>
-                    <button type="button" className="btn-ghost" onClick={act(() => api.auth.removeConnection(m.publicId), 'Zurückgezogen')} aria-label={`Anfrage zurückziehen: ${m.displayName}`}>
-                      Zurückziehen
-                    </button>
+                    <IconButton icon={UndoIcon} label={`Anfrage zurückziehen: ${m.displayName}`} onClick={act(() => api.auth.removeConnection(m.publicId), 'Zurückgezogen')} />
                   </Row>
                 ))}
               </ul>
@@ -276,9 +262,7 @@ export default function Kontakte() {
                 {suggestions.map((m) => (
                   <Row key={m.publicId} m={m}>
                     <span className="hint suggestion-reason">{reasonText(m)}</span>
-                    <button type="button" onClick={act(() => api.auth.connect(m.publicId), 'Anfrage gesendet')} aria-label={`Vernetzen mit ${m.displayName}`}>
-                      Vernetzen
-                    </button>
+                    <IconButton icon={UserPlusIcon} tone="primary" label={`Vernetzen mit ${m.displayName}`} onClick={act(() => api.auth.connect(m.publicId), 'Anfrage gesendet')} />
                   </Row>
                 ))}
               </ul>
