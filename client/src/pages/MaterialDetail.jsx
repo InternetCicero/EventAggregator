@@ -1,5 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link, useLocation, useParams } from 'react-router-dom';
+import IconButton from '../components/IconButton';
+import { CloseIcon } from '../components/Icons';
 import { EXTERNAL_NOTICE, FORMAT_LABEL, LICENSE_NOTICE, OTHER_LICENSE, fileUrl, findMaterial, hostOf } from '../lib/materials';
 
 // Lädt eine Textdatei beim Anzeigen der Seite. nginx liefert bei unbekannten
@@ -145,9 +147,7 @@ function ImageAsset({ material }) {
         onClick={(e) => e.target === dialogRef.current && dialogRef.current.close()}
       >
         <img src={src} alt={material.alt} />
-        <button type="button" className="btn-ghost" onClick={() => dialogRef.current?.close()}>
-          Schließen
-        </button>
+        <IconButton icon={CloseIcon} label="Schließen" onClick={() => dialogRef.current?.close()} />
       </dialog>
       <div className="material-actions">
         <DownloadButton file={material.file} />

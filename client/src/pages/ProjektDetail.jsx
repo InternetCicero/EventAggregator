@@ -2,6 +2,8 @@ import { useCallback, useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { api } from '../api';
 import NetworkTabs from '../components/NetworkTabs';
+import IconButton from '../components/IconButton';
+import { CheckIcon, CloseIcon, UndoIcon } from '../components/Icons';
 import { useAuth } from '../lib/auth';
 
 function Recommend({ id, candidates, onDone }) {
@@ -102,8 +104,9 @@ export default function ProjektDetail() {
         </button>
       )}
       {p.mine === 'applied' && (
-        <p>
-          Beworben. <button type="button" className="btn-ghost" onClick={act(() => api.auth.projectAction(id, 'leave'), 'Bewerbung zurückgezogen')}>Zurückziehen</button>
+        <p className="applied-row">
+          <span>Beworben.</span>
+          <IconButton icon={UndoIcon} label="Bewerbung zurückziehen" onClick={act(() => api.auth.projectAction(id, 'leave'), 'Bewerbung zurückgezogen')} />
         </p>
       )}
       {p.mine === 'accepted' && p.status !== 'done' && (
@@ -121,17 +124,13 @@ export default function ProjektDetail() {
           <h2 className="day-heading">Bewerbungen ({p.applicants.length})</h2>
           <ul className="attendance-list">
             {p.applicants.map((a) => (
-              <li key={a.publicId}>
-                {a.publicId ? <Link to={`/netzwerk/profil/${a.publicId}`}>{a.displayName}</Link> : a.displayName}
+              <li key={a.publicId} className="contact-row">
+                <div className="contact-main">{a.publicId ? <Link to={`/netzwerk/profil/${a.publicId}`}>{a.displayName}</Link> : a.displayName}</div>
                 {a.publicId && (
-                  <>
-                    <button type="button" onClick={act(() => api.auth.projectMember(id, a.publicId, 'accept'), 'Aufgenommen')}>
-                      Aufnehmen
-                    </button>
-                    <button type="button" className="btn-ghost" onClick={act(() => api.auth.projectMember(id, a.publicId, 'decline'), 'Abgelehnt')}>
-                      Ablehnen
-                    </button>
-                  </>
+                  <div className="row-actions">
+                    <IconButton icon={CheckIcon} tone="primary" label={`Aufnehmen: ${a.displayName}`} onClick={act(() => api.auth.projectMember(id, a.publicId, 'accept'), 'Aufgenommen')} />
+                    <IconButton icon={CloseIcon} label={`Ablehnen: ${a.displayName}`} onClick={act(() => api.auth.projectMember(id, a.publicId, 'decline'), 'Abgelehnt')} />
+                  </div>
                 )}
               </li>
             ))}

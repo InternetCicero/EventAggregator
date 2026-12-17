@@ -1,5 +1,7 @@
 import { Link } from 'react-router-dom';
 import ProfileTabs from '../components/ProfileTabs';
+import IconButton from '../components/IconButton';
+import { TrashIcon } from '../components/Icons';
 import { clearAttendance, useAttendance } from '../lib/attendance';
 
 const fmt = (iso) => {
@@ -35,11 +37,13 @@ export default function Zusagen() {
             {going.length === 0 && <p className="hint">Noch nichts vorgemerkt. Auf einer Eventkarte „Ich gehe hin“ wählen.</p>}
             <ul className="attendance-list">
               {going.map((i) => (
-                <li key={i.eventId}>
-                  <strong>{i.title}</strong> <span className="hint">{fmt(i.start)}</span>
-                  <button type="button" className="btn-ghost" onClick={() => clearAttendance(i.eventId)} aria-label={`Zusage entfernen: ${i.title}`}>
-                    Entfernen
-                  </button>
+                <li key={i.eventId} className="contact-row">
+                  <div className="contact-main">
+                    <strong>{i.title}</strong> <span className="hint">{fmt(i.start)}</span>
+                  </div>
+                  <div className="row-actions">
+                    <IconButton icon={TrashIcon} label={`Zusage entfernen: ${i.title}`} onClick={() => clearAttendance(i.eventId)} />
+                  </div>
                 </li>
               ))}
             </ul>
@@ -49,12 +53,14 @@ export default function Zusagen() {
             {done.length === 0 && <p className="hint">Noch keine Teilnahme eingetragen.</p>}
             <ul className="attendance-list">
               {done.map((i) => (
-                <li key={i.eventId}>
-                  <strong>{i.title}</strong> <span className="hint">{fmt(i.start)}</span>
-                  {i.proof && <span className="hint"> · Nachweis: {i.proof}</span>}
-                  <button type="button" className="btn-ghost" onClick={() => clearAttendance(i.eventId)} aria-label={`Teilnahme entfernen: ${i.title}`}>
-                    Entfernen
-                  </button>
+                <li key={i.eventId} className="contact-row">
+                  <div className="contact-main">
+                    <strong>{i.title}</strong> <span className="hint">{fmt(i.start)}</span>
+                    {i.proof && <span className="hint"> · Nachweis: {i.proof}</span>}
+                  </div>
+                  <div className="row-actions">
+                    <IconButton icon={TrashIcon} label={`Teilnahme entfernen: ${i.title}`} onClick={() => clearAttendance(i.eventId)} />
+                  </div>
                 </li>
               ))}
             </ul>

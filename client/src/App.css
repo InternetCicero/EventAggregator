@@ -3103,3 +3103,6 @@ button.icon-btn-text { display: inline-flex; align-items: center; gap: 8px; }
 
 .platform-invite > .hint { grid-column: 2 / -1; }
 .row-actions.is-left { justify-content: flex-start; margin-left: -5px; margin-right: 0; }
+
+.applied-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.goal-edit-row .icon-btn { flex: none; }

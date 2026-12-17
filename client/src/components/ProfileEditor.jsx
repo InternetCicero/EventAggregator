@@ -2,6 +2,8 @@ import { useState } from 'react';
 import { HORIZONS, cycleCategory, isActive } from '../lib/matching/profile';
 import { summarizeInterests, summarizeWhere } from '../lib/profile/summary';
 import ProfileCard from './ProfileCard';
+import IconButton from './IconButton';
+import { PlusIcon } from './Icons';
 
 // Formular für das Profil: Interessen und Ort/Zeit, darunter weitere Abschnitte (children).
 // Arbeitet auf einem Entwurf; gespeichert wird erst über onSave (in den Browser-Speicher).
@@ -39,9 +41,7 @@ function KeywordInput({ keywords, suggestions, onChange }) {
             }
           }}
         />
-        <button type="button" className="btn-ghost" onClick={add} disabled={!text.trim() || keywords.length >= 15}>
-          Hinzufügen
-        </button>
+        <IconButton icon={PlusIcon} label="Hinzufügen" onClick={add} disabled={!text.trim() || keywords.length >= 15} />
       </div>
       <datalist id="profile-keyword-suggestions">
         {suggestions.map((t) => (

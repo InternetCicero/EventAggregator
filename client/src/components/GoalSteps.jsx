@@ -1,4 +1,6 @@
 import { useRef, useState } from 'react';
+import IconButton from './IconButton';
+import { TrashIcon } from './Icons';
 import { LIMITS } from '../lib/matching/profile';
 import { fold } from '../lib/matching/normalize';
 import { goalProgress } from '../lib/profile/goalProgress';
@@ -236,9 +238,7 @@ export default function GoalSteps({ goal, onChange, profile = null, linkableEven
               <button type="button" className="btn-ghost" aria-label={`Schritt ${i + 1} nach unten`} disabled={i === steps.length - 1} onClick={() => move(i, 1)}>
                 ↓
               </button>
-              <button type="button" className="btn-ghost" aria-label={`Schritt ${i + 1} entfernen`} onClick={() => remove(i)}>
-                Entfernen
-              </button>
+              <IconButton icon={TrashIcon} label={`Schritt ${i + 1} entfernen`} onClick={() => remove(i)} />
             </div>
           ))}
         </details>
