@@ -124,3 +124,21 @@ export function PlayIcon() {
     </svg>
   );
 }
+
+export function UserMinusIcon() {
+  return (
+    <svg {...base}>
+      <circle cx="10" cy="8.5" r="3.5" />
+      <path d="M3.5 19.5c.6-3.4 3.2-5.5 6.5-5.5s5.9 2.1 6.5 5.5M15 11h6" />
+    </svg>
+  );
+}
+
+export function UsersIcon() {
+  return (
+    <svg {...base}>
+      <circle cx="9" cy="8.5" r="3.2" />
+      <path d="M3 19c.5-3.2 3-5 6-5s5.5 1.8 6 5M15.5 5.5a3.2 3.2 0 010 6M18 14.3c1.6.7 2.7 2.2 3 4.7" />
+    </svg>
+  );
+}
