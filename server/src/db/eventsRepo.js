@@ -81,7 +81,7 @@ function createEvent(data) {
   return info.lastInsertRowid;
 }
 
-function listEvents({ status = 'approved', category, format, tag, from, to, search, onlyDuplicates, endedFrom, endedBefore } = {}) {
+function listEvents({ status = 'approved', category, format, tag, ort, from, to, search, onlyDuplicates, endedFrom, endedBefore } = {}) {
   let query = 'SELECT * FROM events WHERE status = @status';
   const params = { status };
 
@@ -92,6 +92,10 @@ function listEvents({ status = 'approved', category, format, tag, from, to, sear
   if (format) {
     query += ' AND format = @format';
     params.format = format;
+  }
+  if (ort) {
+    query += ' AND location LIKE @ort';
+    params.ort = `%${ort}%`;
   }
   if (from) {
     query += ' AND (end_date IS NULL AND start_date >= @from OR end_date >= @from)';

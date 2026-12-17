@@ -56,3 +56,10 @@ test('/events/recent: days erweitert das Fenster, höchstens 60', async () => {
   const bad = await fetch(`${base}/events/recent?days=abc`);
   assert.equal(bad.status, 200);
 });
+
+test('Ortsfilter: nur Events, deren Ort den Suchtext enthält', async () => {
+  eventsRepo.createEvent({ title: 'In Berlin', category: 'Sonstiges', start_date: `${iso(1)}T10:00`, location: 'Berlin, Mitte', format: 'onsite', status: 'approved' });
+  eventsRepo.createEvent({ title: 'In Köln', category: 'Sonstiges', start_date: `${iso(1)}T10:00`, location: 'Köln', format: 'onsite', status: 'approved' });
+  const titles = (await (await fetch(`${base}/events?format=onsite&ort=berlin`)).json()).map((e) => e.title);
+  assert.deepEqual(titles, ['In Berlin']);
+});

@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { FilterSummary, FilterToggle, Segmented } from './FilterParts';
 import TagBar from './TagBar';
+import { CITIES } from '../lib/geo/cities';
 import { matchingRange, rangeDates, RANGE_LABELS } from '../lib/eventFilters';
 
 // Filterleiste für die Event-Übersicht, gleicher Aufbau wie bei den Jobs:
 // Suche, Kategorie und Tags immer sichtbar, Zeitraum und Format aufklappbar.
 // Die Tags liegen nicht in `filters`, sondern in der Adresse (siehe EventList).
 
-const ADVANCED_KEYS = ['from', 'to', 'format'];
+const ADVANCED_KEYS = ['from', 'to', 'format', 'ort'];
 
 function formatDay(iso) {
   const d = new Date(`${iso}T00:00:00`);
@@ -26,6 +27,7 @@ function chipLabels(filters, formats, selectedTags) {
     if (filters.to) add('to', `bis ${formatDay(filters.to)}`);
   }
   if (filters.format) add('format', formats.find((f) => f.value === filters.format)?.label || filters.format);
+  if (filters.ort) add('ort', `Ort: ${filters.ort}`);
   for (const t of selectedTags) add(`tag:${t}`, `#${t}`);
   return chips;
 }
@@ -97,7 +99,29 @@ export default function EventFilters({ filters, onChange, categories, formats, t
 
           <fieldset className="filter-group">
             <legend>Format</legend>
-            <Segmented label="Wo findet es statt?" value={filters.format} options={formatOptions} onChange={(v) => set('format', v)} />
+            <Segmented
+              label="Wo findet es statt?"
+              value={filters.format}
+              options={formatOptions}
+              onChange={(v) => onChange({ ...filters, format: v, ort: v === 'onsite' || v === 'hybrid' ? filters.ort : '' })}
+            />
+            {(filters.format === 'onsite' || filters.format === 'hybrid') && (
+              <label className="filter-field">
+                <span className="filter-label">Ort</span>
+                <input
+                  type="search"
+                  list="event-filter-orte"
+                  placeholder="Stadt, z. B. Berlin"
+                  value={filters.ort}
+                  onChange={(e) => set('ort', e.target.value)}
+                />
+                <datalist id="event-filter-orte">
+                  {CITIES.map((c) => (
+                    <option key={c.name} value={c.name} />
+                  ))}
+                </datalist>
+              </label>
+            )}
           </fieldset>
         </div>
       )}
