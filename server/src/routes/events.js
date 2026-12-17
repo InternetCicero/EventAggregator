@@ -60,10 +60,10 @@ router.get('/recent', (req, res) => {
 });
 
 router.get('/', (req, res) => {
-  const { category, format, tag, to, search } = req.query;
+  const { category, format, tag, to, search, ort } = req.query;
   // Ohne eigenen Zeitraum nur laufende und kommende Events zeigen
   const from = req.query.from || todayIso();
-  const events = eventsRepo.listEvents({ status: 'approved', category, format, tag, from, to, search });
+  const events = eventsRepo.listEvents({ status: 'approved', category, format, tag, ort, from, to, search });
   res.json(events);
 });
 

@@ -99,7 +99,7 @@ export default function MapShell({ events, loading, filterProps, onToggleView, c
 
   const selectedCity = selection?.type === 'city' ? selection.name : null;
   const { filters, selectedTags } = filterProps;
-  const activeFilters = [filters.category, filters.format, filters.from || filters.to, ...selectedTags].filter(Boolean).length;
+  const activeFilters = [filters.category, filters.format, filters.ort, filters.from || filters.to, ...selectedTags].filter(Boolean).length;
   const mapReady = consent && OsmMap && !loadError;
 
   return (
