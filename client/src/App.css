@@ -3082,13 +3082,15 @@ button.pcard-add:hover {
 .invite-quota { width: 4.5rem; }
 .platform-invites > button { justify-self: start; }
 
-/* Icon-Knöpfe (IconButton): Symbol statt Wort bei wiederkehrenden Aktionen */
-button.icon-btn { display: inline-grid; place-items: center; min-width: 44px; height: 44px; padding: 0; border-radius: 12px; }
-button.icon-btn.is-primary { background: var(--accent); color: #fff; border: 1px solid var(--accent); }
-button.icon-btn.is-primary:hover { background: var(--accent-hover); }
-button.icon-btn.is-ghost { background: transparent; color: var(--heading); border: 1px solid var(--border); }
-button.icon-btn.is-ghost:hover { background: var(--navy-tint); }
-button.icon-btn.is-quiet { background: transparent; color: var(--text-muted); border: none; }
-button.icon-btn.is-quiet:hover { background: var(--navy-tint); color: var(--heading); }
-button.icon-btn[aria-pressed='true'] { background: var(--navy-tint); }
+/* Icon-Knöpfe (IconButton): Symbol statt Wort bei wiederkehrenden Aktionen. Leicht: klein, ohne Rahmen, Fläche erst beim Darüberfahren.
+   Die Trefferfläche bleibt 44 px (::after), die sichtbare Fläche ist 34 px. */
+button.icon-btn { position: relative; display: inline-grid; place-items: center; width: 34px; height: 34px; padding: 0; border: none; border-radius: 10px; background: transparent; color: var(--text-muted); transition: background 0.15s, color 0.15s; }
+button.icon-btn::after { content: ''; position: absolute; inset: -5px; }
+button.icon-btn svg { width: 18px; height: 18px; stroke-width: 1.6; }
+button.icon-btn:hover, button.icon-btn:focus-visible { background: var(--navy-tint); color: var(--heading); }
+button.icon-btn.is-primary { color: var(--accent-hover); background: rgba(192, 133, 82, 0.14); }
+button.icon-btn.is-primary:hover, button.icon-btn.is-primary:focus-visible { background: rgba(192, 133, 82, 0.28); color: var(--accent-hover); }
+button.icon-btn.is-quiet { color: var(--text-muted); }
+button.icon-btn[aria-pressed='true'] { background: var(--navy-tint); color: var(--heading); }
+button.icon-btn:disabled { opacity: 0.4; background: transparent; }
 button.icon-btn-text { display: inline-flex; align-items: center; gap: 8px; }
