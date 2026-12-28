@@ -19,30 +19,30 @@ test.beforeEach(async ({ page }) => {
 });
 
 const star = (page, title) => page.getByRole('button', { name: new RegExp(`^Merken: ${title}`) });
-// Der Zähler steht am Menüpunkt "Ich"; die Merkliste ist ein Reiter in diesem Bereich
-const tab = (page) => page.locator('.app-nav a', { hasText: 'Ich' });
+// Der Zähler steht am Menüpunkt "Gemerkt"
+const tab = (page) => page.locator('.app-nav a', { hasText: 'Gemerkt' });
+const count = (page) => tab(page).locator('.tab-count');
 const openList = async (page) => {
   await tab(page).click();
-  await page.locator('.section-tab', { hasText: 'Merkliste' }).click();
 };
 
 test('Stern merkt und entmerkt, Reiter zählt, Zustand überlebt Neuladen (AC-8, AC-9)', async ({ page }) => {
   const problems = watchPage(page);
   await page.goto('/');
-  await expect(tab(page)).toHaveText('Ich');
+  await expect(tab(page)).toHaveText('Gemerkt');
   await star(page, 'Alpha Abend').click();
   await expect(star(page, 'Alpha Abend')).toHaveAttribute('aria-pressed', 'true');
-  await expect(tab(page)).toContainText('(1)');
+  await expect(count(page)).toHaveText('1');
   await star(page, 'Beta Workshop').click();
-  await expect(tab(page)).toContainText('(2)');
+  await expect(count(page)).toHaveText('2');
 
   await page.reload();
   await expect(star(page, 'Alpha Abend')).toHaveAttribute('aria-pressed', 'true');
-  await expect(tab(page)).toContainText('(2)');
+  await expect(count(page)).toHaveText('2');
 
   await star(page, 'Alpha Abend').click();
   await expect(star(page, 'Alpha Abend')).toHaveAttribute('aria-pressed', 'false');
-  await expect(tab(page)).toContainText('(1)');
+  await expect(count(page)).toHaveText('1');
   expectClean(problems);
 });
 
@@ -51,7 +51,7 @@ test('Merkliste zeigt gemerkte Events nach Datum, Entfernen und Kalender für al
   await star(page, 'Beta Workshop').click();
   await star(page, 'Alpha Abend').click();
   await openList(page);
-  await expect(page).toHaveURL(/\/merkliste$/);
+  await expect(page).toHaveURL(/\/gemerkt$/);
   await expect(page.getByRole('heading', { name: 'Merkliste' })).toBeVisible();
   await expect(page.locator('.event-card-title')).toHaveText(['Alpha Abend', 'Beta Workshop']); // nach Datum sortiert
 
@@ -67,7 +67,7 @@ test('Merkliste zeigt gemerkte Events nach Datum, Entfernen und Kalender für al
   await page.getByRole('button', { name: 'Alle entfernen' }).click();
   await page.getByRole('button', { name: 'Wirklich alle entfernen' }).click();
   await expect(page.getByText('Noch nichts gemerkt.')).toBeVisible();
-  await expect(tab(page)).toHaveText('Ich');
+  await expect(tab(page)).toHaveText('Gemerkt');
 });
 
 test('Zweiter Tab sieht Änderungen sofort (AC-8)', async ({ page, context }) => {
@@ -76,7 +76,7 @@ test('Zweiter Tab sieht Änderungen sofort (AC-8)', async ({ page, context }) =>
   await other.route(/\/api\/events(\?.*)?$/, (route) => route.fulfill({ json: EVENTS }));
   await other.goto('/');
   await star(page, 'Alpha Abend').click();
-  await expect(tab(other)).toContainText('(1)');
+  await expect(count(other)).toHaveText('1');
   await expect(other.getByRole('button', { name: /^Merken: Alpha Abend/ })).toHaveAttribute('aria-pressed', 'true');
 });
 
@@ -130,7 +130,7 @@ test('Nichts Gemerktes geht an den Server (AC-8)', async ({ page }) => {
     await page.goto('/');
     await star(page, `Marker ${MARKER}`).click();
     await openList(page);
-    await expect(page).toHaveURL(/\/merkliste$/);
+    await expect(page).toHaveURL(/\/gemerkt$/);
     await expect(page.locator('.event-card-title')).toHaveText([`Marker ${MARKER}`]);
     const leaked = requests.filter((r) => r.url.includes(MARKER) || r.body.includes(MARKER));
     expect(leaked).toEqual([]);

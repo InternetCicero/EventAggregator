@@ -37,7 +37,7 @@ export default function MapShell({ events, loading, filterProps, onToggleView, c
 
   // Höhe unter der Kopfzeile für die Kopfzeilenhöhe-Variable und die Rastpunkte der Schublade
   useEffect(() => {
-    const header = document.querySelector('.app-header');
+    const header = document.querySelector('.app-top');
     const setVars = () => {
       document.documentElement.style.setProperty('--header-h', `${header ? header.offsetHeight : 0}px`);
       if (shell.current) setHeight(shell.current.clientHeight);

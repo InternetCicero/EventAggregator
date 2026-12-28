@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
-import ContactsSwitch from '../components/ContactsSwitch';
 import InvitePanel from '../components/InvitePanel';
 import NetworkTabs from '../components/NetworkTabs';
 import { useAuth } from '../lib/auth';
@@ -175,7 +174,6 @@ export default function Kontakte() {
         <p className="hint">Vernetzt seid ihr, wenn beide zustimmen. Das bringt beiden XP. Mitglieder findest du bei Events unter „Wer ist dabei?“ oder du vernetzt dich per Code. <Link to="/netzwerk/anleitung">So funktioniert das Netzwerk</Link></p>
       </div>
       <div className="toolbar">
-        <ContactsSwitch />
         <button type="button" className="toolbar-main" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>
           + Kontakt
         </button>

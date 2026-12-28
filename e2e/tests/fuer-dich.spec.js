@@ -5,33 +5,31 @@ const { watchPage, expectClean, expectNoPageOverflow, expectNoElementOverflow } 
 // Eindeutiges Schlagwort: darf in keiner Anfrage an den Server auftauchen (AC-10)
 const MARKER = 'zz-testprofil-7341';
 
-test('AC-1: Hauptnavigation hat genau Entdecken und Ich (Netzwerk erst mit Konto und Stufe E)', async ({ page }) => {
+test('AC-1: Hauptnavigation hat genau Für dich, Gemerkt und Ich (Netzwerk erst mit Konto)', async ({ page }) => {
   await page.goto('/');
   const links = page.locator('.app-nav a');
-  await expect(links).toHaveText(['Entdecken', 'Ich']);
+  await expect(links).toHaveText(['Für dich', 'Gemerkt', 'Ich']);
 });
 
-test('Ich-Bereich: Menüpunkt aktiv, ohne Konten die Reiter Profil und Merkliste', async ({ page }) => {
+test('Ich-Bereich: Menüpunkt aktiv, ohne Konten nur der Reiter Profil', async ({ page }) => {
   await page.goto('/');
-  await page.locator('.app-nav').getByRole('link', { name: 'Ich' }).click();
+  await page.locator('.app-nav').getByRole('link', { name: 'Ich', exact: true }).click();
   await expect(page).toHaveURL(/\/profil$/);
   await expect(page.locator('.app-nav a.active')).toHaveText('Ich');
-  await expect(page.locator('.section-tabs a')).toHaveText(['Profil', 'Merkliste']);
+  await expect(page.locator('.section-tabs a')).toHaveText(['Profil']);
 });
 
-const DISCOVER = ['Für dich', 'Events', 'Jobs & Praktika', 'Materialien', 'Event hinzufügen', 'Stelle einreichen'];
+const DISCOVER = ['Für dich', 'Events', 'Jobs & Praktika', 'Materialien'];
 for (const [path, activeTab] of [
   ['/fuer-dich', 'Für dich'],
   ['/entdecken', 'Für dich'], // alte Adresse leitet um
   ['/', 'Events'],
-  ['/einreichen', 'Event hinzufügen'],
   ['/jobs', 'Jobs & Praktika'],
-  ['/jobs/einreichen', 'Stelle einreichen'],
   ['/materialien', 'Materialien'],
 ]) {
-  test(`AC-2: ${path} gehört zu Entdecken, Reiter "${activeTab}" aktiv`, async ({ page }) => {
+  test(`AC-2: ${path} gehört zu Für dich, Reiter "${activeTab}" aktiv`, async ({ page }) => {
     await page.goto(path);
-    await expect(page.locator('.app-nav a.active')).toHaveText('Entdecken');
+    await expect(page.locator('.app-nav a.active')).toHaveText('Für dich');
     await expect(page.locator('.section-tabs a')).toHaveText(DISCOVER);
     await expect(page.locator('.section-tabs a.is-active')).toHaveText(activeTab);
   });
@@ -41,7 +39,17 @@ test('AC-3: Stellen-Detailseite markiert Jobs & Praktika', async ({ page }) => {
   await page.goto('/jobs');
   await page.locator('.job-card a').first().click();
   await expect(page).toHaveURL(/\/jobs\/\d+$/);
-  await expect(page.locator('.app-nav a.active')).toHaveText('Entdecken');
+  await expect(page.locator('.app-nav a.active')).toHaveText('Für dich');
+});
+
+test('Plus-Menü: Event hinzufügen und Stelle einreichen', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Neu hinzufügen' }).click();
+  await expect(page.getByRole('menuitem')).toHaveText(['Event hinzufügen', 'Stelle einreichen']);
+  await page.getByRole('menuitem', { name: 'Event hinzufügen' }).click();
+  await expect(page).toHaveURL(/\/einreichen$/);
+  await expect(page.locator('.app-nav a.active')).toHaveText('Für dich');
+  await expect(page.getByRole('menuitem')).toHaveCount(0);
 });
 
 test('AC-4: Für dich ohne Seitenüberlauf und ohne Konsolenfehler', async ({ page }) => {

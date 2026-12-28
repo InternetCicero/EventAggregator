@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
 import EventCard from '../components/EventCard';
-import ProfileTabs from '../components/ProfileTabs';
+import SavedTabs from '../components/SavedTabs';
 import { downloadIcs, countExportable } from '../lib/ics';
 import { todayIso } from '../lib/matching/dates';
 import { isPast, sortItems } from '../lib/saved';
@@ -44,7 +44,7 @@ export default function Saved() {
 
   return (
     <div className="saved-page">
-      <ProfileTabs />
+      <SavedTabs />
       <div className="section-header">
         <h1>Merkliste</h1>
         {items.length > 0 && (
