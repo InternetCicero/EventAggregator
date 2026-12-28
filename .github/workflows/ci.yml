@@ -27,6 +27,21 @@ jobs:
         working-directory: server
         continue-on-error: true
 
+  mcp-tests:
+    name: MCP-Tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+          cache-dependency-path: mcp/package-lock.json
+      - run: npm ci
+        working-directory: mcp
+      - run: npm test
+        working-directory: mcp
+
   client-build:
     name: Frontend-Build
     runs-on: ubuntu-latest
