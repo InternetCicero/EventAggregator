@@ -13,6 +13,13 @@ const ctx = (userId, eventId) => `attendance:proof:${userId}:${eventId}`;
 // Kalendertag in Deutschland (Events haben Ortszeit ohne Zeitzone)
 const dayFmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'Europe/Berlin', year: 'numeric', month: '2-digit', day: '2-digit' });
 const isoDay = (ms) => dayFmt.format(new Date(ms));
+// Beginn des deutschen Kalendertags als Zeitstempel (nicht UTC-Mitternacht: zwischen 23 und 24 Uhr UTC ist es in Deutschland schon der nächste Tag)
+function berlinDayStart(ms) {
+  const day = isoDay(ms);
+  let t = Date.parse(`${day}T00:00:00Z`) - 3 * 3600_000;
+  while (isoDay(t) !== day) t += 3600_000;
+  return t;
+}
 
 class RuleError extends Error {
   constructor(message, status = 400) {
@@ -73,7 +80,7 @@ function set(userId, eventId, { status, proof } = {}, now = Date.now()) {
     if (Date.parse(`${startDay}T00:00:00Z`) < now - MAX_AGE_DAYS * DAY) throw new RuleError(`"War dabei" geht nur bis ${MAX_AGE_DAYS} Tage nach dem Event.`);
 
     if (!existing || existing.status !== 'attended') {
-      const dayStart = Date.parse(`${isoDay(now)}T00:00:00Z`);
+      const dayStart = berlinDayStart(now);
       const today = db.prepare("SELECT COUNT(*) AS n FROM attendances WHERE user_id = ? AND status = 'attended' AND attended_at >= ?").get(userId, dayStart).n;
       if (today >= MAX_PER_DAY) throw new RuleError(`Heute sind schon ${MAX_PER_DAY} Teilnahmen eingetragen. Morgen geht es weiter.`, 429);
     }
