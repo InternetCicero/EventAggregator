@@ -297,6 +297,35 @@ Bei Variante B muss die Antwort die IPv6 der VM zeigen, nicht `2a00:1828:3000::1
 
 **Bei Problemen:** Als Notlösung den Platzhalter-AAAA `*` bei manitu löschen, falls der Anbieter das erlaubt. Dann haben aber auch andere Subdomains keinen IPv6-Eintrag mehr. Und: `ping6`/IPv6 von der VM nach außen funktioniert nur, wenn das Subnetz „Extern" ist.
 
+## 12. Chat-Zugriff auf die Admin-Daten (MCP, nur lesend)
+
+Der kleine Server in `mcp/` lässt dich im Chat fragen: „Wie viele Besucher diese Woche?", „Welche Events warten auf Freigabe?", „Gibt es offene Meldungen oder Warnungen?". Er läuft **lokal auf deinem Computer** (stdio), ruft ausschließlich `GET /api/admin/*` auf und kann nichts ändern. Auf dem Server ist nichts Neues nötig.
+
+1. Einmalig: `cd mcp && npm ci`
+2. In Claude Desktop unter Einstellungen → Entwickler → Konfiguration bearbeiten eintragen (Pfad anpassen):
+
+```json
+{
+  "mcpServers": {
+    "student-hub": {
+      "command": "node",
+      "args": ["/PFAD/zu/EventAggregator/mcp/src/index.js"],
+      "env": {
+        "STUDENT_HUB_URL": "https://student.laurenz-polanski.de",
+        "ADMIN_USER": "…",
+        "ADMIN_PASSWORD": "…"
+      }
+    }
+  }
+}
+```
+
+Mit Claude Code: `claude mcp add student-hub --env STUDENT_HUB_URL=https://student.laurenz-polanski.de --env ADMIN_USER=… --env ADMIN_PASSWORD=… -- node /PFAD/zu/EventAggregator/mcp/src/index.js`
+
+Werkzeuge: `status`, `statistik`, `events`, `jobs`, `quellen`, `zugangscodes`, `konten`, `meldungen`, `ressourcen`, `sicherheitslog`, `warnungen`. Die Konto-Werkzeuge antworten nur, wenn `AUTH_ENABLED=true` ist.
+
+Sicherheit: Die Zugangsdaten stehen nur in der Konfiguration auf deinem Computer, nie im Repository. Der Client verlangt https (außer localhost), sendet nur GET, erlaubt nur Pfade unter `/api/admin` und gibt keine Zugangsdaten in Fehlermeldungen aus. Konten erscheinen maskiert, Zugangscodes nie im Klartext, Profile und CV-Inhalte gar nicht. Schreibaktionen (freigeben, ausblenden) gibt es bewusst noch nicht; sie kämen später mit eigenem Zugang und Rückfrage je Aktion.
+
 ## Bekannte Grenzen dieser Konfiguration
 
 - **1GB RAM**: Chromium (Playwright) läuft, aber nicht mehrere Scrape-Läufe
