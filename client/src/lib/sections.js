@@ -27,12 +27,11 @@ export function profileTabs(status) {
   return tabs;
 }
 
-// Bereich "Netzwerk" (nur mit Konto). Rangliste ist ein eigener Reiter, Empfehlungen folgen in Stufe 3 in die Personenkarten.
+// Bereich "Netzwerk" (nur mit Konto): Personen, Projekte, Rangliste. Empfehlungen sind kein Reiter mehr, sie hängen an Personen und Projekten (Link auf der Personen-Seite).
 export const NETWORK_TABS = [
   { to: '/netzwerk', label: 'Personen' },
   { to: '/netzwerk/projekte', label: 'Projekte' },
   { to: '/netzwerk/rangliste', label: 'Rangliste' },
-  { to: '/netzwerk/empfehlungen', label: 'Empfehlungen' },
 ];
 
 // Zu welchem Hauptbereich gehört eine Seite? (für die Markierung in der Navigation)

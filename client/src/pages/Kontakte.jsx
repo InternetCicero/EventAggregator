@@ -170,8 +170,8 @@ export default function Kontakte() {
     <div className="event-list-page">
       <NetworkTabs />
       <div className="page-intro">
-        <h1>Kontakte</h1>
-        <p className="hint">Vernetzt seid ihr, wenn beide zustimmen. Das bringt beiden XP. Mitglieder findest du bei Events unter „Wer ist dabei?“ oder du vernetzt dich per Code. <Link to="/netzwerk/anleitung">So funktioniert das Netzwerk</Link></p>
+        <h1>Personen</h1>
+        <p className="hint">Vernetzt seid ihr, wenn beide zustimmen. Das bringt beiden XP. Mitglieder findest du bei Events unter „Wer ist dabei?“ oder du vernetzt dich per Code. <Link to="/netzwerk/anleitung">So funktioniert das Netzwerk</Link> · <Link to="/netzwerk/empfehlungen">Empfehlungen</Link></p>
       </div>
       <div className="toolbar">
         <button type="button" className="toolbar-main" aria-expanded={adding} onClick={() => setAdding((v) => !v)}>
@@ -288,7 +288,7 @@ export default function Kontakte() {
           )}
           {filter === 'alle' && (
             <section>
-              <h2 className="day-heading">Vernetzt ({data.connected.length})</h2>
+              <h2 className="day-heading">Deine Kontakte ({data.connected.length})</h2>
               {data.connected.length === 0 && <p className="hint">Noch niemand. Zeig einen Code mit „+ Kontakt“ oder schau bei einem Event auf „Wer ist dabei?“.</p>}
               {data.connected.length > 0 && connected.length === 0 && <p className="hint">Keine Treffer.</p>}
               <ul className="attendance-list">

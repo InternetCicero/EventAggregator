@@ -52,7 +52,7 @@ test('Merkliste zeigt gemerkte Events nach Datum, Entfernen und Kalender für al
   await star(page, 'Alpha Abend').click();
   await openList(page);
   await expect(page).toHaveURL(/\/gemerkt$/);
-  await expect(page.getByRole('heading', { name: 'Merkliste' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Gemerkt' })).toBeVisible();
   await expect(page.locator('.event-card-title')).toHaveText(['Alpha Abend', 'Beta Workshop']); // nach Datum sortiert
 
   const [download] = await Promise.all([page.waitForEvent('download'), page.getByRole('button', { name: /Alle in Kalender \(2\)/ }).click()]);

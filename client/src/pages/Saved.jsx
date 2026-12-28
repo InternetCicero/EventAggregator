@@ -46,7 +46,7 @@ export default function Saved() {
     <div className="saved-page">
       <SavedTabs />
       <div className="section-header">
-        <h1>Merkliste</h1>
+        <h1>Gemerkt</h1>
         {items.length > 0 && (
           <div className="saved-actions">
             <button type="button" disabled={exportable === 0} onClick={() => downloadIcs(rows.map((r) => r.event))}>
