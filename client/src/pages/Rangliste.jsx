@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { api } from '../api';
-import ContactsSwitch from '../components/ContactsSwitch';
 import NetworkTabs from '../components/NetworkTabs';
 import { useAuth } from '../lib/auth';
 
@@ -37,11 +36,10 @@ export default function Rangliste() {
     <div className="event-list-page">
       <NetworkTabs />
       <div className="page-intro">
-        <h1>Kontakte</h1>
-        <p className="hint">Es erscheinen nur Mitglieder, die das unter „Ich → Sichtbarkeit“ erlaubt haben. Die Top 50 sind zu sehen, deinen eigenen Rang siehst nur du.</p>
+        <h1>Rangliste</h1>
+        <p className="hint">Es erscheinen nur Mitglieder, die das unter „Ich → Einstellungen → Sichtbarkeit“ erlaubt haben. Die Top 50 sind zu sehen, deinen eigenen Rang siehst nur du.</p>
       </div>
       <div className="toolbar">
-        <ContactsSwitch />
         <div className="segmented" role="group" aria-label="Zeitraum">
           {choice('woche', period, setPeriod, 'Diese Woche')}
           {choice('gesamt', period, setPeriod, 'Gesamt')}
@@ -65,7 +63,7 @@ export default function Rangliste() {
             ))}
           </ol>
           <p className="hint">
-            {data.me ? (data.me.rank ? `Dein Rang: ${data.me.rank} (${data.me.xp} XP)` : 'Du hast in dieser Wertung noch keine XP.') : 'Du erscheinst nicht in der Rangliste. Unter „Ich → Sichtbarkeit“ kannst du das ändern.'}
+            {data.me ? (data.me.rank ? `Dein Rang: ${data.me.rank} (${data.me.xp} XP)` : 'Du hast in dieser Wertung noch keine XP.') : 'Du erscheinst nicht in der Rangliste. Unter „Ich → Einstellungen → Sichtbarkeit“ kannst du das ändern.'}
           </p>
         </>
       )}

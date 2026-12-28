@@ -56,13 +56,18 @@ test('Navigation ist erreichbar und überlappt keine Inhalte', async ({ page }) 
   await page.goto('/');
   const nav = page.locator('.app-nav');
   await expect(nav).toBeVisible();
-  for (const label of ['Entdecken', 'Ich']) {
-    const link = nav.getByRole('link', { name: label }).first();
+  for (const label of ['Für dich', 'Gemerkt', 'Ich']) {
+    const link = nav.getByRole('link', { name: label, exact: true }).first();
     await expect(link, label).toBeVisible();
   }
   const navBox = await nav.boundingBox();
   const mainBox = await page.locator('main').first().boundingBox();
-  expect(mainBox.y, 'Inhalt beginnt unter der Navigation').toBeGreaterThanOrEqual(navBox.y + navBox.height - 1);
+  const apart =
+    mainBox.x >= navBox.x + navBox.width - 1 || // Seitenleiste links
+    mainBox.y >= navBox.y + navBox.height - 1;
+  const pinnedBottom = await page.locator('.app-side').evaluate((el) => getComputedStyle(el).position === 'fixed'); // untere Leiste am Handy: Inhalt hat Polster darunter
+  const padding = await page.locator('main').first().evaluate((el) => parseFloat(getComputedStyle(el).paddingBottom));
+  expect(apart || (pinnedBottom && padding >= navBox.height), 'Inhalt und Navigation überlappen nicht').toBe(true);
 });
 
 test('Für dich: Events und Jobs, Chips filtern, ohne Überlauf', async ({ page }) => {

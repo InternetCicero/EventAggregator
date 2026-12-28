@@ -153,8 +153,7 @@ test('Kontakte: Anfrage annehmen gibt XP, Rangliste mit eigenem Rang', async ({ 
   await expect(page.getByText('Vernetzt · +5 XP')).toBeVisible();
   expect(st.calls).toContain('accept');
   await expectNoPageOverflow(page);
-  await expect(page.getByRole('navigation', { name: 'Netzwerk' }).getByRole('link', { name: 'Rangliste' })).toHaveCount(0);
-  await page.getByRole('group', { name: 'Ansicht' }).getByRole('link', { name: 'Rangliste' }).click();
+  await page.getByRole('navigation', { name: 'Netzwerk' }).getByRole('link', { name: 'Rangliste' }).click();
   await expect(page.getByText('Dein Rang: 2 (15 XP)')).toBeVisible();
   await expect.poll(() => st.boards.at(-1)).toBe('?scope=kontakte&period=woche');
   await page.getByRole('button', { name: 'Gesamt' }).click();
@@ -300,23 +299,11 @@ test('Kontakte: zwei Kontakte einander vorstellen (Grund und ein Satz)', async (
   expectClean(problems);
 });
 
-test('Kontakte: „+ Kontakt“ steht bündig zur Segmentleiste', async ({ page }, testInfo) => {
+test('Kontakte: „+ Kontakt“ ist sichtbar, ohne Überlauf', async ({ page }) => {
   await mock(page);
   await page.goto('/');
   await page.getByRole('navigation', { name: 'Hauptmenü' }).getByRole('link', { name: 'Netzwerk' }).click();
-  const button = page.getByRole('button', { name: '+ Kontakt' });
-  await expect(button).toBeVisible();
-  const seg = await page.locator('.toolbar .segmented').first().boundingBox();
-  const btn = await button.boundingBox();
-  if (testInfo.project.name === 'desktop') {
-    // gleiche Höhe und gleiche Ober-/Unterkante in einer Reihe
-    expect(Math.abs(btn.y - seg.y)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(btn.height - seg.height)).toBeLessThanOrEqual(0.5);
-  } else {
-    // Mobil: eigene Zeile, volle Breite wie die Segmentleiste
-    expect(Math.abs(btn.x - seg.x)).toBeLessThanOrEqual(0.5);
-    expect(Math.abs(btn.width - seg.width)).toBeLessThanOrEqual(0.5);
-  }
+  await expect(page.getByRole('button', { name: '+ Kontakt' })).toBeVisible();
   await expectNoPageOverflow(page);
 });
 

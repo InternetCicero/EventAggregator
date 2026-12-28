@@ -130,6 +130,9 @@ export default function Konto() {
     <div className="konto-page">
       <ProfileTabs />
       <h1>Mein Konto</h1>
+      <p className="hint">
+        Wer dich im Netzwerk sehen darf, stellst du unter <Link to="/sichtbarkeit">Sichtbarkeit</Link> ein.
+      </p>
       <section className="konto-box">
         <p>
           <strong>{user.email}</strong>

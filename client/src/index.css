@@ -1,22 +1,28 @@
 :root {
-  /* Brand: Navy / Off-White / Kupfer, 70/20/10-Regel */
-  --navy: #10233f;
-  --navy-tint: rgba(16, 35, 63, 0.08);
-  --offwhite: #f7f5f0;
-  --copper: #c08552;
-  --copper-hover: #a66f41;
-  --gray: #6b6b6b;
+  /* Marke: Navy als Tinte, warmes Hellgrau, ein Akzent in Bernstein. Fill-Akzent dunkler (Kontrast mit weißer Schrift) */
+  --navy: #14264a;
+  --navy-tint: rgba(20, 38, 74, 0.07);
+  --offwhite: #f6f6f4;
+  --copper: #d9822b;
+  --copper-hover: #a85d12;
+  --gray: #5f6675;
 
   --bg: var(--offwhite);
   --surface: #ffffff;
-  --border: rgba(16, 35, 63, 0.14);
-  --text: #1c1c1a;
+  --border: rgba(20, 38, 74, 0.14);
+  --text: #1a2233;
   --text-muted: var(--gray);
   --heading: var(--navy);
-  --accent: var(--copper);
-  --accent-hover: var(--copper-hover);
+  --accent: #a85d12;
+  --accent-hover: #8a4a0c;
 
-  font-family: 'Noto Serif', Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+  --side-w: 216px;
+  --tabbar-h: 62px;
+  --font-sans: 'Source Sans 3 Variable', 'Source Sans 3', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-serif: 'Noto Serif', Georgia, 'Iowan Old Style', 'Times New Roman', serif;
+
+  font-family: var(--font-sans);
+  font-size: 17px;
 }
 
 * {
@@ -37,8 +43,13 @@ h4 {
   font-weight: 700;
 }
 
+h1,
+h2 {
+  font-family: var(--font-serif);
+}
+
 a {
-  color: var(--copper);
+  color: var(--accent);
 }
 
 button {

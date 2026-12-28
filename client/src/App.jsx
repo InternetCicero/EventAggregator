@@ -27,6 +27,8 @@ import ProjektDetail from './pages/ProjektDetail';
 import Empfehlungen from './pages/Empfehlungen';
 import MitgliedProfil from './pages/MitgliedProfil';
 import Anleitung from './pages/Anleitung';
+import NavIcon from './components/NavIcons';
+import PlusMenu from './components/PlusMenu';
 import VisibilityPrompt from './components/VisibilityPrompt';
 import ProfileSync from './components/ProfileSync';
 import { AuthProvider, useAuth } from './lib/auth';
@@ -36,6 +38,7 @@ import MaterialDetail from './pages/MaterialDetail';
 import { browserTracker, isTrackedPath, trackingAllowed } from './lib/stats';
 import { sectionOf } from './lib/sections';
 import './App.css';
+import './shell.css';
 
 // Der Check lädt erst beim Öffnen
 const Check = lazy(() => import('./pages/Check'));
@@ -65,7 +68,8 @@ function NetworkLink({ sectionClass }) {
   const open = user?.network?.incoming ?? 0;
   return (
     <NavLink to="/netzwerk" end className={sectionClass('netzwerk')}>
-      Netzwerk
+      <NavIcon name="netzwerk" />
+      <span className="nav-label">Netzwerk</span>
       {open > 0 && <span className="nav-dot" role="img" aria-label={`, ${open} offene ${open === 1 ? 'Anfrage' : 'Anfragen'}`} />}
     </NavLink>
   );
@@ -76,6 +80,25 @@ function FooterRules() {
   return status === 'anon' || status === 'user' ? <Link to="/nutzungsregeln">Nutzungsregeln</Link> : null;
 }
 
+function Brand({ className }) {
+  return (
+    <NavLink to="/" className={`brand ${className}`}>
+      <img className="brand-logo" src="/logo.png" alt="" width="44" height="44" />
+      <span className="brand-word">Student Hub</span>
+    </NavLink>
+  );
+}
+
+function HelpLink() {
+  const { status } = useAuth();
+  if (status !== 'user') return null;
+  return (
+    <Link to="/netzwerk/anleitung" className="top-icon" aria-label="Hilfe zum Netzwerk" title="Hilfe zum Netzwerk">
+      <NavIcon name="hilfe" size={22} />
+    </Link>
+  );
+}
+
 export default function App() {
   useTracking();
   const section = sectionOf(useLocation().pathname);
@@ -83,24 +106,34 @@ export default function App() {
   const sectionClass = (name) => ({ isActive }) => (isActive || section === name ? 'active' : undefined);
   return (
     <div className="app">
-      <header className="app-header">
-        <div className="app-header-inner">
-          <NavLink to="/" className="brand">
-            <img className="brand-logo" src="/logo.png" alt="" width="44" height="44" />
-            <span className="brand-word">Student Hub</span>
+      <aside className="app-side">
+        <Brand className="brand-side" />
+        <nav className="app-nav" aria-label="Hauptmenü">
+          <NavLink to="/fuer-dich" className={sectionClass('entdecken')}>
+            <NavIcon name="fuerDich" />
+            <span className="nav-label">Für dich</span>
           </NavLink>
-          <nav className="app-nav" aria-label="Hauptmenü">
-            <NavLink to="/fuer-dich" className={sectionClass('entdecken')}>
-              Entdecken
-            </NavLink>
-            <NetworkLink sectionClass={sectionClass} />
-            <NavLink to="/profil" end className={sectionClass('ich')}>
-              Ich
-              {saved > 0 && <span className="tab-count" aria-label={`, ${saved} gemerkt`}> ({saved})</span>}
-            </NavLink>
-          </nav>
-        </div>
-      </header>
+          <NavLink to="/gemerkt" end className={sectionClass('gemerkt')}>
+            <NavIcon name="gemerkt" />
+            <span className="nav-label">Gemerkt</span>
+            {saved > 0 && <span className="tab-count" aria-label={`, ${saved} gemerkt`}>{saved}</span>}
+          </NavLink>
+          <NetworkLink sectionClass={sectionClass} />
+          <NavLink to="/profil" end className={sectionClass('ich')}>
+            <NavIcon name="ich" />
+            <span className="nav-label">Ich</span>
+          </NavLink>
+        </nav>
+      </aside>
+
+      <div className="app-col">
+        <header className="app-top glass-bar">
+          <Brand className="brand-top" />
+          <div className="app-top-actions">
+            <HelpLink />
+            <PlusMenu />
+          </div>
+        </header>
 
       <main className="app-main">
         <ProfileSync />
@@ -109,7 +142,8 @@ export default function App() {
           <Route path="/" element={<EventList />} />
           <Route path="/entdecken" element={<Navigate to="/fuer-dich" replace />} />
           <Route path="/fuer-dich" element={<ForYou />} />
-          <Route path="/merkliste" element={<Saved />} />
+          <Route path="/gemerkt" element={<Saved />} />
+          <Route path="/merkliste" element={<Navigate to="/gemerkt" replace />} />
           <Route path="/fuer-dich/check" element={<Suspense fallback={<p className="hint">Lädt …</p>}><Check /></Suspense>} />
           <Route path="/einreichen" element={<SubmitEvent />} />
           <Route path="/jobs" element={<JobList />} />
@@ -149,6 +183,7 @@ export default function App() {
         <Link to="/admin">Admin</Link>
         <FooterRules />
       </footer>
+      </div>
     </div>
   );
 }

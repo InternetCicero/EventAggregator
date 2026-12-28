@@ -1,5 +1,5 @@
 import { Link } from 'react-router-dom';
-import ProfileTabs from '../components/ProfileTabs';
+import SavedTabs from '../components/SavedTabs';
 import IconButton from '../components/IconButton';
 import { TrashIcon } from '../components/Icons';
 import { clearAttendance, useAttendance } from '../lib/attendance';
@@ -16,7 +16,7 @@ export default function Zusagen() {
   const done = items.filter((i) => i.status === 'attended');
   return (
     <div className="event-list-page">
-      <ProfileTabs />
+      <SavedTabs />
       <div className="page-intro">
         <h1>Zusagen und Teilnahmen</h1>
         <p className="hint">Eine Zusage bringt keine XP. XP gibt es, wenn du nach dem Event „war dabei“ bestätigst.</p>
