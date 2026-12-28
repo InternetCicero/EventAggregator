@@ -332,13 +332,13 @@ test('Wechsel Liste/Karte behält Filter, Adresse und "Zurück" (AC-2)', async (
   await page.goto('/?tag=consulting');
   await page.getByPlaceholder('Suche nach Titel, Ort, Beschreibung…').fill('Berlin');
   await page.locator('.map-toggle').click();
-  await expect(page).toHaveURL(/tag=consulting&ansicht=karte$/);
+  await expect(page).toHaveURL(/q=Berlin&tag=consulting&ansicht=karte$/);
   await expect(page.getByPlaceholder('Suche nach Titel, Ort, Beschreibung…')).toHaveValue('Berlin');
   await openDrawer(page);
   await expect(city(page, 'Berlin')).toContainText('1');
   await expect(page.locator('.map-toggle')).toContainText('Liste');
   await page.goBack();
-  await expect(page).toHaveURL(/\?tag=consulting$/);
+  await expect(page).toHaveURL(/\?q=Berlin&tag=consulting$/);
   await expect(page.locator('.day-group').first()).toBeVisible();
 });
 

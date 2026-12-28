@@ -27,20 +27,25 @@ test.beforeEach(async ({ page }) => {
   await page.route(/\/api\/events(\?.*)?$/, (route) => route.fulfill({ json: EVENTS }));
 });
 
-const bar = (page) => page.locator('.tag-bar');
-const tagButton = (page, name) => bar(page).getByRole('button', { name: new RegExp(`^${name} \\d+$`) });
 const titles = (page) => page.locator('.event-card-title');
+const sheet = (page) => page.getByRole('dialog', { name: 'Filter' });
+const openSheet = (page) => page.locator('.es-filter-btn').first().click();
+const tagButton = (page, name) => sheet(page).getByRole('button', { name: new RegExp(`^${name} \\d+$`) });
 
-test('Mehrere Tags wählen und abwählen, ODER-Verknüpfung (AC-1, AC-2, AC-9)', async ({ page }) => {
+test('Mehrere Schlagwörter wählen und abwählen, ODER-Verknüpfung', async ({ page }) => {
   const problems = watchPage(page);
   await page.goto('/');
   await expect(titles(page)).toHaveCount(5);
 
+  await openSheet(page);
   await tagButton(page, 'consulting').click();
   await expect(titles(page)).toHaveCount(2);
+  await expect(sheet(page).getByRole('button', { name: '2 Events anzeigen' })).toBeVisible();
   await tagButton(page, 'universität').click();
   await expect(titles(page)).toHaveText(['Alpha Abend', 'Beta Treffen', 'Delta Uni']);
   await expect(tagButton(page, 'consulting')).toHaveAttribute('aria-pressed', 'true');
+  await sheet(page).getByRole('button', { name: /Events anzeigen$/ }).click();
+  await expect(sheet(page)).toHaveCount(0);
 
   // Abwählen über den Chip und über die Karte
   await page.locator('.filter-chip', { hasText: '#consulting' }).click();
@@ -50,26 +55,24 @@ test('Mehrere Tags wählen und abwählen, ODER-Verknüpfung (AC-1, AC-2, AC-9)',
   expectClean(problems);
 });
 
-test('Zahlen und zusammengeführte Schreibweisen, Herkunfts-Tags nur unter "Alle Tags" (AC-3 bis AC-5, AC-8)', async ({ page }) => {
+test('Zahlen und zusammengeführte Schreibweisen, Herkunfts-Tags nur über die Suche', async ({ page }) => {
   await page.goto('/');
+  await openSheet(page);
   await expect(tagButton(page, 'universität')).toHaveText(/2$/);
   await expect(tagButton(page, 'uni')).toHaveCount(0);
   await expect(tagButton(page, 'hackathonhub')).toHaveCount(0);
-  await expect(bar(page).locator('.tag-toggle')).toHaveCount(10);
 
-  await bar(page).getByRole('button', { name: /^Alle Tags/ }).click();
-  await expect(tagButton(page, 'hackathonhub')).toBeVisible();
-  await page.getByLabel('Tag suchen').fill('hackathonhub');
-  await expect(bar(page).locator('.tag-toggle')).toHaveCount(1);
+  await page.getByLabel('Schlagwort suchen').fill('hackathonhub');
   await tagButton(page, 'hackathonhub').click();
   await expect(titles(page)).toHaveText(['Gamma Hack']);
-  // auch nach dem Zuklappen bleibt der gewählte Herkunfts-Tag in der Leiste
-  await bar(page).getByRole('button', { name: 'Weniger Tags' }).click();
+  // auch ohne Suchtext bleibt der gewählte Herkunfts-Tag sichtbar
+  await page.getByLabel('Schlagwort suchen').fill('');
   await expect(tagButton(page, 'hackathonhub')).toHaveAttribute('aria-pressed', 'true');
 });
 
-test('Auswahl steht in der Adresse: Neuladen und "Zurück" (AC-6)', async ({ page }) => {
+test('Auswahl steht in der Adresse: Neuladen und "Zurück"', async ({ page }) => {
   await page.goto('/');
+  await openSheet(page);
   await tagButton(page, 'consulting').click();
   await tagButton(page, 'universität').click();
   await expect(page).toHaveURL(/\?tag=consulting&tag=universit[^&]+$/);
@@ -85,7 +88,7 @@ test('Auswahl steht in der Adresse: Neuladen und "Zurück" (AC-6)', async ({ pag
   await expect(titles(page)).toHaveCount(3);
 });
 
-test('Unbekannter Tag im Link: Chip zum Entfernen, keine Fehler (AC-7)', async ({ page }) => {
+test('Unbekannter Tag im Link: Chip zum Entfernen, keine Fehler', async ({ page }) => {
   const problems = watchPage(page);
   await page.goto('/?tag=gibtesnicht');
   await expect(page.getByText('Keine Events gefunden.')).toBeVisible();
@@ -94,12 +97,13 @@ test('Unbekannter Tag im Link: Chip zum Entfernen, keine Fehler (AC-7)', async (
   expectClean(problems);
 });
 
-test('Lange Tags laufen nirgends über (AC-10)', async ({ page }) => {
+test('Lange Tags laufen nirgends über', async ({ page }) => {
   await page.goto(`/?tag=${LONG_TAG}`);
   await expect(titles(page)).toHaveCount(1);
   await expectNoPageOverflow(page);
-  await expectNoElementOverflow(page, '.filter-bar');
+  await expectNoElementOverflow(page, '.es-summary');
   await expectNoElementOverflow(page, '.event-card');
-  await bar(page).getByRole('button', { name: /^Alle Tags/ }).click();
+  await openSheet(page);
   await expectNoPageOverflow(page);
+  await expectNoElementOverflow(page, '.fs-panel');
 });

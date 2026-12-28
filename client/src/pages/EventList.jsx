@@ -1,65 +1,52 @@
 import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
-import { useSearchParams } from 'react-router-dom';
 import { api } from '../api';
 import EventCard from '../components/EventCard';
 import RecentEvents from '../components/RecentEvents';
-import EventFilters from '../components/EventFilters';
+import EventSearch from '../components/EventSearch';
 import MapToggle from '../components/map/MapToggle';
 import SectionTabs from '../components/SectionTabs';
 import { EVENT_TABS } from '../lib/sections';
-import { emptyEventFilters } from '../lib/eventFilters';
-import { countTags, filterByTags, readTags, toggleTag, writeTags } from '../lib/tagFilter';
+import { facetCounts, filterEvents, hasAnyFilter, toggleIn } from '../lib/eventFilters';
+import { useEventFilters } from '../lib/useEventFilters';
 
 // Kartenansicht samt Städtetabelle erst beim Öffnen laden
 const MapShell = lazy(() => import('../components/map/MapShell'));
 
 export default function EventList() {
   const [events, setEvents] = useState([]);
-  const [categories, setCategories] = useState([]);
-  const [formats, setFormats] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { filters, setFilters, reset, params, setParams } = useEventFilters();
 
-  const [filters, setFilters] = useState(emptyEventFilters);
-
-  // Gewählte Tags stehen in der Adresse (teilbar, "Zurück" funktioniert) und werden im Browser
-  // gefiltert; der Server liefert die Events nach den übrigen Filtern.
-  const [searchParams, setSearchParams] = useSearchParams();
-  const tagKey = readTags(searchParams).join('\n');
-  const selectedTags = useMemo(() => (tagKey ? tagKey.split('\n') : []), [tagKey]);
-  const setTags = (tags) => setSearchParams(writeTags(searchParams, tags));
-  const onToggleTag = (tag) => setTags(toggleTag(selectedTags, tag));
-  // Ansicht (Liste oder Karte) steht ebenfalls in der Adresse; die Filter bleiben beim Wechsel erhalten.
-  const isMap = searchParams.get('ansicht') === 'karte';
-  function toggleView() {
-    const next = new URLSearchParams(searchParams);
-    if (isMap) next.delete('ansicht');
-    else next.set('ansicht', 'karte');
-    setSearchParams(next);
-    window.scrollTo(0, 0);
-  }
-  function resetAll() {
-    setFilters(emptyEventFilters);
-    if (selectedTags.length) setTags([]);
-  }
-
+  // Alle kommenden Events einmal laden, gefiltert wird im Browser (Zähler und Treffer sofort)
   useEffect(() => {
-    api.getCategories().then(setCategories).catch(() => {});
-    api.getFormats().then(setFormats).catch(() => {});
-  }, []);
-
-  useEffect(() => {
-    setLoading(true);
-    setError(null);
     api
-      .getEvents(filters)
+      .getEvents()
       .then(setEvents)
       .catch((e) => setError(e.message))
       .finally(() => setLoading(false));
-  }, [filters]);
+  }, []);
 
-  const tagCounts = useMemo(() => countTags(events), [events]);
-  const visible = useMemo(() => filterByTags(events, selectedTags), [events, selectedTags]);
+  const visible = useMemo(() => filterEvents(events, filters), [events, filters]);
+  const facets = useMemo(() => facetCounts(events, filters), [events, filters]);
+  const categoryList = useMemo(() => {
+    const all = new Map();
+    for (const e of events) if (e.category) all.set(e.category, (all.get(e.category) || 0) + 1);
+    for (const c of filters.categories) if (!all.has(c)) all.set(c, 0);
+    return [...all].sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'de')).map(([c]) => c);
+  }, [events, filters.categories]);
+
+  const selectedTags = filters.tags;
+  const onToggleTag = (tag) => setFilters({ ...filters, tags: toggleIn(filters.tags, tag) });
+
+  const isMap = params.get('ansicht') === 'karte';
+  function toggleView() {
+    const next = new URLSearchParams(params);
+    if (isMap) next.delete('ansicht');
+    else next.set('ansicht', 'karte');
+    setParams(next);
+    window.scrollTo(0, 0);
+  }
 
   const groupedByDate = useMemo(() => {
     const groups = {};
@@ -71,25 +58,23 @@ export default function EventList() {
     return Object.entries(groups).sort(([a], [b]) => a.localeCompare(b));
   }, [visible]);
 
-  const filterProps = {
+  const searchProps = {
     filters,
     onChange: setFilters,
-    categories,
-    formats,
-    tagCounts,
-    selectedTags,
-    onToggleTag,
-    onReset: resetAll,
+    onReset: reset,
+    facets,
+    categoryList,
+    resultCount: loading ? null : visible.length,
   };
 
-  // Kartenansicht: vollflächig unter der Kopfzeile, die Filter stecken in der Karte
+  // Kartenansicht: vollflächig unter der Kopfzeile, Suche und Filter schweben in der Karte
   if (isMap) {
     return (
       <Suspense fallback={<p className="hint">Karte wird geladen …</p>}>
         {error ? (
           <p className="error">Fehler: {error}</p>
         ) : (
-          <MapShell events={visible} loading={loading} filterProps={filterProps} onToggleView={toggleView} cardProps={{ selectedTags, onToggleTag }} />
+          <MapShell events={visible} loading={loading} searchProps={searchProps} onToggleView={toggleView} cardProps={{ selectedTags, onToggleTag }} />
         )}
       </Suspense>
     );
@@ -98,14 +83,14 @@ export default function EventList() {
   return (
     <div className="event-list-page">
       <SectionTabs tabs={EVENT_TABS} label="Events" />
-      <EventFilters {...filterProps} resultCount={loading ? null : visible.length} />
+      <EventSearch {...searchProps} />
 
       {error && <p className="error">Fehler: {error}</p>}
       {!loading && !error && visible.length === 0 && (
         <p className="hint">
           Keine Events gefunden.{' '}
-          {(Object.values(filters).some(Boolean) || selectedTags.length > 0) && (
-            <button type="button" className="link-button" onClick={resetAll}>
+          {hasAnyFilter(filters) && (
+            <button type="button" className="link-button" onClick={reset}>
               Filter zurücksetzen
             </button>
           )}
@@ -132,7 +117,7 @@ export default function EventList() {
         </section>
       ))}
 
-      <RecentEvents filters={filters} selectedTags={selectedTags} onToggleTag={onToggleTag} />
+      <RecentEvents filters={filters} onToggleTag={onToggleTag} />
     </div>
   );
 }

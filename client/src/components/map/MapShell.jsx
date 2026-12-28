@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import './map.css';
-import EventFilters from '../EventFilters';
+import EventSearch from '../EventSearch';
 import MapControls from './MapControls';
 import MapDrawer from './MapDrawer';
 import MapPlaceholder from './MapPlaceholder';
@@ -22,7 +22,7 @@ function useMediaQuery(query) {
 
 // Vollflächige Karte unter der Kopfzeile mit schwebenden Glas-Elementen (Spec 2026-12-07-karte-redesign).
 // Die Seite selbst scrollt in dieser Ansicht nicht.
-export default function MapShell({ events, loading, filterProps, onToggleView, cardProps }) {
+export default function MapShell({ events, loading, searchProps, onToggleView, cardProps }) {
   const shell = useRef(null);
   const mapApi = useRef(null);
   const desktop = useMediaQuery(DESKTOP_QUERY);
@@ -32,7 +32,6 @@ export default function MapShell({ events, loading, filterProps, onToggleView, c
   const [selection, setSelection] = useState(null); // { type: 'city' | 'online' | 'unknown', name }
   const [snap, setSnap] = useState('peek');
   const [height, setHeight] = useState(() => window.innerHeight);
-  const [filtersOpen, setFiltersOpen] = useState(false);
   const groups = useMemo(() => groupByCity(events), [events]);
 
   // Höhe unter der Kopfzeile für die Kopfzeilenhöhe-Variable und die Rastpunkte der Schublade
@@ -98,8 +97,6 @@ export default function MapShell({ events, loading, filterProps, onToggleView, c
   }
 
   const selectedCity = selection?.type === 'city' ? selection.name : null;
-  const { filters, selectedTags } = filterProps;
-  const activeFilters = [filters.category, filters.format, filters.ort, filters.from || filters.to, ...selectedTags].filter(Boolean).length;
   const mapReady = consent && OsmMap && !loadError;
 
   return (
@@ -112,20 +109,9 @@ export default function MapShell({ events, loading, filterProps, onToggleView, c
       </div>
 
       <div className="map-search glass">
-        <div className="map-search-row">
-          <input
-            type="search"
-            aria-label="Suche nach Titel, Ort, Beschreibung"
-            placeholder="Suche nach Titel, Ort, Beschreibung…"
-            value={filters.search}
-            onChange={(e) => filterProps.onChange({ ...filters, search: e.target.value })}
-          />
-          <button type="button" className="map-filter-toggle" aria-expanded={filtersOpen} onClick={() => setFiltersOpen((o) => !o)}>
-            Filter{activeFilters > 0 && <span className="filter-count">{activeFilters}</span>}
-          </button>
-        </div>
-        {filtersOpen && <EventFilters {...filterProps} hideSearch resultCount={loading ? null : events.length} />}
-        {!filtersOpen && <p className="map-search-count">{loading ? 'Lädt…' : `${events.length} Events`}</p>}
+        <EventSearch {...searchProps} compact>
+          <p className="map-search-count">{loading ? 'Lädt…' : `${events.length} Events`}</p>
+        </EventSearch>
       </div>
 
       <MapControls api={mapApi} disabled={!mapReady} />
