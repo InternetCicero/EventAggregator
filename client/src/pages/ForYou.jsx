@@ -172,7 +172,7 @@ export default function ForYou() {
             <h2>Profil anlegen</h2>
             <p className="hint">Interessen, Ort und Zeitraum genügen für erste Empfehlungen. Studium, Erfahrung und Ziele kannst du ergänzen.</p>
           </div>
-          <Link className="btn" to="/profil">
+          <Link className="btn is-primary" to="/profil">
             Profil anlegen
           </Link>
         </div>
